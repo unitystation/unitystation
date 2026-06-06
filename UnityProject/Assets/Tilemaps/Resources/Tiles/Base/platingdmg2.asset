@@ -34,7 +34,8 @@ MonoBehaviour:
   description: 
   LayerType: 4
   TileType: 7
-  tileTraits: []
+  tileTraits:
+  - {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557, type: 2}
   RequiredTiles: []
   Mass: 1
   floorTileSounds: {fileID: 11400000, guid: b6656d824eea91648b8ada5f88db78ca, type: 2}

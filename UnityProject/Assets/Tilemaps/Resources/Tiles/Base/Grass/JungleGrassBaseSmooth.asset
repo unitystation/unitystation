@@ -82,6 +82,8 @@ MonoBehaviour:
   description: A patch of grass.
   LayerType: 4
   TileType: 7
+  tileTraits:
+  - {fileID: 11400000, guid: 006726278985403b9c6432779ce61539, type: 2}
   RequiredTiles: []
   Mass: 1
   floorTileSounds: {fileID: 11400000, guid: e0953fbd8f90d9a4eaf2c871129716a6, type: 2}

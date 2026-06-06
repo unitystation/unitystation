@@ -14,6 +14,22 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 45de3683c4317fa408b28f493690c773,
         type: 2}
+    - target: {fileID: 948067159145795949, guid: 20f299a7ef11e9d449e974cbac180598,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].placeableOnlyOnTile
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 948067159145795949, guid: 20f299a7ef11e9d449e974cbac180598,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 948067159145795949, guid: 20f299a7ef11e9d449e974cbac180598,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557,
+        type: 2}
     - target: {fileID: 3640972160763205931, guid: 20f299a7ef11e9d449e974cbac180598,
         type: 3}
       propertyPath: parentID
@@ -27,6 +43,12 @@ PrefabInstance:
     - target: {fileID: 4574516135418506945, guid: 20f299a7ef11e9d449e974cbac180598,
         type: 3}
       propertyPath: PresentSpriteSet
+      value: 
+      objectReference: {fileID: 11400000, guid: 2e096b1fed791e044a6cb79bbc55f2e4,
+        type: 2}
+    - target: {fileID: 4574516135418506945, guid: 20f299a7ef11e9d449e974cbac180598,
+        type: 3}
+      propertyPath: InitialPresentSpriteSet
       value: 
       objectReference: {fileID: 11400000, guid: 2e096b1fed791e044a6cb79bbc55f2e4,
         type: 2}

@@ -435,7 +435,7 @@
             "Key": "X-1Y-19",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -565,7 +565,7 @@
             "Key": "X0Y-20",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -573,7 +573,7 @@
             "Key": "X0Y-19",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -581,7 +581,7 @@
             "Key": "X0Y-18",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -695,7 +695,7 @@
             "Key": "X1Y-21",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -703,7 +703,7 @@
             "Key": "X1Y-20",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -719,7 +719,7 @@
             "Key": "X1Y-18",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -727,7 +727,7 @@
             "Key": "X1Y-17",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -1148,7 +1148,7 @@
             "Key": "X2Y-21",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -1156,7 +1156,7 @@
             "Key": "X2Y-20",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -1164,7 +1164,7 @@
             "Key": "X2Y-19",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -1172,7 +1172,7 @@
             "Key": "X2Y-18",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -1666,7 +1666,7 @@
             "Key": "X3Y-21",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -1674,7 +1674,7 @@
             "Key": "X3Y-20",
             "Value": [
               {
-                "Tel": "Lava1"
+                "Tel": "ConnectedLava"
               }
             ]
           },
@@ -22089,30 +22089,11 @@
             "LocalPRS": "1┼-25┼0┼"
           },
           {
-            "GitID": "2304f6197e788654ebfe0cf0947a8b1a_1.11┼-19.1┼0┼",
-            "PrefabID": "2304f6197e788654ebfe0cf0947a8b1a",
-            "Name": "SW_SolarHighlight (1)",
-            "LocalPRS": "1.11┼-19.1┼0┼0ø0ø90ø",
-            "Object": {
-              "ClassDatas": [],
-              "Children": [
-                {
-                  "LocalPRS": "0┼0┼0┼10↔10↔1↔",
-                  "ID": "0,2",
-                  "ClassDatas": [
-                    {
-                      "ClassID": "LightSprite@0",
-                      "Data": [
-                        {
-                          "Name": "InitialColour",
-                          "Data": "ÿÿÿ£"
-                        }
-                      ]
-                    }
-                  ]
-                }
-              ]
-            }
+            "GitID": "dd446d432b493c6879ce3542c7f02f0f_1┼-19┼0┼",
+            "PrefabID": "dd446d432b493c6879ce3542c7f02f0f",
+            "NameMatches": true,
+            "Name": "MappingLightLavaGlow",
+            "LocalPRS": "1┼-19┼0┼"
           },
           {
             "GitID": "d4e73176fd4017e48a532e839c4d6d4f_1.14┼-18.96┼0┼",
@@ -22356,7 +22337,7 @@
                       "Data": [
                         {
                           "Name": "initialVariantIndex",
-                          "Data": "2"
+                          "Data": "1"
                         }
                       ]
                     }
@@ -22370,7 +22351,7 @@
                       "Data": [
                         {
                           "Name": "initialVariantIndex",
-                          "Data": "2"
+                          "Data": "1"
                         }
                       ]
                     }
@@ -22971,7 +22952,7 @@
             "PrefabID": "fde32c02abddc814f9366ff1fb21f234",
             "NameMatches": true,
             "Name": "LightTubeFixture",
-            "LocalPRS": "4┼-2┼0┼",
+            "LocalPRS": "4┼-2┼0┼0ø0ø180ø",
             "Object": {
               "ClassDatas": [
                 {
@@ -22989,6 +22970,15 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Down_By180"
                     }
                   ]
                 },
@@ -24040,6 +24030,42 @@
             }
           },
           {
+            "GitID": "dc519df8726c903b29314063476e399b_7┼-27┼0┼",
+            "PrefabID": "dc519df8726c903b29314063476e399b",
+            "NameMatches": true,
+            "Name": "FloorLightFixture",
+            "LocalPRS": "7┼-27┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "APCPoweredDevice@0",
+                  "Data": [
+                    {
+                      "Name": "isSelfPowered",
+                      "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "LightSource@0",
+                  "Data": [
+                    {
+                      "Name": "isWithoutSwitch",
+                      "Data": "True"
+                    }
+                  ]
+                }
+              ],
+              "Children": [
+                {
+                  "ID": "0,3",
+                  "Active": false,
+                  "ClassDatas": []
+                }
+              ]
+            }
+          },
+          {
             "GitID": "cf93667e32e15bc43b0347cd102fef98_7┼-15┼0┼",
             "PrefabID": "cf93667e32e15bc43b0347cd102fef98",
             "NameMatches": true,
@@ -24073,6 +24099,50 @@
                       "Data": "Right_By270"
                     }
                   ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "fde32c02abddc814f9366ff1fb21f234_7┼-11┼0┼",
+            "PrefabID": "fde32c02abddc814f9366ff1fb21f234",
+            "Name": "LightTubeFixture (5)",
+            "LocalPRS": "7┼-11┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Integrity@0",
+                  "Data": [
+                    {
+                      "Name": "Armor@Melee",
+                      "Data": "0"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "APCPoweredDevice@0",
+                  "Data": [
+                    {
+                      "Name": "isSelfPowered",
+                      "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "LightSource@0",
+                  "Data": [
+                    {
+                      "Name": "isWithoutSwitch",
+                      "Data": "True"
+                    }
+                  ]
+                }
+              ],
+              "Children": [
+                {
+                  "ID": "0,3",
+                  "Active": false,
+                  "ClassDatas": []
                 }
               ]
             }
@@ -25543,7 +25613,7 @@
             "PrefabID": "c937e0abe85aca9499d09951de736ec6",
             "NameMatches": true,
             "Name": "LightBulbFixture",
-            "LocalPRS": "11┼-7┼0┼",
+            "LocalPRS": "11┼-7┼0┼0ø0ø180ø",
             "Object": {
               "ClassDatas": [
                 {
@@ -25561,6 +25631,15 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Down_By180"
                     }
                   ]
                 },
@@ -25802,6 +25881,41 @@
                       "Data": "Right_By270"
                     }
                   ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "dc519df8726c903b29314063476e399b_12┼-27┼0┼",
+            "PrefabID": "dc519df8726c903b29314063476e399b",
+            "Name": "FloorLightFixture (1)",
+            "LocalPRS": "12┼-27┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "APCPoweredDevice@0",
+                  "Data": [
+                    {
+                      "Name": "isSelfPowered",
+                      "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "LightSource@0",
+                  "Data": [
+                    {
+                      "Name": "isWithoutSwitch",
+                      "Data": "True"
+                    }
+                  ]
+                }
+              ],
+              "Children": [
+                {
+                  "ID": "0,3",
+                  "Active": false,
+                  "ClassDatas": []
                 }
               ]
             }
@@ -28034,15 +28148,15 @@
             }
           },
           {
-            "GitID": "2304f6197e788654ebfe0cf0947a8b1a_15┼-22.23┼0┼",
+            "GitID": "2304f6197e788654ebfe0cf0947a8b1a_15┼-22.5┼0┼",
             "PrefabID": "2304f6197e788654ebfe0cf0947a8b1a",
             "Name": "lightlarHighlight",
-            "LocalPRS": "15┼-22.23┼0┼0ø0ø90ø1↔1↔15↔",
+            "LocalPRS": "15┼-22.5┼0┼",
             "Object": {
               "ClassDatas": [],
               "Children": [
                 {
-                  "LocalPRS": "0┼0┼0┼16.05↔22.5↔15↔",
+                  "LocalPRS": "-0.5┼0┼0┼0ø0ø90ø18↔24.5↔15↔",
                   "ID": "0,2",
                   "ClassDatas": [
                     {
@@ -28050,7 +28164,7 @@
                       "Data": [
                         {
                           "Name": "InitialColour",
-                          "Data": "ÿÿÿ£"
+                          "Data": "ÿÿÿK"
                         }
                       ]
                     },
@@ -28060,10 +28174,67 @@
                         {
                           "Name": "InitialPresentSpriteSet",
                           "Data": "5bdbe339de217f646897cd4330d637b6"
+                        },
+                        {
+                          "Name": "InitialColour",
+                          "Data": "ÿÿÿK"
                         }
                       ]
                     }
                   ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "fde32c02abddc814f9366ff1fb21f234_15┼-17┼0┼",
+            "PrefabID": "fde32c02abddc814f9366ff1fb21f234",
+            "Name": "LightTubeFixture (4)",
+            "LocalPRS": "15┼-17┼0┼0ø0ø180ø",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Integrity@0",
+                  "Data": [
+                    {
+                      "Name": "Armor@Melee",
+                      "Data": "0"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "APCPoweredDevice@0",
+                  "Data": [
+                    {
+                      "Name": "isSelfPowered",
+                      "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Down_By180"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "LightSource@0",
+                  "Data": [
+                    {
+                      "Name": "isWithoutSwitch",
+                      "Data": "True"
+                    }
+                  ]
+                }
+              ],
+              "Children": [
+                {
+                  "ID": "0,3",
+                  "Active": false,
+                  "ClassDatas": []
                 }
               ]
             }
@@ -28156,7 +28327,7 @@
             "PrefabID": "fde32c02abddc814f9366ff1fb21f234",
             "NameMatches": true,
             "Name": "LightTubeFixture",
-            "LocalPRS": "15┼-2┼0┼",
+            "LocalPRS": "15┼-2┼0┼0ø0ø180ø",
             "Object": {
               "ClassDatas": [
                 {
@@ -28174,6 +28345,15 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Down_By180"
                     }
                   ]
                 },
@@ -29063,6 +29243,41 @@
             }
           },
           {
+            "GitID": "dc519df8726c903b29314063476e399b_17┼-27┼0┼",
+            "PrefabID": "dc519df8726c903b29314063476e399b",
+            "Name": "FloorLightFixture (5)",
+            "LocalPRS": "17┼-27┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "APCPoweredDevice@0",
+                  "Data": [
+                    {
+                      "Name": "isSelfPowered",
+                      "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "LightSource@0",
+                  "Data": [
+                    {
+                      "Name": "isWithoutSwitch",
+                      "Data": "True"
+                    }
+                  ]
+                }
+              ],
+              "Children": [
+                {
+                  "ID": "0,3",
+                  "Active": false,
+                  "ClassDatas": []
+                }
+              ]
+            }
+          },
+          {
             "GitID": "54a552cbe4002ac44ae29b958a90e545_17┼-1┼0┼",
             "PrefabID": "54a552cbe4002ac44ae29b958a90e545",
             "NameMatches": true,
@@ -29320,7 +29535,7 @@
             "PrefabID": "c937e0abe85aca9499d09951de736ec6",
             "NameMatches": true,
             "Name": "LightBulbFixture",
-            "LocalPRS": "18┼-7┼0┼",
+            "LocalPRS": "18┼-7┼0┼0ø0ø180ø",
             "Object": {
               "ClassDatas": [
                 {
@@ -29338,6 +29553,15 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Down_By180"
                     }
                   ]
                 },
@@ -31232,6 +31456,25 @@
             }
           },
           {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_19┼37┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (21)",
+            "LocalPRS": "19┼37┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "GitID": "856296105f077014ca9e533266df237a_19┼37┼0┼",
             "PrefabID": "856296105f077014ca9e533266df237a",
             "Name": "ConveyorBelt (13)",
@@ -31944,6 +32187,25 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_20┼37┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (22)",
+            "LocalPRS": "20┼37┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
                     }
                   ]
                 }
@@ -33069,6 +33331,41 @@
             }
           },
           {
+            "GitID": "dc519df8726c903b29314063476e399b_22┼-27┼0┼",
+            "PrefabID": "dc519df8726c903b29314063476e399b",
+            "Name": "FloorLightFixture (2)",
+            "LocalPRS": "22┼-27┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "APCPoweredDevice@0",
+                  "Data": [
+                    {
+                      "Name": "isSelfPowered",
+                      "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "LightSource@0",
+                  "Data": [
+                    {
+                      "Name": "isWithoutSwitch",
+                      "Data": "True"
+                    }
+                  ]
+                }
+              ],
+              "Children": [
+                {
+                  "ID": "0,3",
+                  "Active": false,
+                  "ClassDatas": []
+                }
+              ]
+            }
+          },
+          {
             "GitID": "7dea0790d26246447a9b881689c7dbdf_22┼-16┼0┼",
             "PrefabID": "7dea0790d26246447a9b881689c7dbdf",
             "NameMatches": true,
@@ -33181,7 +33478,7 @@
             "PrefabID": "c937e0abe85aca9499d09951de736ec6",
             "NameMatches": true,
             "Name": "LightBulbFixture",
-            "LocalPRS": "22┼-7┼0┼",
+            "LocalPRS": "22┼-7┼0┼0ø0ø180ø",
             "Object": {
               "ClassDatas": [
                 {
@@ -33199,6 +33496,15 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Down_By180"
                     }
                   ]
                 },
@@ -33402,6 +33708,25 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_22┼37┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (23)",
+            "LocalPRS": "22┼37┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
                     }
                   ]
                 }
@@ -33995,6 +34320,25 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_23┼37┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (24)",
+            "LocalPRS": "23┼37┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
                     }
                   ]
                 }
@@ -34864,6 +35208,25 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_26┼10┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (25)",
+            "LocalPRS": "26┼10┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
                     }
                   ]
                 }
@@ -36476,7 +36839,7 @@
             "Key": "X-1Y8",
             "Value": [
               {
-                "Tel": "plastitanium_wall_corner"
+                "Tel": "plastitanium_corner_SW"
               },
               {
                 "Tel": "WindowPlastitanium"
@@ -36996,7 +37359,7 @@
             "Key": "X1Y8",
             "Value": [
               {
-                "Tel": "plastitanium_wall_corner"
+                "Tel": "plastitanium_corner_SE"
               },
               {
                 "Tel": "WindowPlastitanium"
@@ -37283,6 +37646,25 @@
         "CommonPrefabs": [],
         "PrefabData": [
           {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_-2┼-7┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (25)",
+            "LocalPRS": "-2┼-7┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "GitID": "c5d8ddf96e1765c49ba6cd480d421926_-2┼-7┼0┼",
             "PrefabID": "c5d8ddf96e1765c49ba6cd480d421926",
             "NameMatches": true,
@@ -37303,6 +37685,25 @@
             }
           },
           {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_-2┼-1┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (26)",
+            "LocalPRS": "-2┼-1┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "GitID": "c5d8ddf96e1765c49ba6cd480d421926_-2┼-1┼0┼",
             "PrefabID": "c5d8ddf96e1765c49ba6cd480d421926",
             "NameMatches": true,
@@ -37316,6 +37717,25 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_-2┼3┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (27)",
+            "LocalPRS": "-2┼3┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
                     }
                   ]
                 }
@@ -38865,6 +39285,25 @@
             }
           },
           {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_2┼-7┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (30)",
+            "LocalPRS": "2┼-7┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "GitID": "c5d8ddf96e1765c49ba6cd480d421926_2┼-7┼0┼",
             "PrefabID": "c5d8ddf96e1765c49ba6cd480d421926",
             "NameMatches": true,
@@ -38885,6 +39324,25 @@
             }
           },
           {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_2┼-1┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (29)",
+            "LocalPRS": "2┼-1┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "GitID": "c5d8ddf96e1765c49ba6cd480d421926_2┼-1┼0┼",
             "PrefabID": "c5d8ddf96e1765c49ba6cd480d421926",
             "NameMatches": true,
@@ -38898,6 +39356,25 @@
                     {
                       "Name": "isSelfPowered",
                       "Data": "True"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "GitID": "5425ee650c49e0849b4bed132cfb588f_2┼3┼0┼",
+            "PrefabID": "5425ee650c49e0849b4bed132cfb588f",
+            "Name": "TinyFan (28)",
+            "LocalPRS": "2┼3┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "Rotatable@0",
+                  "Data": [
+                    {
+                      "Name": "CurrentDirection",
+                      "Data": "Right_By270"
                     }
                   ]
                 }

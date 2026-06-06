@@ -97,8 +97,7 @@ PrefabInstance:
         type: 3}
       propertyPath: waysToPlace.Array.data[1].placeableOnlyOnTile
       value: 
-      objectReference: {fileID: 11400000, guid: 83855008e43a2674d8d6a006ce94326f,
-        type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: waysToPlace.Array.data[2].placeableOnlyOnTile
@@ -111,6 +110,29 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 517cdfc8a30c3db42bd5e0c333c5c5ea,
         type: 2}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[1].placeableOnTilesWithTraits.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[1].placeableOnTilesWithTraits.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557,
+        type: 2}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[1].placeableOnTilesWithTraits.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 006726278985403b9c6432779ce61539,
+        type: 2}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[1].placeableOnTilesWithTraits.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: c2ad87d1b0a72cec0a5fefb570c3d364,
+        type: 2}
     - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: initialName
@@ -119,8 +141,20 @@ PrefabInstance:
     - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: initialDescription
-      value: A floor tile with an inset metal lattice.
+      value: A floor tile frame with an inset metal lattice.
       objectReference: {fileID: 0}
+    - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteLeftHand
+      value: 
+      objectReference: {fileID: 11400000, guid: fd1127007978dda4490568f69e49decb,
+        type: 2}
+    - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteRightHand
+      value: 
+      objectReference: {fileID: 11400000, guid: fab7206fa3ab436499f461c95f9176c9,
+        type: 2}
     - target: {fileID: 5500876317600244887, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: m_Sprite
@@ -187,16 +221,6 @@ PrefabInstance:
       propertyPath: _assetId
       value: 2243688233
       objectReference: {fileID: 0}
-    - target: {fileID: 8333640173086716004, guid: a435d5d64bc4b48baa27fecfcab9e111,
-        type: 3}
-      propertyPath: InitialstacksWith.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8333640173086716004, guid: a435d5d64bc4b48baa27fecfcab9e111,
-        type: 3}
-      propertyPath: 'InitialstacksWith.Array.data[0]'
-      value: 
-      objectReference: {fileID: 3676569978057729469}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -205,12 +229,6 @@ PrefabInstance:
 --- !u!212 &3599565184304813793 stripped
 SpriteRenderer:
   m_CorrespondingSourceObject: {fileID: 5500876317600244887, guid: a435d5d64bc4b48baa27fecfcab9e111,
-    type: 3}
-  m_PrefabInstance: {fileID: 9053133187272798838}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &3676569978057729469 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5667494539314517963, guid: a435d5d64bc4b48baa27fecfcab9e111,
     type: 3}
   m_PrefabInstance: {fileID: 9053133187272798838}
   m_PrefabAsset: {fileID: 0}

@@ -82,6 +82,8 @@ MonoBehaviour:
   description: Flooring that shows its contents underneath. Engineers love it!
   LayerType: 4
   TileType: 7
+  tileTraits:
+  - {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557, type: 2}
   RequiredTiles: []
   Mass: 1
   floorTileSounds: {fileID: 11400000, guid: 33b708d1a18305241a84871025e97c36, type: 2}

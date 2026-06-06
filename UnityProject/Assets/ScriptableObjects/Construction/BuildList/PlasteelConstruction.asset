@@ -29,7 +29,7 @@ MonoBehaviour:
     spawnAmount: 1
     onePerTile: 1
     facePlayerDirectionOnConstruction: 0
-  - name: Ai Core Frame
+  - name: AI Core Frame
     prefab: {fileID: 9212783838044624069, guid: 2f2e6aac51ae2974b9d8b337462d6611,
       type: 3}
     cost: 5
@@ -37,7 +37,7 @@ MonoBehaviour:
     spawnAmount: 1
     onePerTile: 1
     facePlayerDirectionOnConstruction: 0
-  - name: New Shuttle
+  - name: New Shuttle Construction
     prefab: {fileID: 5143080651112457901, guid: fd3030c220693374ebb9350985a2c7bd,
       type: 3}
     cost: 50
