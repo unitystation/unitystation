@@ -147,7 +147,12 @@ namespace US13.Player
 				var Spawned = SweetExtensions.GetSpawned();
 				if (Spawned.TryGetValue(_idPossessing, out var returning))
 				{
-					return returning.gameObject;
+					if (returning != null && returning.gameObject)
+					{
+						return returning.gameObject;
+					}
+					Loggy.Warning($"Mind ({gameObject.name}) attempted to retrieve a null gameobject from {_idPossessing}");
+					return null;
 				}
 
 				return null;
