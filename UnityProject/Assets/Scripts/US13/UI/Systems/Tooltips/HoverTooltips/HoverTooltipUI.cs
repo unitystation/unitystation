@@ -56,7 +56,7 @@ namespace US13.UI.Systems.Tooltips.HoverTooltips
 
 		public float GetSavedTooltipDelay()
 		{
-			return UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.HoverTooltipDelayKey, DEFAULT_HOVER_DELAY);
+			return SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.HoverTooltipDelayKey, DEFAULT_HOVER_DELAY);
 		}
 
 		private void Start()

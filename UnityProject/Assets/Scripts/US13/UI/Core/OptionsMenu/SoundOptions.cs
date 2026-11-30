@@ -93,8 +93,8 @@ namespace US13.UI.Core.OptionsMenu
 		public void AudioReflectionsToggle()
 		{
 			AudioManager.Instance.EnableAudioReflections = audioReflectionsToggle.isOn;
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.AudioReflectionsToggleKey, audioReflectionsToggle.isOn ? 1 : 0);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.AudioReflectionsToggleKey, audioReflectionsToggle.isOn ? 1 : 0);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public void OnTtsVolumeChange()
@@ -106,34 +106,34 @@ namespace US13.UI.Core.OptionsMenu
 		public void OnPushToTalkChange()
 		{
 			VoiceChatManager.ClientPushToTalk = PushToTalkToggle.isOn;
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.PushToTalkToggle, PushToTalkToggle.isOn ? 1 : 0);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.PushToTalkToggle, PushToTalkToggle.isOn ? 1 : 0);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public void OnVoiceChatToggle()
 		{
 			VoiceChatManager.ClientEnabled = VoiceChatToggle.isOn;
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.VoiceChatToggle, VoiceChatToggle.isOn ? 1 : 0);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.VoiceChatToggle, VoiceChatToggle.isOn ? 1 : 0);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		void Refresh()
 		{
-			musicSlider.value = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.MusicVolumeKey, 0.75f);
-			soundFXSlider.value = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.SoundFXVolumeKey, 1f);
-			ambientSlider.value = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.AmbientVolumeKey, 0.35f);
-			TTSSlider.value = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.TtsVolumeKey);
-			ttsToggle.isOn = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.TTSToggleKey) == 1;
-			audioReflectionsToggle.isOn = !UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.AudioReflectionsToggleKey) || UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.AudioReflectionsToggleKey) == 1;
-			masterSlider.value = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.MasterVolumeKey);
+			musicSlider.value = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.MusicVolumeKey, 0.75f);
+			soundFXSlider.value = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.SoundFXVolumeKey, 1f);
+			ambientSlider.value = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.AmbientVolumeKey, 0.35f);
+			TTSSlider.value = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.TtsVolumeKey);
+			ttsToggle.isOn = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.TTSToggleKey) == 1;
+			audioReflectionsToggle.isOn = !SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.AudioReflectionsToggleKey) || SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.AudioReflectionsToggleKey) == 1;
+			masterSlider.value = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.MasterVolumeKey);
 			TTSSlider.transform.parent.SetActive(ttsToggle.isOn);
 
-			CommonRadioToggle.isOn = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.CommonRadioToggleKey) == 1;
-			RadioSlider.value = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.RadioVolumeKey);
+			CommonRadioToggle.isOn = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CommonRadioToggleKey) == 1;
+			RadioSlider.value = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.RadioVolumeKey);
 
 
-			VoiceChatToggle.isOn = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.VoiceChatToggle, 1) == 1;
-			PushToTalkToggle.isOn = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.PushToTalkToggle, 1) == 1;
+			VoiceChatToggle.isOn = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.VoiceChatToggle, 1) == 1;
+			PushToTalkToggle.isOn = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.PushToTalkToggle, 1) == 1;
 			cacheVersionText.text = "";
 		}
 

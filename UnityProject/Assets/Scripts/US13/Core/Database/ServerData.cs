@@ -86,11 +86,11 @@ namespace US13.Core.Database
 		{
 			//auth.SignOut();
 			idToken = "";
-			//PlayerPrefs.DeleteKey(PlayerPrefKeys.AccountUsername);
-			UnityEngine.PlayerPrefs.DeleteKey(PlayerPrefKeys.AccountEmail);
-			UnityEngine.PlayerPrefs.DeleteKey(PlayerPrefKeys.AccountToken);
-			UnityEngine.PlayerPrefs.SetInt("autoLogin", 0); // TODO remove these,
-			UnityEngine.PlayerPrefs.Save();
+			//SecureStuff.PlayerPreferences.DeleteKey(PlayerPrefKeys.AccountUsername);
+			SecureStuff.PlayerPreferences.DeleteKey(PlayerPrefKeys.AccountEmail);
+			SecureStuff.PlayerPreferences.DeleteKey(PlayerPrefKeys.AccountToken);
+			SecureStuff.PlayerPreferences.SetInt("autoLogin", 0); // TODO remove these,
+			SecureStuff.PlayerPreferences.Save();
 		}
 	}
 

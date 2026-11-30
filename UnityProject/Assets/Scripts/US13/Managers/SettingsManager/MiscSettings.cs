@@ -20,18 +20,18 @@ namespace US13.Managers.SettingsManager
 		private void SetStreamerMode(bool value)
 		{
 			streamerModeEnabled = value;
-			UnityEngine.PlayerPrefs.SetInt("streamerModeEnabled", value ? 1 : 0);
+			SecureStuff.PlayerPreferences.SetInt("streamerModeEnabled", value ? 1 : 0);
 		}
 
 		private void SetupPrefs()
 		{
-			if (!UnityEngine.PlayerPrefs.HasKey("streamerModeEnabled"))
+			if (!SecureStuff.PlayerPreferences.HasKey("streamerModeEnabled"))
 			{
-				UnityEngine.PlayerPrefs.SetInt("streamerModeEnabled", 0);
+				SecureStuff.PlayerPreferences.SetInt("streamerModeEnabled", 0);
 				return;
 			}
 
-			StreamerModeEnabled = UnityEngine.PlayerPrefs.GetInt("streamerModeEnabled") == 1;
+			StreamerModeEnabled = SecureStuff.PlayerPreferences.GetInt("streamerModeEnabled") == 1;
 		}
 	}
 }

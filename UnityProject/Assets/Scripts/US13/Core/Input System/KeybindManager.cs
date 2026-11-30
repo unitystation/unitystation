@@ -616,9 +616,9 @@ namespace US13.Core.Input_System
 			userKeybinds = newKeybinds;
 			// Turn the user's keybinds into JSON
 			string jsonKeybinds = JsonConvert.SerializeObject(userKeybinds);
-			// Save the user's keybinds to PlayerPrefs as a JSON string
-			UnityEngine.PlayerPrefs.SetString("userKeybinds", jsonKeybinds);
-			UnityEngine.PlayerPrefs.Save();
+			// Save the user's keybinds to the fork preferences as a JSON string
+			SecureStuff.PlayerPreferences.SetString("userKeybinds", jsonKeybinds);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public void ResetKeybinds()
@@ -630,8 +630,8 @@ namespace US13.Core.Input_System
 		public void LoadKeybinds()
 		{
 			Loggy.Info("Loading user keybinds", Category.Keybindings);
-			// Get the user's saved keybinds from PlayerPrefs
-			string jsonKeybinds = UnityEngine.PlayerPrefs.GetString("userKeybinds");
+			// Get the user's saved keybinds from the fork preferences
+			string jsonKeybinds = SecureStuff.PlayerPreferences.GetString("userKeybinds");
 			if (jsonKeybinds != "")
 			{
 				// Check if user has any saved keybinds and deserialize it from JSON

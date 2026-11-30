@@ -97,7 +97,7 @@ namespace US13.Player
 		{
 			EventManager.RemoveHandler(Event.PlayerDied, OnPlayerDeath);
 			EventManager.RemoveHandler(Event.PlayerRejoined, OnRejoinPlayer);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 			UpdateManager.Remove(CallbackType.UPDATE, UpdateMe);
 		}
 

@@ -79,24 +79,24 @@ button
 			camZoomSlider.value = DisplaySettings.Instance.ZoomLevel / 8f;
 
 			scrollWheelZoomToggle.isOn = DisplaySettings.Instance.ScrollWheelZoom;
-			uiScaleX.text = UnityEngine.PlayerPrefs.GetInt(DisplaySettings.UISCALE_KEY + "x", (int)DisplaySettings.UISCALE_DEFAULT.x).ToString();
-			uiScaleY.text = UnityEngine.PlayerPrefs.GetInt(DisplaySettings.UISCALE_KEY + "y", (int)DisplaySettings.UISCALE_DEFAULT.y).ToString();
+			uiScaleX.text = SecureStuff.PlayerPreferences.GetInt(DisplaySettings.UISCALE_KEY + "x", (int)DisplaySettings.UISCALE_DEFAULT.x).ToString();
+			uiScaleY.text = SecureStuff.PlayerPreferences.GetInt(DisplaySettings.UISCALE_KEY + "y", (int)DisplaySettings.UISCALE_DEFAULT.y).ToString();
 			//ParseAndSetReferenceResolutionForUiScale();
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ItemDropShadow) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ItemDropShadow) == false)
 			{
-				UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.ItemDropShadow,  true.ToString());
+				SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.ItemDropShadow,  true.ToString());
 			}
 
-			DropShadow.isOn = bool.Parse(UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.ItemDropShadow));
+			DropShadow.isOn = bool.Parse(SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.ItemDropShadow));
 
 
-			// if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ShuttleRadarRotation) == false)
+			// if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ShuttleRadarRotation) == false)
 			// {
-			// 	UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.ShuttleRadarRotation,  true.ToString());
+			// 	SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.ShuttleRadarRotation,  true.ToString());
 			// }
 
-			//ShuttleRadaRotation.isOn = bool.Parse(UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.ShuttleRadarRotation));
+			//ShuttleRadaRotation.isOn = bool.Parse(SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.ShuttleRadarRotation));
 
 			ItIsRefreshing = false;
 		}

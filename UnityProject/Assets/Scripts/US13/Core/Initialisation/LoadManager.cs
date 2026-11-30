@@ -76,15 +76,15 @@ namespace US13.Core.Initialisation
 		{
 			if (Shadow == null)
 			{
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ItemDropShadow) == false)
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ItemDropShadow) == false)
 				{
-					UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.ItemDropShadow, true.ToString());
+					SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.ItemDropShadow, true.ToString());
 				}
-				Shadow = bool.Parse(UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.ItemDropShadow));
+				Shadow = bool.Parse(SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.ItemDropShadow));
 			}
 			else
 			{
-				UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.ItemDropShadow, Shadow.Value.ToString());
+				SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.ItemDropShadow, Shadow.Value.ToString());
 			}
 
 

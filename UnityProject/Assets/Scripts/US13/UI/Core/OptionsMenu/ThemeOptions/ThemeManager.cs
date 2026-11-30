@@ -62,23 +62,23 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 
 	        LoadAllThemes();
 
-	        if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.HighlightChat) == false)
+	        if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.HighlightChat) == false)
 	        {
-		        UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.HighlightChat, 1);
+		        SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.HighlightChat, 1);
 	        }
 
-	        if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MentionSound) == false)
+	        if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MentionSound) == false)
 	        {
-		        UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.MentionSound, 1);
+		        SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.MentionSound, 1);
 	        }
 
-	        if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MentionSoundIndex) == false)
+	        if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MentionSoundIndex) == false)
 	        {
-		        UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.MentionSoundIndex, 0);
+		        SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.MentionSoundIndex, 0);
 	        }
 
-	        ChatHighlight = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.HighlightChat) == 1;
-	        MentionSound = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.MentionSound) == 1;
+	        ChatHighlight = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.HighlightChat) == 1;
+	        MentionSound = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.MentionSound) == 1;
 
 	        foreach (var sound in mentionSounds)
 	        {
@@ -90,15 +90,15 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
         public void ChatHighlightToggle(bool toggle)
         {
 	        ChatHighlight = toggle;
-	        UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.HighlightChat, toggle ? 1 : 0);
-	        UnityEngine.PlayerPrefs.Save();
+	        SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.HighlightChat, toggle ? 1 : 0);
+	        SecureStuff.PlayerPreferences.Save();
         }
 
         public void MentionSoundToggle(bool toggle)
         {
 	        MentionSound = toggle;
-	        UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.MentionSound, toggle ? 1 : 0);
-	        UnityEngine.PlayerPrefs.Save();
+	        SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.MentionSound, toggle ? 1 : 0);
+	        SecureStuff.PlayerPreferences.Save();
         }
 
         public void MentionSoundIndexChange(string newValue)
@@ -310,15 +310,15 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
         void LoadUserPreferences()
         {
             //put all initial default preferences for your custom theme types here:
-            if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubbleThemeKey))
+            if (!SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubbleThemeKey))
             {
-                UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.ChatBubbleThemeKey, "Default");
-                UnityEngine.PlayerPrefs.Save();
+                SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.ChatBubbleThemeKey, "Default");
+                SecureStuff.PlayerPreferences.Save();
             }
 
             //Set the chosen theme:
             //FIXME put this is some kind of loop later on when we have more themetypes
-            SetPreferredTheme(ThemeType.ChatBubbles, UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.ChatBubbleThemeKey));
+            SetPreferredTheme(ThemeType.ChatBubbles, SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.ChatBubbleThemeKey));
         }
 
         /// <summary>
@@ -371,8 +371,8 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
                     //Add your keys here!
             }
 
-            UnityEngine.PlayerPrefs.SetString(prefKey, config.themeName);
-            UnityEngine.PlayerPrefs.Save();
+            SecureStuff.PlayerPreferences.SetString(prefKey, config.themeName);
+            SecureStuff.PlayerPreferences.Save();
 
             //Invoke theme change events
             ThemeChangeEvent(config.themeType);

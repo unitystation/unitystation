@@ -180,7 +180,7 @@ namespace US13.UI.Core.RightClick
 
 		public static string GetRightClickPreference(bool save = false)
 		{
-			var Prefere=  UnityEngine.PlayerPrefs.GetString("RightClickPreference", AvailableRightClickOptions.Keys.First());
+			var Prefere=  SecureStuff.PlayerPreferences.GetString("RightClickPreference", AvailableRightClickOptions.Keys.First());
 			if (AvailableRightClickOptions.ContainsKey(Prefere) == false)
 			{
 				Prefere = AvailableRightClickOptions.Keys.First();
@@ -197,7 +197,7 @@ namespace US13.UI.Core.RightClick
 
 		public static void SetRightClickPreference(string Preference)
 		{
-			UnityEngine.PlayerPrefs.SetString("RightClickPreference", Preference);
+			SecureStuff.PlayerPreferences.SetString("RightClickPreference", Preference);
 			if (Instance == null) return;
 
 			Instance.CurrentPreference = AvailableRightClickOptions[Preference];

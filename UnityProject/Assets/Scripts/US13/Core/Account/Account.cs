@@ -186,21 +186,21 @@ namespace US13.Core.Account
 		private void UpdateAccountCache()
 		{
 			// Only save details if auto-login (consider poorly set-up gaming cafe)
-			if (UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.AccountAutoLogin) == 1)
+			if (SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.AccountAutoLogin) == 1)
 			{
-				UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.AccountName, Username);
-				UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.AccountToken, Token);
+				SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.AccountName, Username);
+				SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.AccountToken, Token);
 			}
 
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		private void DeleteAccountCache()
 		{
-			UnityEngine.PlayerPrefs.DeleteKey(PlayerPrefKeys.AccountName);
-			UnityEngine.PlayerPrefs.DeleteKey(PlayerPrefKeys.AccountToken);
+			SecureStuff.PlayerPreferences.DeleteKey(PlayerPrefKeys.AccountName);
+			SecureStuff.PlayerPreferences.DeleteKey(PlayerPrefKeys.AccountToken);
 
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 		}
 	}
 }
