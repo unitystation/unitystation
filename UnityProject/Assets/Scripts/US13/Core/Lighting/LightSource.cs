@@ -109,6 +109,8 @@ namespace US13.Core.Lighting
 
 		private int RecordedVoltage = -1;
 
+		private bool HasAnimationInIt = false;
+
 		#region Lifecycle
 
 		private void Awake()
@@ -368,13 +370,22 @@ namespace US13.Core.Lighting
 		public void SetColor(Color oldState, Color newState)
 		{
 			CurrentOnColor = newState;
+
 			LeanTween.cancel(LightSpriteUsed.gameObject);
 			if ((LightSpriteUsed.Color.a - newState.a) <= minimumAlphaDifferenceToAnimateAlphaChanges)
 			{
-				LeanTween.value(LightSpriteUsed.gameObject, TweenColor,
-					LightSpriteUsed.Color,
-					new Color(newState.r, newState.g, newState.b, newState.a + intensityLightPower),
-					timeToAnimateAlphaTransations).setEaseOutBounce();
+				if (HasAnimationInIt)
+				{
+					LeanTween.value(LightSpriteUsed.gameObject, TweenColor,
+						LightSpriteUsed.Color,
+						new Color(newState.r, newState.g, newState.b, newState.a + intensityLightPower),
+						timeToAnimateAlphaTransations).setEaseOutBounce();
+				}
+				else
+				{
+					HasAnimationInIt = false;
+					LightSpriteUsed.Color = new Color(newState.r, newState.g, newState.b, newState.a + intensityLightPower);
+				}
 			}
 			else
 			{

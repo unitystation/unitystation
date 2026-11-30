@@ -121,6 +121,11 @@ namespace US13.Managers
         /// <param name="volume"></param>
         public static void MasterVolume(float volume, bool overwritePrefs = true)
         {
+
+	        if (volume == 0)
+	        {
+		        volume = 0.0001f;
+	        }
             Instance.audioMixer.SetFloat("Master_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
@@ -163,6 +168,10 @@ namespace US13.Managers
         /// <param name="volume"></param>
         public static void AmbientVolume(float volume, bool overwritePrefs = true)
         {
+	        if (volume == 0)
+	        {
+		        volume = 0.0001f;
+	        }
             Instance.audioMixer.SetFloat("Ambient_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
@@ -177,6 +186,10 @@ namespace US13.Managers
         /// <param name="volume"></param>
         public static void SoundFXVolume(float volume, bool overwritePrefs = true)
         {
+	        if (volume == 0)
+	        {
+		        volume = 0.0001f;
+	        }
             Instance.audioMixer.SetFloat("SoundFX_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
@@ -192,6 +205,10 @@ namespace US13.Managers
         /// <param name="volume"></param>
         public static void MusicVolume(float volume, bool overwritePrefs = true)
         {
+	        if (volume == 0)
+	        {
+		        volume = 0.0001f;
+	        }
             Instance.audioMixer.SetFloat("Music_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
@@ -206,6 +223,10 @@ namespace US13.Managers
         /// <param name="volume"></param>
         public static void TtsVolume(float volume, bool overwritePrefs = true)
         {
+	        if (volume == 0)
+	        {
+		        volume = 0.0001f;
+	        }
             Instance.audioMixer.SetFloat("TTS_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
@@ -299,6 +320,10 @@ namespace US13.Managers
 			{
 				float newVol = Mathf.Lerp(currentVol, targetValue, currentTimeMs / duration);
                 currentTimeMs += 16f;
+                if (newVol == 0)
+                {
+	                newVol = 0.0001f;
+                }
 				audioMixer.SetFloat(exposedParam, Mathf.Log10(newVol) * 20);
                 await Task.Delay(16); // Sleep for approx one frame (16 * 60 fps ~= 1000ms)
 			}

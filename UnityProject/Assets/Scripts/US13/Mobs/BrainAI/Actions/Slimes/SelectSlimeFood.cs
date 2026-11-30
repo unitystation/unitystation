@@ -22,10 +22,11 @@ namespace US13.Mobs.BrainAI.Actions.Slimes
 	{
 		protected override Status OnStart()
 		{
-			if (!CanAct || !AI.TryGetSettings<SlimeBehaviorSettings>(out _) || !Context.TryGetExtension<SlimeContextExtension>(out var slime) || slime.SlimeEat == null) return Status.Failure;
+			var SlimeBehaviorSettings = AI.GetSettings<SlimeBehaviorSettings>();
+			if (!CanAct || SlimeBehaviorSettings == null || !Context.TryGetExtension<SlimeContextExtension>(out var slime) || slime.SlimeEat == null) return Status.Failure;
 			Context.Target = null;
-			var players = Physics2D.OverlapCircleAll(AI.Body.transform.position, 20f, AI.GetSettings<SlimeBehaviorSettings>().HitMask);
-			if (players.Length == 0 || AI.GetSettings<SlimeBehaviorSettings>().Friendly)
+			var players = Physics2D.OverlapCircleAll(AI.Body.transform.position, 20f, SlimeBehaviorSettings.HitMask);
+			if (players.Length == 0 || SlimeBehaviorSettings.Friendly)
 			{
 				var food = AI.Body.RegisterTile.Matrix.Get<ItemAttributesV2>(AI.Body.RegisterTile.LocalPositionServer, true)
 					.FirstOrDefault(item => item != null && SweetExtensions.GetCachedComponent<Edible>((GameObject)item.gameObject, includeDisabled: false) != null);

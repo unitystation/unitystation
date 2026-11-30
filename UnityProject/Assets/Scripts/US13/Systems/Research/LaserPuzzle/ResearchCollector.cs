@@ -23,6 +23,8 @@ namespace US13.Systems.Research.LaserPuzzle
 
 		public ResearchLaserProjector AssociatedResearchLaserProjector;
 
+		public ResearchData CashedData = null;
+
 		[field: SerializeField] public bool CanRelink { get; set; } = true;
 		public void Awake()
 		{
@@ -92,6 +94,7 @@ namespace US13.Systems.Research.LaserPuzzle
 			Data.ResearchData.ResearchPower = ResearchPower;
 			if (AssociatedResearchLaserProjector == null)
 			{
+				CashedData = Data.ResearchData;
 				Chat.AddActionMsgToChat(this.gameObject, "The H.I.E.C.A begins to beep. Ensure a connection to a valid R&D laser projector.");
 				return;
 			}
@@ -118,6 +121,11 @@ namespace US13.Systems.Research.LaserPuzzle
 			if (projector != null)
 			{
 				AssociatedResearchLaserProjector = master.gameObject.GetComponent<ResearchLaserProjector>();
+				if (CashedData?.Technology != null)
+				{
+					AssociatedResearchLaserProjector.RegisterCollectorData(CashedData);
+					CashedData = null;
+				}
 				return true;
 			}
 

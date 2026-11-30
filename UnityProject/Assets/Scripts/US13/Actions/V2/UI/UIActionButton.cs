@@ -53,6 +53,7 @@ namespace US13.Actions.V2.UI
 		private void RefreshManagers()
 		{
 			ControlledActionManagers.Clear();
+			if (PlayerManager.LocalPlayerScript?.PlayerButtonedActions  == null) return;
 			if (PlayerManager.LocalPlayerScript.PlayerButtonedActions) ControlledActionManagers.Add(PlayerManager.LocalPlayerScript.PlayerButtonedActions);
 			if (PlayerManager.LocalPlayerScript.PlayerButtonedMindActions) ControlledActionManagers.Add(PlayerManager.LocalPlayerScript.PlayerButtonedMindActions);
 		}
