@@ -94,7 +94,7 @@ namespace US13.Core.TTS
 
 		public static string GetDefaultPreference(bool save = false)
 		{
-			var Prefere=  UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.DefaultVoice, Voices.First());
+			var Prefere=  SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.DefaultVoice, Voices.First());
 			if (Voices.Contains(Prefere) == false)
 			{
 				Prefere = Voices.First();
@@ -111,7 +111,7 @@ namespace US13.Core.TTS
 
 		public static void SetSystemTTS(string Preference)
 		{
-			UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.DefaultVoice, Preference);
+			SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.DefaultVoice, Preference);
 			currentDefaultVoice = Preference;
 		}
 

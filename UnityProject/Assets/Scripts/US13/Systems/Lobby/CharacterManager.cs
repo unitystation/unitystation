@@ -111,7 +111,7 @@ namespace US13.Systems.Lobby
 		/// <summary>Get the id of the <see cref="CharacterSheet"/> that was last set as active.</summary>
 		public int GetLastCharacterId()
 		{
-			return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.LastCharacterId);
+			return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.LastCharacterId);
 		}
 
 		/// <summary>Remember the <see cref="CharacterSheet"/> that should be automatically selected as active.</summary>
@@ -125,8 +125,8 @@ namespace US13.Systems.Lobby
 				return;
 			}
 
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.LastCharacterId, id);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.LastCharacterId, id);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		private bool IsRegisteredOnline(SubAccountGetCharacterSheet character)

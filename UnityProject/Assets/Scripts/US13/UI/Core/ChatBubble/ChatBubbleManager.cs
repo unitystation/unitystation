@@ -40,28 +40,28 @@ namespace US13.UI.Core.ChatBubble
 
 		void IInitialise.Initialise()
 		{
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubbleSize) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubbleSize) == false)
 			{
-				UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBubbleSize, DisplaySettings.DEFAULT_CHATBUBBLESIZE);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBubbleSize, DisplaySettings.DEFAULT_CHATBUBBLESIZE);
+				SecureStuff.PlayerPreferences.Save();
 			}
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubblePopInSpeed) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubblePopInSpeed) == false)
 			{
-				UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBubblePopInSpeed, DisplaySettings.DEFAULT_CHATBUBBLEPOPINSPEED);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBubblePopInSpeed, DisplaySettings.DEFAULT_CHATBUBBLEPOPINSPEED);
+				SecureStuff.PlayerPreferences.Save();
 			}
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubbleAdditionalTime) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubbleAdditionalTime) == false)
 			{
-				UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime, DisplaySettings.DEFAULT_CHATBUBBLEADDITIONALTIME);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime, DisplaySettings.DEFAULT_CHATBUBBLEADDITIONALTIME);
+				SecureStuff.PlayerPreferences.Save();
 			}
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubbleClownColour) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubbleClownColour) == false)
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ChatBubbleClownColour, DisplaySettings.DEFAULT_CHATBUBBLECLOWNCOLOUR);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ChatBubbleClownColour, DisplaySettings.DEFAULT_CHATBUBBLECLOWNCOLOUR);
+				SecureStuff.PlayerPreferences.Save();
 			}
 
 			SceneManager.activeSceneChanged += OnSceneChange;

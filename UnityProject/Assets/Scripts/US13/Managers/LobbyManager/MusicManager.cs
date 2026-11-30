@@ -84,14 +84,14 @@ namespace US13.Managers.LobbyManager
 			}
 
 			//Mute Music Preference
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MuteMusic))
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MuteMusic))
 			{
-				isMusicMute = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.MuteMusic) == 0;
+				isMusicMute = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.MuteMusic) == 0;
 			}
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MusicVolumeKey))
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MusicVolumeKey))
 			{
-				MusicVolume = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.MusicVolumeKey);
+				MusicVolume = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.MusicVolumeKey);
 			}
 		}
 
@@ -235,8 +235,8 @@ namespace US13.Managers.LobbyManager
 			musicAudioSource.volume = Instance.MusicVolume;
 			musicAudioSource.Play();
 
-			float targetVolume = UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MusicVolumeKey)
-				? UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.MusicVolumeKey)
+			float targetVolume = SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MusicVolumeKey)
+				? SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.MusicVolumeKey)
 				: 0.8f
 			;
 			await AudioManager.Instance.FadeMixerGroup("Music_Volume", 1000f, targetVolume);
@@ -291,8 +291,8 @@ namespace US13.Managers.LobbyManager
 
 		private void SaveNewVolume(float newVolume)
 		{
-			UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.MusicVolumeKey, newVolume);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.MusicVolumeKey, newVolume);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		/// <summary>

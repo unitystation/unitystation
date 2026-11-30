@@ -41,7 +41,7 @@ namespace US13.Learning
 		public override void Awake()
 		{
 			base.Awake();
-			var experience = UnityEngine.PlayerPrefs.GetInt(EXPERIENCE_PREF_KEY, -1);
+			var experience = SecureStuff.PlayerPreferences.GetInt(EXPERIENCE_PREF_KEY, -1);
 			if(experience == -1)
 			{
 				UIManager.Instance.FirstTimePlayerExperienceScreen.SetActive(true);
@@ -111,8 +111,8 @@ namespace US13.Learning
 
 		public static void SavePreferredExperienceLevel(ExperienceLevel level)
 		{
-			UnityEngine.PlayerPrefs.SetInt(EXPERIENCE_PREF_KEY, (int)level);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(EXPERIENCE_PREF_KEY, (int)level);
+			SecureStuff.PlayerPreferences.Save();
 			if (Instance == null) return;
 
 			Instance.PlayerExperienceLevel = level;

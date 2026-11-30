@@ -13,7 +13,7 @@ namespace US13.UI.Core.OptionsMenu
 		{
 			if (ProtipManager.Instance == null)
 			{
-				playerExperienceChoices.value = UnityEngine.PlayerPrefs.GetInt(ProtipManager.EXPERIENCE_PREF_KEY, 0);
+				playerExperienceChoices.value = SecureStuff.PlayerPreferences.GetInt(ProtipManager.EXPERIENCE_PREF_KEY, 0);
 				return;
 			}
 

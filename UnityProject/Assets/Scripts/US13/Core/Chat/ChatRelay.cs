@@ -483,12 +483,12 @@ namespace US13.Core.Chat
 			switch (channels)
 			{
 				case ChatChannel.Syndicate:
-					audioSourceParameters.Volume = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.RadioVolumeKey);
+					audioSourceParameters.Volume = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.RadioVolumeKey);
 					_ = SoundManager.Play(Chat.Instance.commonSyndicteChannelSound,audioSourceParameters: audioSourceParameters);
 					break;
 				case ChatChannel.Security:
 
-					audioSourceParameters.Volume = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.RadioVolumeKey);
+					audioSourceParameters.Volume = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.RadioVolumeKey);
 					_ = SoundManager.Play(Chat.Instance.commonSecurityChannelSound, audioSourceParameters:audioSourceParameters);
 					break;
 				case ChatChannel.Binary:
@@ -499,9 +499,9 @@ namespace US13.Core.Chat
 				case ChatChannel.Science:
 				case ChatChannel.Engineering:
 				case ChatChannel.Common:
-					if (UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.CommonRadioToggleKey) == 1)
+					if (SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CommonRadioToggleKey) == 1)
 					{
-						audioSourceParameters.Volume = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.RadioVolumeKey);
+						audioSourceParameters.Volume = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.RadioVolumeKey);
 						_ = SoundManager.Play(Chat.Instance.commonRadioChannelSound, audioSourceParameters:audioSourceParameters);
 					}
 

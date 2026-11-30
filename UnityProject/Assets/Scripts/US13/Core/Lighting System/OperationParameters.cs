@@ -27,7 +27,7 @@ public struct OperationParameters : IEquatable<OperationParameters>
 		cameraViewportUnits = iCamera.ViewportToWorldPoint(Vector3.one) - iCamera.ViewportToWorldPoint(Vector3.zero);
 		cameraViewportUnitsCeiled = new Vector2Int(Mathf.CeilToInt(cameraViewportUnits.x), Mathf.CeilToInt(cameraViewportUnits.y));
 
-		bool _highViewMode = PlayerPrefs.GetInt("CamZoomSetting") == 1;
+		bool _highViewMode = SecureStuff.PlayerPreferences.GetInt("CamZoomSetting") == 1;
 
 		float _bla = screenSize.x / cameraViewportUnits.x;
 		// Override Occlusion detail to match sprite detail if matrix is rotating.

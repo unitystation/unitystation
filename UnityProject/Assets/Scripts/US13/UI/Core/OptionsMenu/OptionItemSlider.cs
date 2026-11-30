@@ -17,15 +17,15 @@ namespace DynamicOptions
 			Slider.minValue = minAndMax.x;
 			Slider.maxValue = minAndMax.y;
 
-			Slider.value = PlayerPrefs.GetFloat(OptionData.PreferenceKey);
+			Slider.value = SecureStuff.PlayerPreferences.GetFloat(OptionData.PreferenceKey);
 			_ = OptionData.OnChangeAction.Invoke(Slider.value);
 			Slider.onValueChanged.AddListener(ValueChange);
 		}
 
 		public override void ResetPreference()
 		{
-			PlayerPrefs.SetFloat(OptionData.PreferenceKey, (float) OptionData.Default.Invoke());
-			PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetFloat(OptionData.PreferenceKey, (float) OptionData.Default.Invoke());
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public void ValueChange(float value)
@@ -34,11 +34,11 @@ namespace DynamicOptions
 			FailedValidation.text = Return;
 			if (string.IsNullOrEmpty(Return))
 			{
-				PlayerPrefs.SetFloat(OptionData.PreferenceKey, value);
+				SecureStuff.PlayerPreferences.SetFloat(OptionData.PreferenceKey, value);
 			}
 
 			this.AssociatedCollection.OnValChange();
-			PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 		}
 	}
 }

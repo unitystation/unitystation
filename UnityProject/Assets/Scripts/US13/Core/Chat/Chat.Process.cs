@@ -368,7 +368,7 @@ namespace US13.Core.Chat
 			return AddMsgColor(channels,
 				$"{chan}<b>{speaker}</b> {verb}" // [cmd]  Username says,
 				+ "  " // Two hair spaces. This triggers Text-to-Speech.
-				+ $"<size={textSize + UnityEngine.PlayerPrefs.GetInt(ChatOptions.FONTSCALE_KEY, 1)}>" + "\"" +  message + "\"" + "</size>"); // "This text will be spoken by TTS!"
+				+ $"<size={textSize + SecureStuff.PlayerPreferences.GetInt(ChatOptions.FONTSCALE_KEY, 1)}>" + "\"" +  message + "\"" + "</size>"); // "This text will be spoken by TTS!"
 		}
 
 		private static string StripAll(string input)

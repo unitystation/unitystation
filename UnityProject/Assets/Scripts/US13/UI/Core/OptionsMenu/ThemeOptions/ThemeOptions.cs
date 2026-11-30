@@ -112,7 +112,7 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 			HighlightToggle.isOn = Highlight.HighlightEnabled;
 			chatHighlightToggle.isOn = ThemeManager.ChatHighlight;
 			mentionSoundToggle.isOn = ThemeManager.MentionSound;
-			chatEntryBackgroundToggle.isOn = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1;
+			chatEntryBackgroundToggle.isOn = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1;
 
 			chatBubbleSizeSlider.value = DisplaySettings.Instance.ChatBubbleSize;
 			chatBubbleInstantToggle.isOn = DisplaySettings.Instance.ChatBubbleInstant;
@@ -143,7 +143,7 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 
 
 
-				var value = UnityEngine.PlayerPrefs.GetString("fontPref", "LiberationSans SDF");
+				var value = SecureStuff.PlayerPreferences.GetString("fontPref", "LiberationSans SDF");
 				fontDropdown.SetValueByName(value);
 			}
 			catch (Exception e)
@@ -201,9 +201,9 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 					"System"
 				});
 				string value = "System";
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.LanguagePreference))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.LanguagePreference))
 				{
-					value = UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.LanguagePreference, "English");
+					value = SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.LanguagePreference, "English");
 				}
 				Language.SetValueByName(value);
 				LanguageInitialising = false;
@@ -312,15 +312,15 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 		public void OnHoverTooltipDelayValueChange()
 		{
 			UIManager.Instance.HoverTooltipUI.HoverDelay = hoverTooltipDelaySlider.value;
-			UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.HoverTooltipDelayKey, hoverTooltipDelaySlider.value);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.HoverTooltipDelayKey, hoverTooltipDelaySlider.value);
+			SecureStuff.PlayerPreferences.Save();
 			Refresh();
 		}
 
 		public void OnFontPreferenceChange()
 		{
 			//ChatUI.Instance.FontIndexToUse = fontDropdown.value;
-			UnityEngine.PlayerPrefs.SetString("fontPref", fontDropdown.GetValueName());
+			SecureStuff.PlayerPreferences.SetString("fontPref", fontDropdown.GetValueName());
 		}
 
 		public void OnRightClickPreferenceChange()
@@ -338,7 +338,7 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 		{
 			if (LanguageInitialising == false)
 			{
-				UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.LanguagePreference,Language.GetValueName());
+				SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.LanguagePreference,Language.GetValueName());
 				TranslationManager.Instance.Initialise();
 			}
 		}
@@ -357,8 +357,8 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 
 		public void OnChatEntryBackgroundToggle()
 		{
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, chatEntryBackgroundToggle.isOn ? 1 : 0);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, chatEntryBackgroundToggle.isOn ? 1 : 0);
+			SecureStuff.PlayerPreferences.Save();
 		}
 	}
 }

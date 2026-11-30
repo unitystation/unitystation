@@ -54,7 +54,7 @@ namespace US13.UI.Systems.Lobby
 
 		private void Start()
 		{
-			emailControl.text = UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.AccountEmail);
+			emailControl.text = SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.AccountEmail);
 		}
 
 		private void OnEnable()
@@ -68,7 +68,7 @@ namespace US13.UI.Systems.Lobby
 				return;
 			}
 
-			emailControl.text = UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.AccountEmail);
+			emailControl.text = SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.AccountEmail);
 
 			if (string.IsNullOrEmpty(emailControl.text))
 			{

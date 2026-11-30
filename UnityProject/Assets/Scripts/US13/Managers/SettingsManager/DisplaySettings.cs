@@ -170,24 +170,24 @@ namespace US13.Managers.SettingsManager
 		{
 			get
 			{
-				return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.VSyncEnabled, DEFAULT_VSYNCENABLED ? 1 : 0) == 1;
+				return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.VSyncEnabled, DEFAULT_VSYNCENABLED ? 1 : 0) == 1;
 			}
 			set
 			{
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.VSyncEnabled))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.VSyncEnabled))
 				{
 					if (value != VSyncEnabled)
 					{
 						dsEventArgs.VSyncChanged = true;
-						UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.VSyncEnabled, value ? 1 : 0);
-						UnityEngine.PlayerPrefs.Save();
+						SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.VSyncEnabled, value ? 1 : 0);
+						SecureStuff.PlayerPreferences.Save();
 						ApplyEnableVSync();
 					}
 				}
 				else
 				{
-					UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.VSyncEnabled, value ? 1 : 0);
-					UnityEngine.PlayerPrefs.Save();
+					SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.VSyncEnabled, value ? 1 : 0);
+					SecureStuff.PlayerPreferences.Save();
 					ApplyEnableVSync();
 				}
 			}
@@ -197,25 +197,25 @@ namespace US13.Managers.SettingsManager
 
 		public int TargetFrameRate
 		{
-			get { return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.TargetFrameRate, DEFAULT_TARGETFRAMERATE); }
+			get { return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.TargetFrameRate, DEFAULT_TARGETFRAMERATE); }
 			set
 			{
 				int clampedVal = Mathf.Clamp(value, MIN_TARGETFRAMERATE, MAX_TARGETFRAMERATE);
 
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.TargetFrameRate))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.TargetFrameRate))
 				{
 					if (clampedVal != TargetFrameRate)
 					{
 						dsEventArgs.TargetFrameRateChanged = true;
-						UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.TargetFrameRate, clampedVal);
-						UnityEngine.PlayerPrefs.Save();
+						SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.TargetFrameRate, clampedVal);
+						SecureStuff.PlayerPreferences.Save();
 						ApplyTargetFrameRate();
 					}
 				}
 				else
 				{
-					UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.TargetFrameRate, clampedVal);
-					UnityEngine.PlayerPrefs.Save();
+					SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.TargetFrameRate, clampedVal);
+					SecureStuff.PlayerPreferences.Save();
 					ApplyTargetFrameRate();
 				}
 			}
@@ -231,24 +231,24 @@ namespace US13.Managers.SettingsManager
 		{
 			get
 			{
-				return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ScrollWheelZoom,
+				return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ScrollWheelZoom,
 					DEFAULT_SCROLLWHEELZOOM ? 1 : 0) == 1;
 			}
 			set
 			{
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ScrollWheelZoom))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ScrollWheelZoom))
 				{
 					if (value != ScrollWheelZoom)
 					{
 						dsEventArgs.ScrollWheelZoomChanged = true;
-						UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ScrollWheelZoom, value ? 1 : 0);
-						UnityEngine.PlayerPrefs.Save();
+						SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ScrollWheelZoom, value ? 1 : 0);
+						SecureStuff.PlayerPreferences.Save();
 					}
 				}
 				else
 				{
-					UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ScrollWheelZoom, value ? 1 : 0);
-					UnityEngine.PlayerPrefs.Save();
+					SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ScrollWheelZoom, value ? 1 : 0);
+					SecureStuff.PlayerPreferences.Save();
 				}
 			}
 		}
@@ -257,24 +257,24 @@ namespace US13.Managers.SettingsManager
 
 		public int ZoomLevel
 		{
-			get { return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.CamZoomKey, DEFAULT_ZOOMLEVEL); }
+			get { return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CamZoomKey, DEFAULT_ZOOMLEVEL); }
 			set
 			{
 				int clampedVal = Mathf.Clamp(value, MIN_ZOOMLEVEL, MAX_ZOOMLEVEL);
 
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.CamZoomKey))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.CamZoomKey))
 				{
 					if (clampedVal != ZoomLevel)
 					{
 						dsEventArgs.ZoomLevelChanged = true;
-						UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.CamZoomKey, clampedVal);
-						UnityEngine.PlayerPrefs.Save();
+						SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.CamZoomKey, clampedVal);
+						SecureStuff.PlayerPreferences.Save();
 					}
 				}
 				else
 				{
-					UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.CamZoomKey, clampedVal);
-					UnityEngine.PlayerPrefs.Save();
+					SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.CamZoomKey, clampedVal);
+					SecureStuff.PlayerPreferences.Save();
 				}
 			}
 		}
@@ -287,7 +287,7 @@ namespace US13.Managers.SettingsManager
 
 		public float ChatBubbleSize
 		{
-			get { return UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBubbleSize, DEFAULT_CHATBUBBLESIZE); }
+			get { return SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBubbleSize, DEFAULT_CHATBUBBLESIZE); }
 			set
 			{
 				dsEventArgs.ChatBubbleSizeChanged = true;
@@ -315,24 +315,24 @@ namespace US13.Managers.SettingsManager
 		{
 			get
 			{
-				return UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBubblePopInSpeed,
+				return SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBubblePopInSpeed,
 					DEFAULT_CHATBUBBLEPOPINSPEED);
 			}
 			set
 			{
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubblePopInSpeed))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubblePopInSpeed))
 				{
 					if (value.Approx(ChatBubblePopInSpeed) == false)
 					{
 						dsEventArgs.ChatBubblePopInSpeedChanged = true;
-						UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBubblePopInSpeed, value);
-						UnityEngine.PlayerPrefs.Save();
+						SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBubblePopInSpeed, value);
+						SecureStuff.PlayerPreferences.Save();
 					}
 				}
 				else
 				{
-					UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBubblePopInSpeed, value);
-					UnityEngine.PlayerPrefs.Save();
+					SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBubblePopInSpeed, value);
+					SecureStuff.PlayerPreferences.Save();
 				}
 			}
 		}
@@ -343,24 +343,24 @@ namespace US13.Managers.SettingsManager
 		{
 			get
 			{
-				return UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime,
+				return SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime,
 					DEFAULT_CHATBUBBLEADDITIONALTIME);
 			}
 			set
 			{
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubbleAdditionalTime))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubbleAdditionalTime))
 				{
 					if (value.Approx(ChatBubbleAdditionalTime) == false)
 					{
 						dsEventArgs.ChatBubbleAdditionalTimeChanged = true;
-						UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime, value);
-						UnityEngine.PlayerPrefs.Save();
+						SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime, value);
+						SecureStuff.PlayerPreferences.Save();
 					}
 				}
 				else
 				{
-					UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime, value);
-					UnityEngine.PlayerPrefs.Save();
+					SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime, value);
+					SecureStuff.PlayerPreferences.Save();
 				}
 			}
 		}
@@ -371,24 +371,24 @@ namespace US13.Managers.SettingsManager
 		{
 			get
 			{
-				return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ChatBubbleClownColour,
+				return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ChatBubbleClownColour,
 					DEFAULT_CHATBUBBLECLOWNCOLOUR);
 			}
 			set
 			{
-				if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubbleClownColour))
+				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubbleClownColour))
 				{
 					if (value != ChatBubbleClownColour)
 					{
 						dsEventArgs.ChatBubbleClownColourChanged = true;
-						UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ChatBubbleClownColour, value);
-						UnityEngine.PlayerPrefs.Save();
+						SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ChatBubbleClownColour, value);
+						SecureStuff.PlayerPreferences.Save();
 					}
 				}
 				else
 				{
-					UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ChatBubbleClownColour, value);
-					UnityEngine.PlayerPrefs.Save();
+					SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ChatBubbleClownColour, value);
+					SecureStuff.PlayerPreferences.Save();
 				}
 			}
 		}
@@ -420,8 +420,8 @@ namespace US13.Managers.SettingsManager
 			instance = this;
 			IsFullScreen = Screen.fullScreen;
 			Vector2 savedScale = new Vector2(
-				UnityEngine.PlayerPrefs.GetInt(UISCALE_KEY + "x", (int) UISCALE_DEFAULT.x),
-				UnityEngine.PlayerPrefs.GetInt(UISCALE_KEY + "y", (int) UISCALE_DEFAULT.y)
+				SecureStuff.PlayerPreferences.GetInt(UISCALE_KEY + "x", (int) UISCALE_DEFAULT.x),
+				SecureStuff.PlayerPreferences.GetInt(UISCALE_KEY + "y", (int) UISCALE_DEFAULT.y)
 			);
 			UIManager.Instance.Scaler.referenceResolution = savedScale;
 			SetupPrefs();
@@ -460,7 +460,7 @@ namespace US13.Managers.SettingsManager
 		/// </summary>
 		private void SetupPrefs()
 		{
-			if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.VSyncEnabled))
+			if (!SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.VSyncEnabled))
 			{
 				SetPrefDefaults(PlayerPrefKeys.VSyncEnabled);
 			}
@@ -469,7 +469,7 @@ namespace US13.Managers.SettingsManager
 				ApplyEnableVSync();
 			}
 
-			if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.TargetFrameRate))
+			if (!SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.TargetFrameRate))
 			{
 				SetPrefDefaults(PlayerPrefKeys.TargetFrameRate);
 			}
@@ -478,17 +478,17 @@ namespace US13.Managers.SettingsManager
 				ApplyTargetFrameRate();
 			}
 
-			if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.CamZoomKey))
+			if (!SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.CamZoomKey))
 			{
 				SetPrefDefaults(PlayerPrefKeys.CamZoomKey);
 			}
 
-			if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ScrollWheelZoom))
+			if (!SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ScrollWheelZoom))
 			{
 				SetPrefDefaults(PlayerPrefKeys.ScrollWheelZoom);
 			}
 
-			if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBubbleSize))
+			if (!SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBubbleSize))
 			{
 				SetPrefDefaults(PlayerPrefKeys.ChatBubbleSize);
 			}
@@ -614,7 +614,7 @@ namespace US13.Managers.SettingsManager
 		/// </summary>
 		private void ApplyEnableVSync()
 		{
-			int vSync = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.VSyncEnabled);
+			int vSync = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.VSyncEnabled);
 			QualitySettings.vSyncCount = vSync;
 		}
 
@@ -623,7 +623,7 @@ namespace US13.Managers.SettingsManager
 		/// </summary>
 		private void ApplyTargetFrameRate()
 		{
-			int target = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.TargetFrameRate);
+			int target = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.TargetFrameRate);
 			Application.targetFrameRate = Mathf.Clamp(target, MIN_TARGETFRAMERATE, MAX_TARGETFRAMERATE);
 		}
 	}

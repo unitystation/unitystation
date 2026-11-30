@@ -186,11 +186,11 @@ namespace US13.Core.Chat
 			}
 
 			message =
-				$"<size=+{UnityEngine.PlayerPrefs.GetInt(ChatOptions.FONTSCALE_KEY, ChatOptions.FONTSCALE_KEY_DEFAULT)}>{message}</size>";
+				$"<size=+{SecureStuff.PlayerPreferences.GetInt(ChatOptions.FONTSCALE_KEY, ChatOptions.FONTSCALE_KEY_DEFAULT)}>{message}</size>";
 
 			messageText.text = message;
 			messageTextDark.text = "<color=#000000>" + ReplaceColour(message);
-			var alphaSetting = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1;
+			var alphaSetting = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1;
 			entryBackground.CrossFadeAlpha(alphaSetting ? maximumAlpha : 0f, 0.15f, false);
 			ToggleUIElements(true);
 
@@ -377,7 +377,7 @@ namespace US13.Core.Chat
 			stackImage.CrossFadeAlpha(toAlpha, time, false);
 			//(Max): The alpha check is for when players disable this setting while one of the backgrounds is still visible.
 			//TODO: Add a check later if the background is custom set for templates to always display them.
-			if (showBackground && (UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1 || toAlpha <= 0.01f))
+			if (showBackground && (SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1 || toAlpha <= 0.01f))
 			{
 				entryBackground.CrossFadeAlpha(Mathf.Clamp(toAlpha, 0, maximumAlpha), time, false);
 			}
