@@ -84,34 +84,34 @@ namespace US13.Managers
 	        base.Start();
 	        MultiInterestFloat.OnFloatChange.AddListener(OnSetGameplayVolume);
 	        MasterVolume(
-		        UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MasterVolumeKey)
-			        ? UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.MasterVolumeKey)
+		        SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MasterVolumeKey)
+			        ? SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.MasterVolumeKey)
 			        : 1f
 	        );
 	        AmbientVolume(
-		        UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.AmbientVolumeKey)
-			        ? UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.AmbientVolumeKey)
+		        SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.AmbientVolumeKey)
+			        ? SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.AmbientVolumeKey)
 			        : 0.8f
 	        );
 	        SoundFXVolume(
-		        UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.SoundFXVolumeKey)
-			        ? UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.SoundFXVolumeKey)
+		        SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.SoundFXVolumeKey)
+			        ? SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.SoundFXVolumeKey)
 			        : 0.8f
 	        );
 	        MusicVolume(
-		        UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MusicVolumeKey)
-			        ? UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.MusicVolumeKey)
+		        SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MusicVolumeKey)
+			        ? SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.MusicVolumeKey)
 			        : 0.8f
 	        );
 	        TtsVolume(
-		        UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.TtsVolumeKey)
-			        ? UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.TtsVolumeKey)
+		        SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.TtsVolumeKey)
+			        ? SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.TtsVolumeKey)
 			        : 0.8f
 	        );
 
 	        // ReSharper disable once SimplifyConditionalTernaryExpression
-	        EnableAudioReflections = UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.AudioReflectionsToggleKey)
-		        ? UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.AudioReflectionsToggleKey) == 1
+	        EnableAudioReflections = SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.AudioReflectionsToggleKey)
+		        ? SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.AudioReflectionsToggleKey) == 1
 		        : true;
         }
 
@@ -129,8 +129,8 @@ namespace US13.Managers
             Instance.audioMixer.SetFloat("Master_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
-                UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.MasterVolumeKey, volume);
-                UnityEngine.PlayerPrefs.Save();
+                SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.MasterVolumeKey, volume);
+                SecureStuff.PlayerPreferences.Save();
             }
         }
 
@@ -143,8 +143,8 @@ namespace US13.Managers
         {
 	        if (overwritePrefs)
 	        {
-		        UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.RadioVolumeKey, volume);
-		        UnityEngine.PlayerPrefs.Save();
+		        SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.RadioVolumeKey, volume);
+		        SecureStuff.PlayerPreferences.Save();
 	        }
         }
 
@@ -157,8 +157,8 @@ namespace US13.Managers
         {
 	        if (overwritePrefs)
 	        {
-		        UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.CommonRadioToggleKey, Value ? 1 : 0);
-		        UnityEngine.PlayerPrefs.Save();
+		        SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.CommonRadioToggleKey, Value ? 1 : 0);
+		        SecureStuff.PlayerPreferences.Save();
 	        }
         }
 
@@ -175,8 +175,8 @@ namespace US13.Managers
             Instance.audioMixer.SetFloat("Ambient_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
-                UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.AmbientVolumeKey, volume);
-                UnityEngine.PlayerPrefs.Save();
+                SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.AmbientVolumeKey, volume);
+                SecureStuff.PlayerPreferences.Save();
             }
         }
 
@@ -193,8 +193,8 @@ namespace US13.Managers
             Instance.audioMixer.SetFloat("SoundFX_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
-                UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.SoundFXVolumeKey, volume);
-                UnityEngine.PlayerPrefs.Save();
+                SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.SoundFXVolumeKey, volume);
+                SecureStuff.PlayerPreferences.Save();
             }
 
         }
@@ -212,8 +212,8 @@ namespace US13.Managers
             Instance.audioMixer.SetFloat("Music_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
-                UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.MusicVolumeKey, volume);
-                UnityEngine.PlayerPrefs.Save();
+                SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.MusicVolumeKey, volume);
+                SecureStuff.PlayerPreferences.Save();
             }
         }
 
@@ -230,8 +230,8 @@ namespace US13.Managers
             Instance.audioMixer.SetFloat("TTS_Volume", Mathf.Log10(volume) * 20);
             if (overwritePrefs)
             {
-                UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.TtsVolumeKey, volume);
-                UnityEngine.PlayerPrefs.Save();
+                SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.TtsVolumeKey, volume);
+                SecureStuff.PlayerPreferences.Save();
             }
         }
 

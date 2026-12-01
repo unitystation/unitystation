@@ -67,9 +67,9 @@ namespace US13.UI.Core.ChatBubble
 		{
 
 			//Sets the chat text to instant from player prefs, 1 == true
-			msg.instantText = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ChatBubbleInstant) == 1;
+			msg.instantText = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ChatBubbleInstant) == 1;
 
-			bubbleSize = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBubbleSize);
+			bubbleSize = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBubbleSize);
 
 			if (msg.instantText)
 			{
@@ -79,7 +79,7 @@ namespace US13.UI.Core.ChatBubble
 			else
 			{
 				//Sets the chat character pop in speed from player prefs
-				msg.characterPopInSpeed = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBubblePopInSpeed);
+				msg.characterPopInSpeed = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBubblePopInSpeed);
 
 				//See if the show time needs updating for speed
 				CheckShowTime(msg);
@@ -135,7 +135,7 @@ namespace US13.UI.Core.ChatBubble
 		/// <param name="msg"> Player's chat message </param>
 		private void SetBubbleParameters(string msg, ChatModifier modifiers)
 		{
-			bubbleSize = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBubbleSize);
+			bubbleSize = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBubbleSize);
 			bubbleText.fontStyle = FontStyles.Normal;
 			bubbleText.font = fontDefault;
 
@@ -184,7 +184,7 @@ namespace US13.UI.Core.ChatBubble
 		private void CheckShowTime(ChatBubble.BubbleMsg msg)
 		{
 			var timeLeft = msg.maxTime - (msg.msg.Length * msg.characterPopInSpeed);
-			var additionalTime = UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime);
+			var additionalTime = SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBubbleAdditionalTime);
 
 			if (timeLeft >= additionalTime) return;
 
@@ -226,7 +226,7 @@ namespace US13.UI.Core.ChatBubble
 
 				//God Save Our Eyes
 				if ((msg.modifier & ChatModifier.Clown) == ChatModifier.Clown &&
-				    UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ChatBubbleClownColour) == 1)
+				    SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ChatBubbleClownColour) == 1)
 				{
 					for (int i = 0; i < text.Length; i++)
 					{

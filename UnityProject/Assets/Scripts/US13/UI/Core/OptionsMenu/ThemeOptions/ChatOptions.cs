@@ -29,7 +29,7 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
             }
             if (chatFontSizeSlider != null && chatFontSizeSliderValueLabel != null)
             {
-	            var inty = UnityEngine.PlayerPrefs.GetInt(FONTSCALE_KEY, FONTSCALE_KEY_DEFAULT);;
+	            var inty = SecureStuff.PlayerPreferences.GetInt(FONTSCALE_KEY, FONTSCALE_KEY_DEFAULT);;
 	            chatFontSizeSlider.value = inty;
 	            chatFontSizeSliderValueLabel.text = chatFontSizeSlider.value.ToString();
             }
@@ -41,17 +41,17 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
         }
 
         /// <summary>
-        /// Saves chat settings, 0 is set and 1 is get values from PlayerPrefs.
+        /// Saves chat settings, 0 is set and 1 is get values from SecureStuff.PlayerPreferences.
         /// </summary>
         private void PresistOptions(int GetterSetter = 0)
         {
             // if(GetterSetter == 0)
             // {
-            //     UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ChatLogSize, ChatUI.Instance.maxLogLength);
+            //     SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ChatLogSize, ChatUI.Instance.maxLogLength);
             // }
             // else
             // {
-            //     ChatUI.Instance.maxLogLength = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ChatLogSize, 100);
+            //     ChatUI.Instance.maxLogLength = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ChatLogSize, 100);
             // }
         }
 
@@ -64,7 +64,7 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 
         public void UpdateChatFontSize()
         {
-	        UnityEngine.PlayerPrefs.SetInt(FONTSCALE_KEY, (int)chatFontSizeSlider.value);
+	        SecureStuff.PlayerPreferences.SetInt(FONTSCALE_KEY, (int)chatFontSizeSlider.value);
 	        chatFontSizeSliderValueLabel.text = chatFontSizeSlider.value.ToString();
         }
     }

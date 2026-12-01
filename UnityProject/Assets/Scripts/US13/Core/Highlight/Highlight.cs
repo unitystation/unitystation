@@ -40,9 +40,9 @@ namespace US13.Core.Highlight
 
 		void IInitialise.Initialise()
 		{
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.EnableHighlights))
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.EnableHighlights))
 			{
-				if (UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.EnableHighlights) == 1)
+				if (SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.EnableHighlights) == 1)
 				{
 					HighlightEnabled = true;
 				}
@@ -53,8 +53,8 @@ namespace US13.Core.Highlight
 			}
 			else
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.EnableHighlights, 1);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.EnableHighlights, 1);
+				SecureStuff.PlayerPreferences.Save();
 			}
 		}
 
@@ -62,16 +62,16 @@ namespace US13.Core.Highlight
 		{
 			if (preference)
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.EnableHighlights, 1);
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.EnableHighlights, 1);
 				HighlightEnabled = true;
 			}
 			else
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.EnableHighlights, 0);
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.EnableHighlights, 0);
 				HighlightEnabled = false;
 			}
 
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		private void Awake()

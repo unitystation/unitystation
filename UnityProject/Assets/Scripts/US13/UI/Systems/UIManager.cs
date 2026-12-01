@@ -325,15 +325,15 @@ namespace US13.UI.Systems
 			Loggy.Info("Touchscreen support = " + CommonInput.IsTouchscreen, Category.Sprites);
 			InitMobile();
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.TTSToggleKey) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.TTSToggleKey) == false)
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.TTSToggleKey, 1);
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.TTSToggleKey, 1);
 				ttsToggle = true;
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.Save();
 			}
 			else
 			{
-				ttsToggle = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.TTSToggleKey) == 1;
+				ttsToggle = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.TTSToggleKey) == 1;
 			}
 
 			adminChatButtons.transform.parent.gameObject.SetActive(false);
@@ -388,16 +388,16 @@ namespace US13.UI.Systems
 
 		void DetermineInitialTargetFrameRate()
 		{
-			if (!UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.TargetFrameRate))
+			if (!SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.TargetFrameRate))
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.TargetFrameRate, 99);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.TargetFrameRate, 99);
+				SecureStuff.PlayerPreferences.Save();
 			}
 
-			var targetFrameRate = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.TargetFrameRate);
+			var targetFrameRate = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.TargetFrameRate);
 			targetFrameRate = Mathf.Clamp(targetFrameRate, 30, 144);
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.TargetFrameRate, targetFrameRate);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.TargetFrameRate, targetFrameRate);
+			SecureStuff.PlayerPreferences.Save();
 
 			Application.targetFrameRate = targetFrameRate;
 		}
@@ -468,8 +468,8 @@ namespace US13.UI.Systems
 		public static void ToggleTTS(bool activeState)
 		{
 			Instance.ttsToggle = activeState;
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.TTSToggleKey, activeState ? 1 : 0);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.TTSToggleKey, activeState ? 1 : 0);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public static void ResetAllUI()

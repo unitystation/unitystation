@@ -241,7 +241,7 @@ namespace US13.UI.Core.ChatBubble
 					yield return null;
 				}
 
-				var NumberMaxShow = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ChatBubbleNumber, 2);
+				var NumberMaxShow = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ChatBubbleNumber, 2);
 				while (ActiveBubbles.Count >= NumberMaxShow)
 				{
 					yield return null;
@@ -347,12 +347,12 @@ namespace US13.UI.Core.ChatBubble
 
 		public static void SetPreferenceNummberBubbles(int NummberBubbles)
 		{
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ChatBubbleNumber, NummberBubbles);
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ChatBubbleNumber, NummberBubbles);
 		}
 
 		public static int GetPreferenceNummberBubbles()
 		{
-			return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ChatBubbleNumber, 3);
+			return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ChatBubbleNumber, 3);
 		}
 	}
 }

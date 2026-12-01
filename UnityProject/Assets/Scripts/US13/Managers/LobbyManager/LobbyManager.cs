@@ -90,7 +90,7 @@ namespace US13.Managers.LobbyManager
 		{
 			lobbyDialogue.ShowLoadingPanel("Signing in...");
 
-			UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.AccountEmail, emailAddress);
+			SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.AccountEmail, emailAddress);
 
 			await PlayerManager.Account.Login(emailAddress, password).Then(task =>
 			{
@@ -131,7 +131,7 @@ namespace US13.Managers.LobbyManager
 			// 	}))
 			// 	{
 			// 		isLoginSuccess = true;
-			// 		PlayerPrefs.SetString(PlayerPrefKeys.AccountEmail, task.Result.Email);
+			// 		SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.AccountEmail, task.Result.Email);
 			// 		lobbyDialogue.ShowMainPanel();
 			// 	}
 			// });
@@ -144,7 +144,7 @@ namespace US13.Managers.LobbyManager
 		public async Task<bool> TryTokenLogin(string token)
 		{
 
-			var username = UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.AccountName);
+			var username = SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.AccountName);
 
 			lobbyDialogue.ShowLoadingPanel("Welcome back! Signing you in...");
 			var randomGreeting = string.Format(greetings.PickRandom(), username);
@@ -169,9 +169,9 @@ namespace US13.Managers.LobbyManager
 		{
 			Loggy.Info("Attempting automatic login by token...");
 
-			if (UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.AccountAutoLogin) == 1 && UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.AccountToken))
+			if (SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.AccountAutoLogin) == 1 && SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.AccountToken))
 			{
-				return await TryTokenLogin(UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.AccountToken));
+				return await TryTokenLogin(SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.AccountToken));
 			}
 
 			Loggy.Info("Couldn't log in via PlayerPrefs token: automatic login not enabled or no token.");
@@ -218,7 +218,7 @@ namespace US13.Managers.LobbyManager
 
 		public void SetAutoLogin(bool shouldAutoLogin)
 		{
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.AccountAutoLogin, shouldAutoLogin ? 1 : 0);
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.AccountAutoLogin, shouldAutoLogin ? 1 : 0);
 		}
 
 		#endregion
@@ -276,8 +276,8 @@ namespace US13.Managers.LobbyManager
 
 			if (isSuccess)
 			{
-				UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.AccountEmail, email);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.AccountEmail, email);
+				SecureStuff.PlayerPreferences.Save();
 			}
 
 			return isSuccess;
@@ -285,7 +285,7 @@ namespace US13.Managers.LobbyManager
 
 		public void ResendVerifyEmail()
 		{
-			var email = UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.AccountEmail);
+			var email = SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.AccountEmail);
 			PlayerManager.Account.ResendMailConfirmation(email).Then(task =>
 			{
 				if (task.IsCanceled)
@@ -387,8 +387,8 @@ namespace US13.Managers.LobbyManager
 		{
 			// Only clear the cached email address if deliberately logged out,
 			// so login email form can be prepopulated if user restarts game.
-			UnityEngine.PlayerPrefs.DeleteKey(PlayerPrefKeys.AccountEmail);
-			UnityEngine.PlayerPrefs.DeleteKey(PlayerPrefKeys.AccountAutoLogin);
+			SecureStuff.PlayerPreferences.DeleteKey(PlayerPrefKeys.AccountEmail);
+			SecureStuff.PlayerPreferences.DeleteKey(PlayerPrefKeys.AccountAutoLogin);
 
 			PlayerManager.Account.Logout();
 

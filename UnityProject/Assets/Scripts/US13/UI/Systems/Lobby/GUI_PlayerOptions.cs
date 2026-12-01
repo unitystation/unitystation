@@ -33,7 +33,7 @@ namespace US13.UI.Systems.Lobby
 			screen_PlayerName.SetActive(true);
 			screen_ConnectTo.SetActive(false);
 			string steamName = "";
-			string prefsName = string.IsNullOrEmpty(steamName) ? UnityEngine.PlayerPrefs.GetString(UserNamePlayerPref) : steamName;
+			string prefsName = string.IsNullOrEmpty(steamName) ? SecureStuff.PlayerPreferences.GetString(UserNamePlayerPref) : steamName;
 
 			if (string.IsNullOrEmpty(prefsName) == false)
 			{

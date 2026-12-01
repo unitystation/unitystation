@@ -20,9 +20,9 @@ namespace US13.Core.TranslationSystem
 
 			string CurrentLanguage = Application.systemLanguage.ToString();
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.LanguagePreference))
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.LanguagePreference))
 			{
-				var PreferenceLanguage = UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.LanguagePreference, "English");
+				var PreferenceLanguage = SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.LanguagePreference, "English");
 				if (PreferenceLanguage != "System")
 				{
 					CurrentLanguage = PreferenceLanguage;

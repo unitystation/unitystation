@@ -15,9 +15,9 @@ namespace DynamicOptions
 			var Option = (List<string>) OptionData.UIParameters.Invoke();
 			DropDown.options = Option.ToOptionData();
 
-			var Preference = PlayerPrefs.GetString(OptionData.PreferenceKey);
+			var Preference = SecureStuff.PlayerPreferences.GetString(OptionData.PreferenceKey);
 
-			DropDown.value = Option.IndexOf(PlayerPrefs.GetString(OptionData.PreferenceKey));
+			DropDown.value = Option.IndexOf(SecureStuff.PlayerPreferences.GetString(OptionData.PreferenceKey));
 			_ = OptionData.OnChangeAction.Invoke(Preference);
 			DropDown.onValueChanged.AddListener(ValueChange);
 		}
@@ -26,8 +26,8 @@ namespace DynamicOptions
 
 		public override void ResetPreference()
 		{
-			PlayerPrefs.SetString(OptionData.PreferenceKey, (string) OptionData.Default.Invoke());
-			PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetString(OptionData.PreferenceKey, (string) OptionData.Default.Invoke());
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public void ValueChange(int value)
@@ -37,11 +37,11 @@ namespace DynamicOptions
 			FailedValidation.text = Return;
 			if (string.IsNullOrEmpty(Return))
 			{
-				PlayerPrefs.SetString(OptionData.PreferenceKey, TextOpption.text);
+				SecureStuff.PlayerPreferences.SetString(OptionData.PreferenceKey, TextOpption.text);
 			}
 
 			this.AssociatedCollection.OnValChange();
-			PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 		}
 	}
 }

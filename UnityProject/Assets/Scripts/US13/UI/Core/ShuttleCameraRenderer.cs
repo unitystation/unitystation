@@ -55,11 +55,11 @@ namespace US13.UI.Core
 			RenderTexture.active  = null;
 
 
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ShuttleRadarRotation) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ShuttleRadarRotation) == false)
 			{
-				UnityEngine.PlayerPrefs.SetString(PlayerPrefKeys.ShuttleRadarRotation, true.ToString());
+				SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.ShuttleRadarRotation, true.ToString());
 			}
-			RotateCamera = bool.Parse(UnityEngine.PlayerPrefs.GetString(PlayerPrefKeys.ShuttleRadarRotation));
+			RotateCamera = bool.Parse(SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.ShuttleRadarRotation));
 		}
 
 		public void Update()

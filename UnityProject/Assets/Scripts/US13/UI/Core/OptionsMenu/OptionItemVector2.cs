@@ -12,7 +12,7 @@ namespace DynamicOptions
 
 		public override void Populate()
 		{
-			var Vector = PlayerPrefs.GetString(OptionData.PreferenceKey).ToVector2();
+			var Vector = SecureStuff.PlayerPreferences.GetString(OptionData.PreferenceKey).ToVector2();
 			InputFieldx.text = Vector.x.ToString();
 			InputFieldy.text = Vector.y.ToString();
 
@@ -23,8 +23,8 @@ namespace DynamicOptions
 
 		public override void ResetPreference()
 		{
-			PlayerPrefs.SetString(OptionData.PreferenceKey, ((Vector2) OptionData.Default.Invoke()).Serialise());
-			PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetString(OptionData.PreferenceKey, ((Vector2) OptionData.Default.Invoke()).Serialise());
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 
@@ -37,11 +37,11 @@ namespace DynamicOptions
 			FailedValidation.text = Return;
 			if (string.IsNullOrEmpty(Return))
 			{
-				PlayerPrefs.SetString(OptionData.PreferenceKey, Vector2.Serialise());
+				SecureStuff.PlayerPreferences.SetString(OptionData.PreferenceKey, Vector2.Serialise());
 			}
 
 			this.AssociatedCollection.OnValChange();
-			PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 		}
 	}
 }

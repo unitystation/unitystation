@@ -32,7 +32,7 @@ namespace US13.UI.Systems.MainHUD.UI_Bottom
 
 		public static bool GetHoldThrowPreference()
 		{
-			return 1 == UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.ThrowHoldPreference, 0);
+			return 1 == SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.ThrowHoldPreference, 0);
 		}
 
 
@@ -40,16 +40,16 @@ namespace US13.UI.Systems.MainHUD.UI_Bottom
 		{
 			if (preference)
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ThrowHoldPreference, 1);
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ThrowHoldPreference, 1);
 				ThrowHold = true;
 			}
 			else
 			{
-				UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.ThrowHoldPreference, 0);
+				SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.ThrowHoldPreference, 0);
 				ThrowHold = false;
 			}
 
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 

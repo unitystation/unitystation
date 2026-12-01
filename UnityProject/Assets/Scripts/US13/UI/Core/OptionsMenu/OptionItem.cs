@@ -21,7 +21,7 @@ namespace DynamicOptions
 			this.OptionData = OptionData;
 			this.AssociatedCollection = OptionCollection;
 			Label.text = OptionData.DisplayName;
-			if (PlayerPrefs.HasKey(OptionData.PreferenceKey) == false)
+			if (SecureStuff.PlayerPreferences.HasKey(OptionData.PreferenceKey) == false)
 			{
 				ResetPreference();
 			}

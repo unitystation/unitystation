@@ -143,20 +143,20 @@ namespace US13.Core.Chat
 		public void SetPreferenceChatContent(float preference)
 		{
 			ChatContentMinimumAlpha = preference;
-			UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatContentMinimumAlpha, preference);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatContentMinimumAlpha, preference);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public float GetPreferenceChatContent()
 		{
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatContentMinimumAlpha))
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatContentMinimumAlpha))
 			{
-				return UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatContentMinimumAlpha);
+				return SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatContentMinimumAlpha);
 			}
 			else
 			{
-				UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatContentMinimumAlpha, 0);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatContentMinimumAlpha, 0);
+				SecureStuff.PlayerPreferences.Save();
 				return 0f;
 			}
 		}
@@ -164,20 +164,20 @@ namespace US13.Core.Chat
 		public void SetPreferenceChatBackground(float preference)
 		{
 			ChatMinimumBackgroundAlpha = preference;
-			UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBackgroundMinimumAlpha, preference);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBackgroundMinimumAlpha, preference);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		public float GetPreferenceChatBackground()
 		{
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.ChatBackgroundMinimumAlpha))
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.ChatBackgroundMinimumAlpha))
 			{
-				return UnityEngine.PlayerPrefs.GetFloat(PlayerPrefKeys.ChatBackgroundMinimumAlpha);
+				return SecureStuff.PlayerPreferences.GetFloat(PlayerPrefKeys.ChatBackgroundMinimumAlpha);
 			}
 			else
 			{
-				UnityEngine.PlayerPrefs.SetFloat(PlayerPrefKeys.ChatBackgroundMinimumAlpha, 0);
-				UnityEngine.PlayerPrefs.Save();
+				SecureStuff.PlayerPreferences.SetFloat(PlayerPrefKeys.ChatBackgroundMinimumAlpha, 0);
+				SecureStuff.PlayerPreferences.Save();
 				return 0f;
 			}
 		}

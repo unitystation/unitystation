@@ -52,8 +52,8 @@ namespace US13.Managers
 
 			Instance = this;
 
-			ClientEnabled = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.VoiceChatToggle, 1) == 1;
-			ClientPushToTalk = UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.PushToTalkToggle, 1) == 1;
+			ClientEnabled = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.VoiceChatToggle, 1) == 1;
+			ClientPushToTalk = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.PushToTalkToggle, 1) == 1;
 			EventManager.AddHandler(Event.SceneUnloading, RoundEnd);
 
 		}

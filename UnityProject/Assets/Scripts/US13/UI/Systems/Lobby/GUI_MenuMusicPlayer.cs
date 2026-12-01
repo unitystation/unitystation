@@ -167,10 +167,10 @@ namespace US13.UI.Systems.Lobby
 
 		private void InitMutePref()
 		{
-			if (UnityEngine.PlayerPrefs.HasKey(PlayerPrefKeys.MuteMusic)) return;
+			if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.MuteMusic)) return;
 
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.MuteMusic, 1);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.MuteMusic, 1);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		private void InitVolumeSlider()
@@ -180,14 +180,14 @@ namespace US13.UI.Systems.Lobby
 
 		private bool IsMutedPref()
 		{
-			return UnityEngine.PlayerPrefs.GetInt(PlayerPrefKeys.MuteMusic) == 0;
+			return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.MuteMusic) == 0;
 		}
 
 		private void ToggleMutePref()
 		{
 			var muted = IsMutedPref();
-			UnityEngine.PlayerPrefs.SetInt(PlayerPrefKeys.MuteMusic, muted ? 1 : 0);
-			UnityEngine.PlayerPrefs.Save();
+			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.MuteMusic, muted ? 1 : 0);
+			SecureStuff.PlayerPreferences.Save();
 		}
 
 		private void ApplyMuteState()
