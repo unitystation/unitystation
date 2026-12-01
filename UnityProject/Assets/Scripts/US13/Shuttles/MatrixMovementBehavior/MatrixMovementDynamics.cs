@@ -137,41 +137,30 @@ namespace US13.Shuttles
 
 			if (Handbrake && movement.WorldCurrentVelocity.magnitude > movement.SpinneyThreshold - 1)
 			{
-				movement.WorldCurrentVelocity = movement.WorldCurrentVelocity -
-				                                (movement.WorldCurrentVelocity.normalized *
-					                                (movement.SpinneyThreshold - 1) - movement.WorldCurrentVelocity) *
-				                                movement.HandbrakeDrag;
+				movement.WorldCurrentVelocity -=
+					(movement.WorldCurrentVelocity.normalized * (movement.SpinneyThreshold - 1)
+					 - movement.WorldCurrentVelocity) * movement.HandbrakeDrag;
 			}
 
 			bool DoUpdateLocalPosition = false;
 			//HasMoveToTarget
-			DoUpdateLocalPosition = movement.DragCalculations(DeltaTimeSeconds, AllRCSModeActive,
-			                                                  movement.RCSModeActive ||
-			                                                  OverallthrustDirection.magnitude < 0.3);
+			DoUpdateLocalPosition = movement.DragCalculations(DeltaTimeSeconds, AllRCSModeActive, movement.RCSModeActive || OverallthrustDirection.magnitude < 0.3);
 			movement.AligneToTiles(DeltaTimeSeconds, Matrixes);
-			movement.SetTransformPosition(movement.TargetTransform.position +
-			                              movement.WorldCurrentVelocity * DeltaTimeSeconds, false, Matrixes);
+			movement.SetTransformPosition(movement.TargetTransform.position + movement.WorldCurrentVelocity * DeltaTimeSeconds, false, Matrixes);
+
 			if (movement.DragSpinneyCoolDown > 0)
 			{
 				movement.DragSpinneyCoolDown -= DeltaTimeSeconds;
-				if (movement.DragSpinneyCoolDown < 0)
-				{
-					movement.DragSpinneyCoolDown = 0;
-				}
+				if (movement.DragSpinneyCoolDown < 0) movement.DragSpinneyCoolDown = 0;
 			}
 
 			if (movement.SpinneyMode)
 			{
 				movement.TargetOrientation = OrientationEnum.Default;
-				Vector3 KeepMomentum =
-					movement.TargetTransform.worldToLocalMatrix.MultiplyVector(movement.WorldCurrentVelocity *
-					                                                           movement.SpinneyTurnVelocityBent);
+				Vector3 KeepMomentum = movement.TargetTransform.worldToLocalMatrix.MultiplyVector(movement.WorldCurrentVelocity * movement.SpinneyTurnVelocityBent);
 				movement.WorldCurrentVelocity -= movement.SpinneyTurnVelocityBent * movement.WorldCurrentVelocity;
-				movement.TransformUpdateRotate(movement.ObjectLayer.transform
-				                                       .TransformPoint(movement.currentLocalPivot),
-				                               movement.CurrentTorque * DeltaTimeSeconds, false, Matrixes);
-				movement.WorldCurrentVelocity +=
-					movement.TargetTransform.localToWorldMatrix.MultiplyVector(KeepMomentum);
+				movement.TransformUpdateRotate(movement.ObjectLayer.transform.TransformPoint(movement.currentLocalPivot), movement.CurrentTorque * DeltaTimeSeconds, false, Matrixes);
+				movement.WorldCurrentVelocity += movement.TargetTransform.localToWorldMatrix.MultiplyVector(KeepMomentum);
 				movement.CheckCollisions();
 			}
 			else if (movement.TargetOrientation != OrientationEnum.Default)
