@@ -76,7 +76,7 @@ namespace US13.Objects.Wallmounts
 				// recalculate if it is facing the player
 				var followControl = Camera2DFollow.followControl;
 				if (followControl == null || followControl.target == null) return;
-				visible = wallmountBehavior.IsFacingPosition(followControl.target.position);
+				visible = wallmountBehavior.IsFacingPosition(Camera2DFollow.followControl.transform.position);
 			}
 			SetAlpha(visible ?1 : 0f);
 		}

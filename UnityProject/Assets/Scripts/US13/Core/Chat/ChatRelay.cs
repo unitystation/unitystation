@@ -305,10 +305,10 @@ namespace US13.Core.Chat
 					copiedString = LanguageManager.Scramble(chatEvent.language, playerScript, string.Copy(chatEvent.message));
 				}
 
-				if (playerScript.playerHealth != null)
-				{
-					var Hearing = playerScript.playerHealth.HearingAbility;
+				var Hearing = playerScript?.playerHealth?.HearingAbility;
 
+				if (Hearing != null)
+				{
 					if (Hearing < 0.50f)
 					{
 						if (Hearing < 0.15f) //To deaf to hear

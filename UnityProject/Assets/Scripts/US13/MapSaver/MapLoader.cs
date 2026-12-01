@@ -52,17 +52,20 @@ namespace US13.MapSaver
 			private readonly int total;
 			private readonly CancellationToken token;
 			private int completed;
-			public LoadBatch(string stage, string context, int total, Action<LoadingProgress> progress, CancellationToken token)
+			private int TargetMs;
+
+			public LoadBatch(string stage, string context, int total, Action<LoadingProgress> progress, int TargetMs , CancellationToken token)
 			{
+				this.TargetMs = TargetMs;
 				this.stage = stage; this.context = context; this.total = total; this.progress = progress; this.token = token;
 				progress?.Invoke(new LoadingProgress(stage, context, 0, total));
 			}
 			public async UniTask Step()
 			{
-				token.ThrowIfCancellationRequested();
 				completed++;
-				if (watch.ElapsedMilliseconds < 5 && completed < total) return;
+				if (watch.ElapsedMilliseconds < TargetMs && completed < total) return;
 				progress?.Invoke(new LoadingProgress(stage, context, completed, total));
+				token.ThrowIfCancellationRequested();
 				// Spawn the next batch after gameplay updates. Objects created in an Update
 				// continuation otherwise reach UpdateManager before Unity has run Start.
 				if (Application.isPlaying)
@@ -104,11 +107,10 @@ namespace US13.MapSaver
 
 
 			var TileLocations = CompactTileMapData.Data.Split("@", StringSplitOptions.RemoveEmptyEntries);
-			var batch = new LoadBatch("Tiles processed", Matrix.name, TileLocations.Length, progress, cancellationToken);
+			var batch = new LoadBatch("Tiles processed", Matrix.name, TileLocations.Length, progress, 67, cancellationToken);
 
 			foreach (var TileData in TileLocations)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
 				try
 				{
 					//74,91,0☰0§2 Example
@@ -235,10 +237,9 @@ namespace US13.MapSaver
 		public static async UniTask ProcessorGitFriendlyTiles(Matrix Matrix, Vector3Int Offset00, Vector3Int Offset,
 			MapSaver.GitFriendlyTileMapData GitFriendlyTileMapData, HashSet<LayerType> LoadLayers = null, Action<LoadingProgress> progress = null, CancellationToken cancellationToken = default)
 		{
-			var batch = new LoadBatch("Tile positions processed", Matrix.name, GitFriendlyTileMapData.XYs.Count, progress, cancellationToken);
+			var batch = new LoadBatch("Tile positions processed", Matrix.name, GitFriendlyTileMapData.XYs.Count, progress,67 , cancellationToken);
 			foreach (var XY in GitFriendlyTileMapData.XYs)
 			{
-				cancellationToken.ThrowIfCancellationRequested();
 				try
 				{
 					var Pos = MapSaver.GitFriendlyPositionToVectorInt(XY.Key);
@@ -320,7 +321,7 @@ namespace US13.MapSaver
 			}
 
 
-			var batch = new LoadBatch("Objects processed", Matrix.name, CompactObjectMapData.PrefabData.Count, progress, cancellationToken);
+			var batch = new LoadBatch("Objects processed", Matrix.name, CompactObjectMapData.PrefabData.Count, progress, 67 , cancellationToken);
 			foreach (var prefabData in CompactObjectMapData.PrefabData)
 			{
 				cancellationToken.ThrowIfCancellationRequested();
@@ -789,33 +790,6 @@ namespace US13.MapSaver
 
 
 				if (aaMatrix == null) throw new InvalidOperationException("Unable to create map matrix.");
-				bool CheckState = true;
-				while (CheckState)
-				{
-					cancellationToken.ThrowIfCancellationRequested();
-					lock (aaMatrix.MetaTileMap.QueuedChanges)
-					{
-						progress?.Invoke(new LoadingProgress("Tile changes remaining", MatrixName, aaMatrix.MetaTileMap.QueuedChanges.Count, 0));
-						if (aaMatrix.MetaTileMap.QueuedChanges.Count > 0)
-						{
-							CheckState = true;
-						}
-						else
-						{
-							CheckState = false;
-						}
-					}
-
-					if (Application.isPlaying == false)
-					{
-						CheckState = false;
-					}
-					else
-					{
-						await UniTask.NextFrame(cancellationToken: cancellationToken);
-					}
-				}
-
 
 				try
 				{
