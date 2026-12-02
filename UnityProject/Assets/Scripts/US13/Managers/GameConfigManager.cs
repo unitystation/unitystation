@@ -128,6 +128,7 @@ namespace US13.Managers
 		public int ShuttleDepartTime;
 		public bool GibbingAllowed = true;
 		public bool ShuttleGibbingAllowed = true;
+		public bool PowerGeneratorFluctuationAllowed = true;
 		public bool AdminOnlyHtml  = true ;
 		public int MalfAIRecieveTheirIntendedObjectiveChance;
 		public int CharacterNameLimit = 35;
