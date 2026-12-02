@@ -257,7 +257,14 @@ namespace US13.Objects.Engineering
 		private void UpdateMe()
 		{
 			fuelAmount -= Time.deltaTime * fuelConsumptionRate;
-			var Voltage = NormalVoltage - (VoltageFluctuationPercentage * NormalVoltage * GetNormalizedSin());
+
+			var Voltage = NormalVoltage;
+			if (GameConfigManager.GameConfig.PowerGeneratorFluctuationAllowed)
+			{
+				var voltageFluctuation = VoltageFluctuationPercentage * NormalVoltage * GetNormalizedSin();
+				Voltage = NormalVoltage - voltageFluctuation;
+			}
+
 			ModuleSupplyingDevice.SupplyingVoltage = Voltage;
 
 			ModuleSupplyingDevice.Maxcurrent = Maxcurrent;
