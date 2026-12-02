@@ -288,6 +288,8 @@ namespace US13.Core.Chat
 		private static void SendMessage(ChatEvent chatEvent, GameObject playerToSend, ChatChannel channel)
 		{
 			var copiedString = chatEvent.message;
+			var isWhispering = chatEvent.IsWhispering;
+			var messageOthers = chatEvent.messageOthers;
 			PlayerScript playerScript = null;
 			ushort languageId = 0;
 
@@ -317,13 +319,13 @@ namespace US13.Core.Chat
 						}
 						else
 						{
-							chatEvent.IsWhispering = true; //To deaf to hear the radio/people talking Normally
+							isWhispering = true; //To deaf to hear the radio/people talking Normally
 						}
 					}
 				}
 			}
 
-			if (chatEvent.IsWhispering)
+			if (isWhispering)
 			{
 				foreach (var prefix in whisperPrefix)
 				{
@@ -338,13 +340,13 @@ namespace US13.Core.Chat
 				var result = chatEvent.originator.GetTmpEmojiReadyTagFromGameObject();
 				if (string.IsNullOrWhiteSpace(result) == false)
 				{
-					chatEvent.message = $"{result} {chatEvent.message}";
-					chatEvent.messageOthers = $"{result} {chatEvent.messageOthers}";
+					copiedString = $"{result} {copiedString}";
+					messageOthers = $"{result} {messageOthers}";
 				}
 			}
 
 			UpdateChatMessage.Send(playerToSend, channel, chatEvent.modifiers, copiedString, chatEvent.VoiceLevel,
-				chatEvent.messageOthers, chatEvent.originator, chatEvent.speaker, chatEvent.stripTags, languageId, chatEvent.IsWhispering, chatEvent.Voice);
+				messageOthers, chatEvent.originator, chatEvent.speaker, chatEvent.stripTags, languageId, isWhispering, chatEvent.Voice);
 			if(chatEvent.ShowChatBubble) ShowChatBubbleToPlayer( playerToSend, ref chatEvent, copiedString);
 		}
 
