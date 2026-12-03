@@ -1,16 +1,11 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
-using IngameDebugConsole.Scripts;
 using Logs;
 using Shared.Managers;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 using US13.Core.Addressables;
 using US13.Core.Camera;
-using US13.Core.Chat;
 using US13.Core.Networking.AsyncMessageQueue;
 using US13.Managers;
 using US13.Managers.NetworkManagement;
@@ -20,9 +15,7 @@ using US13.Messages.Client.Admin;
 using US13.Messages.Client.Lobby;
 using US13.Player;
 using US13.UI.Systems.Character;
-using US13.UI.Systems.IngameMenu;
 using Util;
-using Util.Independent.FluentRichText;
 
 namespace US13.UI.Systems.PreRound
 {
@@ -40,10 +33,7 @@ namespace US13.UI.Systems.PreRound
 
 		public GameObject adminPanel = null;
 
-		private Toggle joinButton;
-		private Button characterButton;
-		private Button adminStartButton;
-
+		private IJoinUIStructure activeJoinUIStructure;
 		private bool worldRenderingSuspended;
 
 		private void OnEnable()
@@ -52,7 +42,7 @@ namespace US13.UI.Systems.PreRound
 			SetInfoScreenOn();
 			CountdownArea.OnFinishedCountingDown.AddListener(ButtonsArea.RefreshGameModeText);
 			CountdownArea.OnFinishedCountingDown.AddListener(CheckForRoundStatusForTitle);
-			CountdownArea.OnFinishedCountingDown.AddListener(ChangeJoinButtonForRoundStarted);
+
 			OnClientLoadUpdateStatus += UpdateLoadingStatus;
 
 			//Do not render the player follow camera and lighting cameras when in pre-game menu to reduce unneeded draw calls
@@ -76,11 +66,13 @@ namespace US13.UI.Systems.PreRound
 			await UniTask.WaitUntil(IsClientDoneLoadingScenes);
 			LoadingArea?.UpdateLoadingBar("Awaiting Server..", "Preparing Player", 0.85f);
 			await UniTask.WaitUntil(IsServerDonePreparingThePlayer);
+			if (this == null || isActiveAndEnabled == false) return;
 			LoadingArea?.UpdateLoadingBar("Awaiting Server..", "Finished Preparing Player", 2f);
 			HideLoadingArea();
 			ButtonsArea.RefreshGameModeText();
 			CheckForRoundStatusForTitle(); // maybe find a way to make this reactive with networked events?
-			PopulateWithStandardGameModeButtons();
+			await PopulateGameModeUI();
+			if (this == null || isActiveAndEnabled == false) return;
 			SwitchToMainPage();
 		}
 
@@ -89,8 +81,8 @@ namespace US13.UI.Systems.PreRound
 			UpdateManager.Remove(CallbackType.UPDATE, UpdateMe);
 			CountdownArea.OnFinishedCountingDown.RemoveListener(ButtonsArea.RefreshGameModeText);
 			CountdownArea.OnFinishedCountingDown.RemoveListener(CheckForRoundStatusForTitle);
-			CountdownArea.OnFinishedCountingDown.RemoveListener(ChangeJoinButtonForRoundStarted);
-			GameManager.Instance.OnCurrentRoundStateChange -= ChangeJoinButtonForRoundStarted;
+			activeJoinUIStructure?.Cleanup();
+			activeJoinUIStructure = null;
 			OnClientLoadUpdateStatus -= UpdateLoadingStatus;
 
 			//Restore player follow camera and lighting when round starts
@@ -171,58 +163,6 @@ namespace US13.UI.Systems.PreRound
 			WaitForInitialisation().Forget(e => Loggy.Error(e.ToString()));
 		}
 
-		public void PopulateWithStandardGameModeButtons()
-		{
-			ButtonsArea.ClearAllButtons();
-			AddStartNowButtonForAdmins();
-			joinButton = ButtonsArea.CreateInteractableToggle(GameManager.Instance.CurrentRoundState == RoundState.PreRound ? "Ready Up!" : "Join Round", OnJoinButton);
-			characterButton = ButtonsArea.CreateInteractableButton("Character", OnCharacterButton);
-			CountdownArea.OnFinishedCountingDown.AddListener(ChangeJoinButtonForRoundStarted);
-			GameManager.Instance.OnCurrentRoundStateChange += ChangeJoinButtonForRoundStarted;
-		}
-
-		private async UniTask AskServerDirectlyForRoundState()
-		{
-			var status = await RpcMessageQueue.Instance.Queue(RequestHandlerConstants.REQUEST_ROUND_STATUS);
-			Loggy.Info($"Status: {status.Status}\n data: {status.ValueFromJson}");
-			if (status.Status == MessageStatus.Success)
-			{
-				var state = status.DeserializeFromText<RoundState>();
-				GameManager.Instance.CurrentRoundState = state;
-				CheckForRoundStatusForTitle();
-				AddStartNowButtonForAdmins();
-			}
-		}
-
-		private void ChangeJoinButtonForRoundStarted()
-		{
-			var buttonTxt = joinButton.GetComponentInChildren<TMP_Text>();
-			if (buttonTxt == null)
-			{
-				Loggy.Error($"Uhoh! Missing text component on the join button!!!");
-				joinButton.interactable = true;
-				return;
-			}
-			joinButton.interactable = false;
-			buttonTxt.text = GameManager.Instance.CurrentRoundState == RoundState.PreRound ? "Ready Up!" : "Join Round";
-			joinButton.interactable = true;
-			CheckForRoundStatusForTitle();
-			AddStartNowButtonForAdmins();
-		}
-
-		private void AddStartNowButtonForAdmins()
-		{
-			if (adminStartButton != null)
-			{
-				adminStartButton.gameObject.SetActive(true);
-				return;
-			}
-			if (PlayerList.HasTAGClient(TAG.MANAGE_ROUND_START))
-			{
-				adminStartButton = ButtonsArea.CreateInteractableButton("[A] Start Now".Color(Color.yellow), StartNowButton);
-			}
-		}
-
 		public void StartNowButton()
 		{
 			AdminCommandsManager.Instance.CmdStartRound();
@@ -239,64 +179,30 @@ namespace US13.UI.Systems.PreRound
 			characterCustomization.SetActive(true);
 		}
 
-		/// <summary>
-		/// Show the job select screen
-		/// </summary>
-		public void OnJoinButton(bool isOn)
+		public async UniTask PopulateGameModeUI()
 		{
-			AddStartNowButtonForAdmins();
-			_ = DefaultJoinAndReadyProcess(isOn);
-		}
-
-		private async UniTask DefaultJoinAndReadyProcess(bool isOn)
-		{
-			var joinButtonText = joinButton.GetComponentInChildren<TMP_Text>();
-			joinButtonText.text = "Loading..";
-			await AskServerDirectlyForRoundState();
-			if (HasCharacters() == false) return;
-			//if (NoJobWarn() == false) return;
-			if (GameManager.Instance.CurrentRoundState == RoundState.PreRound)
+			var response = await RpcMessageQueue.Instance.Queue(RequestHandlerConstants.REQUEST_JOIN_UI_STRUCTURE);
+			if (this == null || isActiveAndEnabled == false)
 			{
-				characterButton.interactable = !isOn;
-				joinButtonText.text = (!isOn) ? "Ready" : "Unready";
-				PlayerManager.LocalViewerScript?.SetReady(isOn);
+				Loggy.Error("Unable to populate gamemode UI because it doesn't exist.");
+				return;
+			}
+
+			IJoinUIStructure structure = null;
+			if (response.Status == MessageStatus.Success)
+			{
+				structure = JsonUtility.FromJson<JoinUIStructureData>(response.ValueFromJson)?.Structure;
 			}
 			else
 			{
-				if (SubSceneManager.Instance.clientIsLoadingSubscene)
-				{
-					ModalPanelManager.Instance.Inform("The game is still loading, please wait few more seconds.");
-				}
-				UIManager.Display.SetScreenForJobSelect();
+				Loggy.Error($"Failed to request join UI structure: {response.ValueFromJson}");
 			}
-		}
-
-		/// <summary>
-		/// Warns the player when they have no job selected and default their job preference
-		/// </summary>
-		/// <param name="noJob"></param>
-		private bool NoJobWarn()
-		{
-			bool hasPreferences = PlayerManager.ActiveCharacter.JobPreferences.Count != 0;
-			if (hasPreferences)
-			{
-				return true;
-			}
-			ModalPanelManager.Instance.Inform("No job preferences found. Please select some in your character sheet.");
-			return false;
-		}
-
-		private bool HasCharacters()
-		{
-			bool hasCharacters = PlayerManager.CharacterManager.ActiveCharacter != null && PlayerManager.CharacterManager.ActiveCharacter.WasRandomlyGenerated == false;
-			if (hasCharacters)
-			{
-				return true;
-			}
-			characterCustomization.SetActive(true);
-			Chat.AddExamineMsgToClient("No active character sheet detected".Color(Color.red));
-			ModalPanelManager.Instance.Inform("No character sheet detected. Please create or choose one.");
-			return false;
+			activeJoinUIStructure?.Cleanup();
+			ButtonsArea.ClearAllButtons();
+			// Deserialize a fresh instance so runtime UI state never lives on the gamemode asset.
+			activeJoinUIStructure = structure ?? new StandardSS13GamemodeJoinStrucutre();
+			activeJoinUIStructure.Populate(this);
+			activeJoinUIStructure.Refresh();
 		}
 
 		private void SetInfoScreenOn()
@@ -306,25 +212,8 @@ namespace US13.UI.Systems.PreRound
 
 		private void CheckForRoundStatusForTitle()
 		{
-			switch (GameManager.Instance.CurrentRoundState)
-			{
-				case RoundState.PreRound:
-					ButtonsArea.SetTitle("Waiting for new round..");
-					break;
-				case RoundState.Started:
-					ButtonsArea.SetTitle("Welcome to UnityStation.");
-					break;
-				case RoundState.Ended:
-				case RoundState.Restarting:
-					ButtonsArea.SetTitle("Shift has ended!");
-					break;
-				case RoundState.None:
-				default:
-					ButtonsArea.SetTitle("Welcome to UnityStation!");
-					break;
-			}
+			activeJoinUIStructure?.Refresh();
 		}
-
 		public void SwitchToLoadingPage()
 		{
 			ActiveContentArea.gameObject.SetActive(false);

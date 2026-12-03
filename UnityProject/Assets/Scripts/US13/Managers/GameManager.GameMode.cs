@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using US13.Systems.GameModes;
 using US13.Systems.Occupations;
+using US13.UI.Systems.PreRound;
 
 namespace US13.Managers
 {
@@ -66,6 +67,14 @@ namespace US13.Managers
 		/// The current game mode
 		/// </summary>
 		public GameMode GameMode { get; set; }
+
+		private string JoinUIStructureToJson()
+		{
+			return JsonUtility.ToJson(new JoinUIStructureData
+			{
+				Structure = GameMode != null ? GameMode.JoinUIStructure : new StandardSS13GamemodeJoinStrucutre()
+			});
+		}
 
 		/// <summary>
 		/// Sets the current gamemode using a string to find the gamemode name
