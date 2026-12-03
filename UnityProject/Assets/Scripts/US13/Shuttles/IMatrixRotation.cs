@@ -21,6 +21,16 @@ namespace US13.Shuttles
 		void OnMatrixRotate();
 	}
 
+	/// <summary>
+	/// Optional settings for hooks that only need continuous rotation in certain modes.
+	/// Call RegisterTile.RefreshMatrixRotationHooks when these settings change.
+	/// Cardinal rotation hooks are registered independently.
+	/// </summary>
+	public interface IMatrixRotationSettings
+	{
+		bool RequiresContinuousRotation { get; }
+	}
+
 //A bit more optimal so if you only need to rotate in 90° increments
 	public interface IMatrixRotation90
 	{

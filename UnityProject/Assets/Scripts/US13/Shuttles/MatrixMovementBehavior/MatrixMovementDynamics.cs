@@ -237,9 +237,11 @@ namespace US13.Shuttles
 		{
 			if (!movement.SpinneyMode && movement.TargetOrientation == OrientationEnum.Default)
 			{
+				Vector3 currentPosition = movement.TargetTransform.position;
+				Vector3 alignedPosition = currentPosition;
 				if (Mathf.Abs(movement.WorldCurrentVelocity.x) < 0.50f)
 				{
-					Vector3 Position = movement.TargetTransform.position;
+					Vector3 Position = currentPosition;
 					if (movement.WorldCurrentVelocity.x > 0f)
 					{
 						Position.x += 0.45f;
@@ -250,14 +252,13 @@ namespace US13.Shuttles
 					}
 
 					Position.x = Mathf.Round(Position.x);
-					movement.SetTransformPosition(Vector3.Lerp(movement.TargetTransform.position, Position,
-					                                           2 * movement.TileAlignmentSpeed * DeltaTimeSeconds),
-					                              false, Matrixes);
+					alignedPosition.x = Mathf.Lerp(currentPosition.x, Position.x,
+					                               2 * movement.TileAlignmentSpeed * DeltaTimeSeconds);
 				}
 
 				if (Mathf.Abs(movement.WorldCurrentVelocity.y) < 0.50f)
 				{
-					Vector3 Position = movement.TargetTransform.position;
+					Vector3 Position = currentPosition;
 					if (movement.WorldCurrentVelocity.y > 0)
 					{
 						Position.y += 0.45f;
@@ -268,10 +269,11 @@ namespace US13.Shuttles
 					}
 
 					Position.y = Mathf.Round(Position.y);
-					movement.SetTransformPosition(Vector3.Lerp(movement.TargetTransform.position, Position,
-					                                           2 * movement.TileAlignmentSpeed * DeltaTimeSeconds),
-					                              false, Matrixes);
+					alignedPosition.y = Mathf.Lerp(currentPosition.y, Position.y,
+					                               2 * movement.TileAlignmentSpeed * DeltaTimeSeconds);
 				}
+
+				movement.SetTransformPosition(alignedPosition, false, Matrixes);
 			}
 		}
 

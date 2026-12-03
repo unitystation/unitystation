@@ -17,8 +17,7 @@ namespace US13.Shuttles
 			}
 		}
 
-		public void InternalSetThrusterStrength(NetworkedMatrixMove movement,
-		                                        Thruster.ThrusterDirectionClassification Direction, float Multiplier)
+		public void InternalSetThrusterStrength(NetworkedMatrixMove movement, Thruster.ThrusterDirectionClassification Direction, float Multiplier)
 		{
 			if (movement.SpinneyMode || Direction == Thruster.ThrusterDirectionClassification.Up ||
 			    Direction == Thruster.ThrusterDirectionClassification.Down)
@@ -73,8 +72,8 @@ namespace US13.Shuttles
 				}
 
 				OrientationEnum CurrentOrientation = currentZ.Angle360ToOrientationEnum();
+				// 2 — Determine current orientation enum
 				if (movement.TargetOrientation != OrientationEnum.Default)
-					// 2 — Determine current orientation enum
 				{
 					CurrentOrientation = movement.TargetOrientation;
 				}
@@ -83,47 +82,35 @@ namespace US13.Shuttles
 			}
 		}
 
-		private static OrientationEnum GetNextOrientation(OrientationEnum current,
-		                                                  Thruster.ThrusterDirectionClassification dir)
+		private static OrientationEnum GetNextOrientation(OrientationEnum current, Thruster.ThrusterDirectionClassification dir)
 		{
 			if (dir == Thruster.ThrusterDirectionClassification.Right)
 			{
-				switch (current)
+				return current switch
 				{
-					case OrientationEnum.Up_By0:
-						return OrientationEnum.Right_By270;
-					case OrientationEnum.Right_By270:
-						return OrientationEnum.Down_By180;
-					case OrientationEnum.Down_By180:
-						return OrientationEnum.Left_By90;
-					default:
-						return OrientationEnum.Up_By0;
-				}
+					OrientationEnum.Up_By0      => OrientationEnum.Right_By270,
+					OrientationEnum.Right_By270 => OrientationEnum.Down_By180,
+					OrientationEnum.Down_By180  => OrientationEnum.Left_By90,
+					_                           => OrientationEnum.Up_By0
+				};
 			}
 
 			// LEFT
-			switch (current)
+			return current switch
 			{
-				case OrientationEnum.Up_By0:
-					return OrientationEnum.Left_By90;
-				case OrientationEnum.Left_By90:
-					return OrientationEnum.Down_By180;
-				case OrientationEnum.Down_By180:
-					return OrientationEnum.Right_By270;
-				default:
-					return OrientationEnum.Up_By0;
-			}
+				OrientationEnum.Up_By0     => OrientationEnum.Left_By90,
+				OrientationEnum.Left_By90  => OrientationEnum.Down_By180,
+				OrientationEnum.Down_By180 => OrientationEnum.Right_By270,
+				_                          => OrientationEnum.Up_By0
+			};
 		}
 
-		public void SetThrusterStrength(NetworkedMatrixMove movement,
-		                                Thruster.ThrusterDirectionClassification Direction, float Multiplier,
-		                                bool RespectConsuls)
+		public void SetThrusterStrength(NetworkedMatrixMove movement, Thruster.ThrusterDirectionClassification Direction, float Multiplier, bool RespectConsuls)
 		{
 			movement.TheReusingSet.Clear();
 			movement.TheReusingSetVisited.Clear();
-			HashSet<NetworkedMatrixMove> Matrixes =
-				movement.GetAllNetworkedMatrixMove(movement.TheReusingSet, RespectConsuls, movement,
-				                                   movement.TheReusingSetVisited);
+			HashSet<NetworkedMatrixMove> Matrixes = movement.GetAllNetworkedMatrixMove(movement.TheReusingSet, RespectConsuls, movement, movement.TheReusingSetVisited);
+
 			foreach (NetworkedMatrixMove move in Matrixes)
 			{
 				move.InternalSetThrusterStrength(Direction, Multiplier);
@@ -132,19 +119,19 @@ namespace US13.Shuttles
 			movement.KnockdownFromThrusterStrength(Multiplier, Matrixes);
 		}
 
-		public void AddThruster(NetworkedMatrixMove movement, Thruster Thruster)
+		public void AddThruster(NetworkedMatrixMove movement, Thruster thruster)
 		{
-			if (!movement.ConnectedThrusters.Contains(Thruster))
+			if (movement.ConnectedThrusters.Contains(thruster) == false)
 			{
-				movement.ConnectedThrusters.Add(Thruster);
+				movement.ConnectedThrusters.Add(thruster);
 			}
 		}
 
-		public void RemoveThruster(NetworkedMatrixMove movement, Thruster Thruster)
+		public void RemoveThruster(NetworkedMatrixMove movement, Thruster thruster)
 		{
-			if (movement.ConnectedThrusters.Contains(Thruster))
+			if (movement.ConnectedThrusters.Contains(thruster))
 			{
-				movement.ConnectedThrusters.Remove(Thruster);
+				movement.ConnectedThrusters.Remove(thruster);
 			}
 		}
 
@@ -177,20 +164,18 @@ namespace US13.Shuttles
 			bool HasThrusterDirection = false;
 			movement.TheReusingSet.Clear();
 			movement.TheReusingSetVisited.Clear();
-			HashSet<NetworkedMatrixMove> Matrixes =
-				movement.GetAllNetworkedMatrixMove(movement.TheReusingSet, true, movement,
-				                                   movement.TheReusingSetVisited);
-			List<Thruster> Thrusters = movement.GetThrusters(Matrixes, movement.TheReusingConnectedThrusters);
+			HashSet<NetworkedMatrixMove> Matrixes = movement.GetAllNetworkedMatrixMove(movement.TheReusingSet, true, movement, movement.TheReusingSetVisited);
+			movement.TheReusingConnectedThrusters.Clear();
+
+			List<Thruster> thrusters = movement.GetThrusters(Matrixes, movement.TheReusingConnectedThrusters);
 			if (movement.RCSRequiresThrusters)
 			{
-				foreach (Thruster Thruster in Thrusters)
+				foreach (Thruster thruster in thrusters)
 				{
-					if (((Vector3)Thruster.Rotatable.WorldDirection).ToOrientationEnum() ==
-					    GlobalMoveDirection.ToOpposite())
-					{
-						HasThrusterDirection = true;
-						break;
-					}
+					if (((Vector3)thruster.Rotatable.WorldDirection).ToOrientationEnum() != GlobalMoveDirection.ToOpposite()) continue;
+
+					HasThrusterDirection = true;
+					break;
 				}
 			}
 			else
@@ -198,12 +183,10 @@ namespace US13.Shuttles
 				HasThrusterDirection = true;
 			}
 
-			if (HasThrusterDirection)
+			if (HasThrusterDirection == false) return;
+			foreach (NetworkedMatrixMove Matrix in Matrixes)
 			{
-				foreach (NetworkedMatrixMove Matrix in Matrixes)
-				{
-					Matrix.WorldCurrentVelocity += GlobalMoveDirection.ToLocalVector3();
-				}
+				Matrix.WorldCurrentVelocity += GlobalMoveDirection.ToLocalVector3();
 			}
 		}
 	}

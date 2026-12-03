@@ -467,7 +467,7 @@ namespace US13.Shuttles
 
 		private void KnockDownPlayers(bool IgnoreRCS)
 		{
-			if (!IgnoreRCS && RCSModeActive)
+			if (!isServer || (!IgnoreRCS && RCSModeActive))
 			{
 				return;
 			}
@@ -819,9 +819,14 @@ namespace US13.Shuttles
 				return;
 			}
 
+			Vector3 positionBeforeMovement = TargetTransform.position;
+			Quaternion rotationBeforeMovement = TargetTransform.rotation;
 			bool DoUpdateLocalPosition = Dynamics.Simulate(this, DeltaTimeSeconds, Matrixes, Thrusters, AllMass, WoldCentreOfMass);
 
-			if (DoUpdateLocalPosition)
+			// Coasting and autopilot can move without applying drag. Refresh bounds and
+			// conversions here once, rather than relying on server SyncVar hooks to do it.
+			if (DoUpdateLocalPosition || !positionBeforeMovement.Equals(TargetTransform.position) ||
+			    !rotationBeforeMovement.Equals(TargetTransform.rotation))
 			{
 				foreach (NetworkedMatrixMove Matrixe in Matrixes)
 				{
@@ -944,41 +949,23 @@ namespace US13.Shuttles
 				return;
 			}
 
-			if (SynchronisedSpin != CurrentTorque)
-			{
-				SynchroniseSpin(SynchronisedSpin, CurrentTorque);
-			}
-
-			if (SynchronisedMass != Mass)
-			{
-				SynchroniseMass(SynchronisedMass, Mass);
-			}
-
-			if (SynchronisedVelocity != WorldCurrentVelocity)
-			{
-				SynchroniseVelocity(SynchronisedVelocity, WorldCurrentVelocity);
-			}
-
-			if (SynchronisedPivotPoint != currentLocalPivot)
-			{
-				SynchronisePivotPoint(SynchronisedPivotPoint, currentLocalPivot);
-			}
-
-			if (SynchronisedPosition != TargetTransform.position)
-			{
-				SynchronisePosition(SynchronisedPosition, TargetTransform.position);
-			}
-
-			if (SynchronisedRotation != TargetTransform.rotation.eulerAngles)
-			{
-				SynchroniseRotation(SynchronisedRotation, TargetTransform.rotation.eulerAngles);
-			}
+			// Publishing a server pose must not apply that pose back to the hierarchy.
+			// Mirror handles dirty tracking and invokes the hooks on receiving clients.
+			float mass = Mass;
+			Vector3 position = TargetTransform.position;
+			Vector3 rotation = TargetTransform.rotation.eulerAngles;
+			if (SynchronisedSpin != CurrentTorque) SynchronisedSpin = CurrentTorque;
+			if (SynchronisedMass != mass) SynchronisedMass = mass;
+			if (SynchronisedVelocity != WorldCurrentVelocity) SynchronisedVelocity = WorldCurrentVelocity;
+			if (SynchronisedPivotPoint != currentLocalPivot) SynchronisedPivotPoint = currentLocalPivot;
+			if (SynchronisedPosition != position) SynchronisedPosition = position;
+			if (SynchronisedRotation != rotation) SynchronisedRotation = rotation;
 		}
 
 		public void SynchronisePosition(Vector3 OldPosition, Vector3 NewPosition)
 		{
 			SynchronisedPosition = NewPosition;
-			SetTransformPosition(NewPosition);
+			if (!TargetTransform.position.Equals(NewPosition)) SetTransformPosition(NewPosition);
 		}
 
 
@@ -1009,14 +996,17 @@ namespace US13.Shuttles
 
 		public void SynchroniseRotation(Vector3 OldRotation, Vector3 NewRotation)
 		{
-			SynchronisedRotation     = NewRotation;
-			TargetTransform.rotation = Quaternion.Euler(NewRotation);
-			UpdateLocalAndWorldConversion();
+			SynchronisedRotation = NewRotation;
+			if (!TargetTransform.eulerAngles.Equals(NewRotation))
+			{
+				TransformSetQuaternion(Quaternion.Euler(NewRotation));
+			}
 		}
 
 
 		public void SetTransformPosition(Vector3 NewPosition, bool UpdateConversion = true, HashSet<NetworkedMatrixMove> Matrixs = null)
 		{
+			Vector3 displacement = NewPosition - TargetTransform.position;
 			if (Matrixs != null)
 			{
 				foreach (NetworkedMatrixMove matrix in Matrixs)
@@ -1026,12 +1016,12 @@ namespace US13.Shuttles
 						continue;
 					}
 
-					Vector3 Offset = TargetTransform.position - matrix.TargetTransform.position;
-					matrix.SetTransformPosition(NewPosition - Offset, UpdateConversion);
+					matrix.SetTransformPosition(matrix.TargetTransform.position + displacement, UpdateConversion);
 				}
 			}
 
-			TargetTransform.position = NewPosition;
+			// A redundant parent write still dirties the transforms of all children.
+			if (!TargetTransform.position.Equals(NewPosition)) TargetTransform.position = NewPosition;
 			if (UpdateConversion)
 			{
 				UpdateLocalAndWorldConversion();
@@ -1053,11 +1043,13 @@ namespace US13.Shuttles
 				}
 			}
 
-			var axis = new Vector3(0, 0, 1);
-			TargetTransform.RotateAround(RotateAround, axis, By);
-
-			if (Mathf.Abs(By) > 0)
+			if (By != 0)
 			{
+				var rotation = Quaternion.AngleAxis(By, Vector3.forward);
+				var position = RotateAround + rotation * (TargetTransform.position - RotateAround);
+				// RotateAround writes position and rotation separately. Commit both together
+				// to avoid invalidating a large child hierarchy twice for one rotation.
+				TargetTransform.SetPositionAndRotation(position, rotation * TargetTransform.rotation);
 				OnRotate?.Invoke();
 			}
 
@@ -1079,7 +1071,7 @@ namespace US13.Shuttles
 		{
 			var setQuaternion = new Quaternion();
 			setQuaternion.eulerAngles = Euler;
-			TransformSetQuaternion(setQuaternion, UpdateConversion);
+			TransformSetQuaternion(setQuaternion, UpdateConversion, Matrixs);
 		}
 
 		public void TransformSetQuaternion(Quaternion SetTO, bool UpdateConversion = true,
@@ -1101,7 +1093,7 @@ namespace US13.Shuttles
 
 			float difference = TargetTransform.rotation.eulerAngles.z - SetTO.eulerAngles.z;
 
-			TargetTransform.rotation = SetTO;
+			if (!TargetTransform.rotation.Equals(SetTO)) TargetTransform.rotation = SetTO;
 
 			if (difference != 0)
 			{

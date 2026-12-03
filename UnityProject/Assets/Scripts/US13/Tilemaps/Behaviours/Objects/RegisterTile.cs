@@ -231,7 +231,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 			}
 
 			objectPhysics.ResetComponent(this);
-			matrixRotationHooks = GetComponents<IMatrixRotation>();
+			RefreshMatrixRotationHooks();
 			matrixRotation90Hooks = GetComponents<IMatrixRotation90>();
 			fireExposables = GetComponents<IFireExposable>();
 			CurrentsortingGroup = GetComponent<SortingGroup>();
@@ -591,6 +591,45 @@ namespace US13.Tilemaps.Behaviours.Objects
 		public void UnregisterServer()
 		{
 			ServerSetLocalPosition(TransformState.HiddenPos);
+		}
+
+		/// <summary>
+		/// Rebinds continuous rotation hooks when an object's rotation mode changes.
+		/// Most objects only need the cardinal event and should not be visited every frame.
+		/// </summary>
+		public void RefreshMatrixRotationHooks()
+		{
+			var movement = Matrix != null ? Matrix.MatrixMove?.NetworkedMatrixMove : null;
+			if (movement != null && matrixRotationHooks != null && matrixRotationHooks.Length > 0)
+			{
+				movement.OnRotate -= OnRotate;
+			}
+
+			var hooks = GetComponents<IMatrixRotation>();
+			int count = 0;
+			foreach (var hook in hooks)
+			{
+				if (!(hook is IMatrixRotationSettings settings) || settings.RequiresContinuousRotation)
+				{
+					hooks[count++] = hook;
+				}
+			}
+
+			if (count == 0)
+			{
+				matrixRotationHooks = Array.Empty<IMatrixRotation>();
+			}
+			else
+			{
+				if (count != hooks.Length) Array.Resize(ref hooks, count);
+				matrixRotationHooks = hooks;
+			}
+
+			if (movement != null && matrixRotationHooks.Length > 0)
+			{
+				movement.OnRotate += OnRotate;
+				OnRotate();
+			}
 		}
 
 		private void OnRotate()
@@ -973,4 +1012,3 @@ namespace US13.Tilemaps.Behaviours.Objects
 			return Matrix.IsClearUnderfloorConstruction(LocalPosition, CustomNetworkManager.IsServer);
 		}
 	}
-}
