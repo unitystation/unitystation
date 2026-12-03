@@ -283,6 +283,7 @@ namespace US13.Managers
 		{
 			UpdateManager.UpdateManager.Add(UpdateMinutes, 60f);
 			RpcMessageQueue.Instance.RegisterHandler(RequestHandlerConstants.REQUEST_ROUND_STATUS, CurrentRoundStatusToJson);
+			RpcMessageQueue.Instance.RegisterHandler(RequestHandlerConstants.REQUEST_JOIN_UI_STRUCTURE, JoinUIStructureToJson);
 		}
 
 		private void OnEnable()

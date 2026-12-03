@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.Serialization;
 using US13.Core.Admin.Logs;
 using US13.Core.Chat;
+using US13.Core.Attributes;
 using US13.Core.Lifecycle;
 using US13.Managers;
 using US13.Managers.SubSceneManager;
@@ -17,6 +18,7 @@ using US13.Systems.Antagonists;
 using US13.Systems.Occupations;
 using US13.Systems.StationObjectives;
 using US13.UI.Systems.Character;
+using US13.UI.Systems.PreRound;
 using Util;
 using Event = US13.Managers.Event;
 
@@ -40,6 +42,11 @@ namespace US13.Systems.GameModes
 		/// The name of the game mode
 		/// </summary>
 		public string Name => gameModeName;
+
+		[SerializeReference, SelectImplementation(typeof(IJoinUIStructure))]
+		private IJoinUIStructure joinUIStructure = new StandardSS13GamemodeJoinStrucutre();
+
+		public IJoinUIStructure JoinUIStructure => joinUIStructure ??= new StandardSS13GamemodeJoinStrucutre();
 
 		[Tooltip("A description of the game mode")]
 		[SerializeField]
