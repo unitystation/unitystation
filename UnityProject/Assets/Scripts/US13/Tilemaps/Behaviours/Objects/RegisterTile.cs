@@ -457,7 +457,8 @@ namespace US13.Tilemaps.Behaviours.Objects
 			bool hadSpinRotation = Quaternion.Angle(transform.localRotation, Quaternion.identity) > 5;
 
 			var newObjectLayer = networkedMatrix.GetComponentInChildren<ObjectLayer>();
-			if (objectLayer != newObjectLayer)
+			bool objectLayerChanged = objectLayer != newObjectLayer;
+			if (objectLayerChanged)
 			{
 				if (objectLayer)
 				{
@@ -494,8 +495,11 @@ namespace US13.Tilemaps.Behaviours.Objects
 				transform.localPosition = WorldCashed.ToLocal(objectLayer.Matrix);
 			}
 
-			UpdatePositionClient();
-			UpdatePositionServer();
+			var localPosition = transform.localPosition.RoundToInt();
+			ClientSetLocalPosition(localPosition);
+			// A new layer needs registration even when the local tile is unchanged.
+			// The server setter also checks relationships, so do that only once.
+			ServerSetLocalPosition(localPosition, objectLayerChanged);
 
 			OnParentChangeComplete.Invoke();
 
@@ -672,15 +676,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 
 		public void UpdatePositionServer()
 		{
-
-			var prevPosition = LocalPositionServer;
-			ServerSetLocalPosition(transform.localPosition.RoundToInt(), true);
-			if (CustomNetworkManager.IsServer == false) return;
-			if (prevPosition != LocalPositionServer)
-			{
-				OnLocalPositionChangedServer.Invoke(LocalPositionServer);
-				CheckSameMatrixRelationships();
-			}
+			ServerSetLocalPosition(transform.localPosition.RoundToInt());
 		}
 
 		public void UpdatePositionClient()
@@ -980,6 +976,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 		{
 			if (Manager3D.Is3D) return;
 			if (CurrentsortingGroup == null) return;
+			if (CurrentsortingGroup.sortingOrder == newLayerId) return;
 			CurrentsortingGroup.sortingOrder = newLayerId;
 		}
 
@@ -987,7 +984,10 @@ namespace US13.Tilemaps.Behaviours.Objects
 		{
 			if (Manager3D.Is3D) return;
 			if (CurrentsortingGroup == null) return;
-			CurrentsortingGroup.sortingLayerID = newLayerId;
+			if (CurrentsortingGroup.sortingLayerID != newLayerId)
+			{
+				CurrentsortingGroup.sortingLayerID = newLayerId;
+			}
 			if (BoolReorderSorting)
 			{
 				ReorderSorting();
