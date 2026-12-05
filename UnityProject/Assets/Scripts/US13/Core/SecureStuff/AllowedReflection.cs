@@ -493,14 +493,17 @@ namespace SecureStuff
 
 			var field = type.GetField(targetVariable);
 			if (field == null) return false;
-			if (field.FieldType.IsInstanceOfType(valueToChange) == false)
+			if (field.FieldType.IsInstanceOfType(valueToChange))
 			{
-				if (valueToChange.GetType() != typeof(string)) return false;
-				string s = (string)valueToChange;
-				Tuple<Type, object> parsedValue = s.ParseString();
-				if (parsedValue.Item2 == null || parsedValue.Item1 != field.FieldType) return false;
-				field.SetValue(targetObject, parsedValue.Item2);
+				field.SetValue(targetObject, valueToChange);
+				return true;
 			}
+
+			if (valueToChange.GetType() != typeof(string)) return false;
+			string s = (string)valueToChange;
+			Tuple<Type, object> parsedValue = s.ParseString();
+			if (parsedValue.Item2 == null || parsedValue.Item1 != field.FieldType) return false;
+			field.SetValue(targetObject, parsedValue.Item2);
 			return true;
 		}
 	}
