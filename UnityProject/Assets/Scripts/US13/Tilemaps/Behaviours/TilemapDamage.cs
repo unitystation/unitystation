@@ -63,6 +63,10 @@ namespace US13.Tilemaps.Behaviours
 			    Layer.LayerType == LayerType.Base ||
 			    Layer.LayerType == LayerType.Walls ) return;
 
+			//The window covers the grille, so the fire has to burn through the window first
+			if (Layer.LayerType == LayerType.Grills &&
+			    metaTileMap.HasTile(exposure.ExposedLocalPosition, LayerType.Windows)) return;
+
 			var basicTile = metaTileMap.GetTile(exposure.ExposedLocalPosition, Layer.LayerType) as BasicTile;
 
 			if (basicTile == null) return;
