@@ -174,7 +174,7 @@ namespace US13.Health.Objects
 			{
 				lastBurnStackTickTime = currentTickTime;
 				// we only do this every 60 seconds to avoid constant GC stutters when there's hundreds of objects on fire.
-				CreateHotSpot(registerTile.LocalPosition, HOT_IN_KELVIN + fireStacks);
+				CreateHotSpot(registerTile.WorldPositionServer, HOT_IN_KELVIN + fireStacks);
 				SyncOnFire(fireStacks, fireStacks - 1);
 				Spread();
 			}
@@ -265,7 +265,7 @@ namespace US13.Health.Objects
 				UpdateManager.Add(PeriodicUpdateBurn, BURN_RATE);
 				Chat.AddActionMsgToChat(gameObject, $"The {gameObject.ExpensiveName()} catches on fire!".Color(Color.red));
 				registerTile = gameObject.RegisterTile();
-				CreateHotSpot(registerTile.LocalPosition, HOT_IN_KELVIN + fireStacks);
+				CreateHotSpot(registerTile.WorldPositionServer, HOT_IN_KELVIN + fireStacks);
 				ToggleOverlay(true);
 				PeriodicUpdateBurn();
 				return;
@@ -323,7 +323,7 @@ namespace US13.Health.Objects
 		/// EXPENSIVE, DO NOT SPAM THIS EVERY FRAME.
 		/// creates a hotspot for a given position (duh) which spreads around to nearby tiles by default, temprature can be defined for that spot.
 		/// </summary>
-		/// <param name="tilePos">I.e: registerTile.LocalPosition</param>
+		/// <param name="tilePos">World position of the tile, i.e: registerTile.WorldPositionServer</param>
 		/// <param name="fireHotspotTemperature">In kelvin, 310 is 36.85'c.</param>
 		/// <param name="changeTemperatureOnHotspot">True by default, causes temperature to change for that spot.</param>
 		public static void CreateHotSpot(Vector3Int tilePos, float fireHotspotTemperature, bool changeTemperatureOnHotspot = true)
