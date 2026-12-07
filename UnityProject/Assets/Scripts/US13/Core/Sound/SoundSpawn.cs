@@ -146,6 +146,8 @@ namespace US13.Core.Sound
 				SoundManager.Instance.NonplayingSounds[assetAddress] = new List<SoundSpawn>();
 			}
 			SoundManager.Instance.NonplayingSounds[assetAddress].Add(this);
+			//Back under the SoundManager, so a destroyed parent object doesn't take the pooled sound with it
+			transform.SetParent(SoundManager.Instance.gameObject.transform);
 			gameObject.SetActive(false);
 		}
 
