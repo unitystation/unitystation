@@ -11,9 +11,27 @@ namespace US13.Core.Sprite_Handler
 	[CreateAssetMenu(fileName = "SpriteCatalogueSingleton", menuName = "Singleton/SpriteCatalogueSingleton")]
 	public class SpriteCatalogue : SingletonScriptableObject<SpriteCatalogue>
 	{
-		public List<SpriteDataSO> Catalogue = new List<SpriteDataSO>();
+		// Lazy references preserve the serialized asset references and their network IDs,
+		// without loading every sprite and texture when a scene references this catalogue.
+		public List<LazyLoadReference<SpriteDataSO>> Catalogue = new List<LazyLoadReference<SpriteDataSO>>();
 
 		private static Dictionary<int,SpriteDataSO > resistantCatalogue = new Dictionary<int, SpriteDataSO>();
+
+#if UNITY_EDITOR
+		static SpriteCatalogue()
+		{
+			EditorApplication.playModeStateChanged += state =>
+			{
+				if (state == PlayModeStateChange.EnteredEditMode) resistantCatalogue.Clear();
+			};
+		}
+#endif
+
+		[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+		private static void ResetCatalogue()
+		{
+			resistantCatalogue.Clear();
+		}
 
 		public static bool HasGenCatalogue => resistantCatalogue.Count > 0;
 
@@ -33,7 +51,7 @@ namespace US13.Core.Sprite_Handler
 		{
 			for (int i = 0; i < Catalogue.Count; i++)
 			{
-				if (Catalogue[i] == null)
+				if (!Catalogue[i].isSet)
 				{
 					Catalogue[i] = spriteDataSO;
 					return;
@@ -44,9 +62,11 @@ namespace US13.Core.Sprite_Handler
 
 		public void GenerateResistantCatalogue()
 		{
+			// Asset access must happen on Unity's main thread. Keep holes so IDs never shift.
+			resistantCatalogue.Clear();
 			for (int i = 0; i < Catalogue.Count; i++)
 			{
-				var Cata = Catalogue[i];
+				var Cata = Catalogue[i].asset;
 
 				if (Cata != null)
 				{
@@ -75,7 +95,7 @@ namespace US13.Core.Sprite_Handler
 
 		private void RemoveNullItems(SpriteCatalogue spriteCatalogue)
 		{
-			spriteCatalogue.Catalogue.RemoveAll(item => item == null);
+			spriteCatalogue.Catalogue.RemoveAll(item => !item.isSet || item.isBroken);
 			EditorUtility.SetDirty(spriteCatalogue);
 		}
 	}
