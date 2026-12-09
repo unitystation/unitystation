@@ -35,7 +35,7 @@ public class SetupSpriteCatalogue : IPreprocessBuild
 		var AAA = FindAssetsByType<SpriteCatalogue>();
 		foreach (var AA in AAA)
 		{
-			AA.Catalogue = new List<SpriteDataSO>();
+			AA.Catalogue = new List<LazyLoadReference<SpriteDataSO>>();
 			EditorUtility.SetDirty(AA);
 		}
 

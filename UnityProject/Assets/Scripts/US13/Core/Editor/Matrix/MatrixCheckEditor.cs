@@ -23,19 +23,22 @@ public class MatrixCheckEditor : EditorWindow
 	public void OnEnable()
 	{
 #if UNITY_2019_3_OR_NEWER
-	SceneView.duringSceneGui  += OnSceneGUI;
+		SceneView.duringSceneGui -= OnSceneGUI;
+		SceneView.duringSceneGui += OnSceneGUI;
 #else
-	SceneView.onSceneGUIDelegate += OnSceneGUI;
+		SceneView.onSceneGUIDelegate -= OnSceneGUI;
+		SceneView.onSceneGUIDelegate += OnSceneGUI;
 #endif
 	}
 
 	public void OnDisable()
 	{
 #if UNITY_2019_3_OR_NEWER
-		SceneView.duringSceneGui  += OnSceneGUI;
+		SceneView.duringSceneGui -= OnSceneGUI;
 #else
-	SceneView.onSceneGUIDelegate += OnSceneGUI;
+		SceneView.onSceneGUIDelegate -= OnSceneGUI;
 #endif
+		currentSceneView = null;
 	}
 
 	private void OnSceneGUI(SceneView sceneView)
@@ -45,13 +48,14 @@ public class MatrixCheckEditor : EditorWindow
 
 	private void OnGUI()
 	{
+		EditorGUI.BeginChangeCheck();
 		tab = GUILayout.Toolbar(tab, tabHeaders);
 
 		tabs[tab].OnGUI();
 
-		if (currentSceneView)
+		if (EditorGUI.EndChangeCheck())
 		{
-			currentSceneView.Repaint();
+			SceneView.RepaintAll();
 		}
 	}
 }

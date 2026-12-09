@@ -8,7 +8,8 @@ namespace US13.ScriptableObjects
 	[CreateAssetMenu(fileName = "SOListTracker", menuName = "Singleton/ScriptableObjectsTracker")]
 	public class SOListTracker : SingletonScriptableObject<SOListTracker>
 	{
-		public List<SOTracker> SOTrackers = new List<SOTracker>();
+		// Loading the registry must not load every tracked asset and its dependencies in edit mode.
+		public List<LazyLoadReference<SOTracker>> SOTrackers = new List<LazyLoadReference<SOTracker>>();
 
 #if UNITY_EDITOR
 
@@ -16,7 +17,8 @@ namespace US13.ScriptableObjects
 		public void FindAllSOTrackers()
 		{
 			// t: matches derived types, so this picks up every SOTracker subclass automatically
-			SOTrackers = FindAssetsByType<SOTracker>();
+			SOTrackers = FindAssetsByType<SOTracker>()
+				.ConvertAll(asset => new LazyLoadReference<SOTracker>(asset));
 		}
 
 		public static List<T> FindAssetsByType<T>() where T : UnityEngine.Object
