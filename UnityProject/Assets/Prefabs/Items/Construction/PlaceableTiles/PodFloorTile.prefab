@@ -24,6 +24,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 5d80471355e73b746af98fcafdea0dce,
         type: 2}
+    - target: {fileID: 2008855533471951948, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialPresentSpriteSet
+      value: 
+      objectReference: {fileID: 11400000, guid: 5d80471355e73b746af98fcafdea0dce,
+        type: 2}
     - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: waysToPlace.Array.size
@@ -49,7 +55,17 @@ PrefabInstance:
         type: 3}
       propertyPath: waysToPlace.Array.data[0].placeableOnlyOnTile
       value: 
-      objectReference: {fileID: 11400000, guid: 83855008e43a2674d8d6a006ce94326f,
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557,
         type: 2}
     - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
@@ -70,6 +86,18 @@ PrefabInstance:
     - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: itemSprites.SpriteRightHand
+      value: 
+      objectReference: {fileID: 11400000, guid: fab7206fa3ab436499f461c95f9176c9,
+        type: 2}
+    - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteLeftHand
+      value: 
+      objectReference: {fileID: 11400000, guid: fd1127007978dda4490568f69e49decb,
+        type: 2}
+    - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteRightHand
       value: 
       objectReference: {fileID: 11400000, guid: fab7206fa3ab436499f461c95f9176c9,
         type: 2}

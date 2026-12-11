@@ -123,6 +123,18 @@ PrefabInstance:
       propertyPath: initialTraits.Array.size
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2175428465337217585, guid: c3138c3e8a46444199668b85070b1a39,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteLeftHand
+      value: 
+      objectReference: {fileID: 11400000, guid: aecad78ce0194ee4fb3c193e6890d95e,
+        type: 2}
+    - target: {fileID: 2175428465337217585, guid: c3138c3e8a46444199668b85070b1a39,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteRightHand
+      value: 
+      objectReference: {fileID: 11400000, guid: 55a73fb0cef5fd240adfaf502acea388,
+        type: 2}
     - target: {fileID: 4640836244599001406, guid: c3138c3e8a46444199668b85070b1a39,
         type: 3}
       propertyPath: parentID
@@ -162,10 +174,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   waysToPlace: []
   placeSound:
-    SetLoadSetting: 0
     AssetAddress: Assets/Prefabs/Effects/GenHit.prefab
     AssetReference:
       m_AssetGUID: 
       m_SubObjectName: 
+      m_SubObjectGUID: 
       m_SubObjectType: 
       m_EditorAssetChanged: 0

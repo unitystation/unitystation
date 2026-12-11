@@ -8,12 +8,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
-    - target: {fileID: 1050629533720451654, guid: b72fa05149b4449b79ffe7363b7dd252,
-        type: 3}
-      propertyPath: waysToPlace.Array.data[0].layerTile
-      value: 
-      objectReference: {fileID: 11400000, guid: a4b5b30f43e2e9c468f3b00b3f2c26e5,
-        type: 2}
     - target: {fileID: 3547700795691028992, guid: b72fa05149b4449b79ffe7363b7dd252,
         type: 3}
       propertyPath: parentID
@@ -27,6 +21,12 @@ PrefabInstance:
     - target: {fileID: 4379559048807310826, guid: b72fa05149b4449b79ffe7363b7dd252,
         type: 3}
       propertyPath: PresentSpriteSet
+      value: 
+      objectReference: {fileID: 11400000, guid: 962e6f827929c8344ae2e8edd507c975,
+        type: 2}
+    - target: {fileID: 4379559048807310826, guid: b72fa05149b4449b79ffe7363b7dd252,
+        type: 3}
+      propertyPath: InitialPresentSpriteSet
       value: 
       objectReference: {fileID: 11400000, guid: 962e6f827929c8344ae2e8edd507c975,
         type: 2}
