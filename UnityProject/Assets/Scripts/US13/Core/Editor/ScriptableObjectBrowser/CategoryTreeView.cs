@@ -7,7 +7,7 @@ namespace US13.Core.Editor.ScriptableObjectBrowser
 	/// TreeView implementation for the namespace category tree.
 	/// Uses Unity's built-in TreeView for proper indentation, expand/collapse, and selection.
 	/// </summary>
-	public class CategoryTreeView : TreeView
+	public class CategoryTreeView : TreeView<int>
 	{
 		private readonly TypeDiscoveryService discovery;
 
@@ -16,7 +16,7 @@ namespace US13.Core.Editor.ScriptableObjectBrowser
 		/// </summary>
 		private readonly Dictionary<int, string> idToFullPath = new Dictionary<int, string>();
 
-		public CategoryTreeView(TreeViewState treeViewState, TypeDiscoveryService discovery)
+		public CategoryTreeView(TreeViewState<int> treeViewState, TypeDiscoveryService discovery)
 			: base(treeViewState)
 		{
 			this.discovery = discovery;
@@ -24,18 +24,18 @@ namespace US13.Core.Editor.ScriptableObjectBrowser
 			Reload();
 		}
 
-		protected override TreeViewItem BuildRoot()
+		protected override TreeViewItem<int> BuildRoot()
 		{
 			idToFullPath.Clear();
 
 			// Hidden root at depth -1 (required by TreeView API)
-			var root = new TreeViewItem(0, -1, "Hidden Root");
+			var root = new TreeViewItem<int>(0, -1, "Hidden Root");
 
 			int nextId = 1;
 			var rootNode = discovery.RootNode;
 
 			// "All" item at depth 0
-			var allItem = new TreeViewItem(nextId, 0, $"All ({rootNode.TotalTypeCount})");
+			var allItem = new TreeViewItem<int>(nextId, 0, $"All ({rootNode.TotalTypeCount})");
 			idToFullPath[nextId] = null;
 			nextId++;
 
@@ -51,12 +51,12 @@ namespace US13.Core.Editor.ScriptableObjectBrowser
 			return root;
 		}
 
-		private int AddNodeRecursive(TreeViewItem parent, CategoryNode node, int depth, int nextId)
+		private int AddNodeRecursive(TreeViewItem<int> parent, CategoryNode node, int depth, int nextId)
 		{
 			if (node.TotalTypeCount == 0) return nextId;
 
 			int id = nextId++;
-			var item = new TreeViewItem(id, depth, $"{node.Name} ({node.TotalTypeCount})");
+			var item = new TreeViewItem<int>(id, depth, $"{node.Name} ({node.TotalTypeCount})");
 			idToFullPath[id] = node.FullPath;
 
 			parent.AddChild(item);

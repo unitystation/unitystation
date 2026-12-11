@@ -25,7 +25,7 @@ namespace US13.Player
 		/// <returns>TeleportInfo, with name, position and object</returns>
 		public static IEnumerable<TeleportInfo> GetMobDestinations()
 		{
-			var playerBodies = Object.FindObjectsOfType<Mind>(false);
+			var playerBodies = Object.FindObjectsByType<Mind>(FindObjectsSortMode.InstanceID);
 
 			if (playerBodies == null)//If list of PlayerScripts is empty dont run rest of code.
 			{
@@ -76,7 +76,7 @@ namespace US13.Player
 		/// <returns>TeleportInfo, with name, position and object</returns>
 		public static IEnumerable<TeleportInfo> GetSpawnDestinations()
 		{
-			var placeGameObjects = Object.FindObjectsOfType<SpawnPoint>();
+			var placeGameObjects = Object.FindObjectsByType<SpawnPoint>(FindObjectsSortMode.InstanceID);
 
 			if (placeGameObjects == null)//If list of SpawnPoints is empty dont run rest of code.
 			{
@@ -109,7 +109,7 @@ namespace US13.Player
 		{
 			if (PlayerManager.LocalPlayerObject.TryGetComponent<AiPlayer>(out var aiPlayer) == false) yield break;
 
-			var securityCameras = UnityEngine.Object.FindObjectsOfType<SecurityCamera>();
+			var securityCameras = UnityEngine.Object.FindObjectsByType<SecurityCamera>(FindObjectsSortMode.InstanceID);
 
 			if (securityCameras == null)
 			{
@@ -145,7 +145,7 @@ namespace US13.Player
 			if (PlayerManager.LocalPlayerObject.TryGetComponent<AiPlayer>(out var aiPlayer) == false) yield break;
 
 			//Check for players
-			var playerScripts = UnityEngine.Object.FindObjectsOfType<PlayerScript>();
+			var playerScripts = UnityEngine.Object.FindObjectsByType<PlayerScript>(FindObjectsSortMode.InstanceID);
 
 			if (playerScripts != null)
 			{
@@ -162,7 +162,7 @@ namespace US13.Player
 			}
 
 			//Check for mobs
-			var mobScripts = UnityEngine.Object.FindObjectsOfType<MobAI>();
+			var mobScripts = UnityEngine.Object.FindObjectsByType<MobAI>(FindObjectsSortMode.InstanceID);
 
 			if (mobScripts != null)
 			{

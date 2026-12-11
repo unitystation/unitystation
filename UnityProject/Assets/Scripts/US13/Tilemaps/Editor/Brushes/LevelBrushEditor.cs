@@ -20,7 +20,7 @@ using US13.Tilemaps.Tiles;
 		{
 			get
 			{
-				Grid[] grids = FindObjectsOfType<Grid>();
+				Grid[] grids = FindObjectsByType<Grid>(FindObjectsSortMode.InstanceID);
 
 				return grids?.Select(x => x.gameObject).ToArray();
 			}

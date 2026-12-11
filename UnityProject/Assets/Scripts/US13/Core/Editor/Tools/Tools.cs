@@ -47,7 +47,7 @@ namespace Core.Editor.Tools
 		[MenuItem("Mapping/Refresh Rotatables")]
 		private static void RefreshDirectionals()
 		{
-			var rotatables = FindObjectsOfType<Rotatable>();
+			var rotatables = FindObjectsByType<Rotatable>(FindObjectsSortMode.InstanceID);
 			foreach (var directional in rotatables)
 			{
 				EditorUtility.SetDirty(directional.gameObject);
@@ -60,7 +60,7 @@ namespace Core.Editor.Tools
 		[MenuItem("Mapping/Set all sceneids to 0")]
 		private static void SetAllSceneIdsToNull()
 		{
-			var allNets = FindObjectsOfType<NetworkIdentity>();
+			var allNets = FindObjectsByType<NetworkIdentity>(FindObjectsSortMode.InstanceID);
 
 			for (int i = allNets.Length - 1; i > 0; i--)
 			{
@@ -80,7 +80,7 @@ namespace Core.Editor.Tools
 				return;
 			}
 
-			var monoPipes = FindObjectsOfType<MonoPipe>();
+			var monoPipes = FindObjectsByType<MonoPipe>(FindObjectsSortMode.InstanceID);
 
 			var stringBuilder = new StringBuilder();
 
@@ -126,7 +126,7 @@ namespace Core.Editor.Tools
 		private static void addUnderfloorEffectLayer()
 		{
 			// Find all objects with the MetaTileMap component in the scene
-			MetaTileMap[] metaTileMaps = FindObjectsOfType<MetaTileMap>();
+			MetaTileMap[] metaTileMaps = FindObjectsByType<MetaTileMap>(FindObjectsSortMode.InstanceID);
 
 			foreach (MetaTileMap metaTileMap in metaTileMaps)
 			{
@@ -212,7 +212,7 @@ namespace Core.Editor.Tools
 		[MenuItem("Networking/Find all network identities without visibility component (Scene Check)")]
 		private static void FindNetWithoutVis()
 		{
-			var allNets = FindObjectsOfType<NetworkIdentity>();
+			var allNets = FindObjectsByType<NetworkIdentity>(FindObjectsSortMode.InstanceID);
 
 			for (int i = allNets.Length - 1; i > 0; i--)
 			{
@@ -324,7 +324,7 @@ namespace Core.Editor.Tools
 		[MenuItem("Mapping/Fix APC ApcPoweredDevice references (scene)")]
 		private static void FixAPC()
 		{
-			var allNets = FindObjectsOfType<APCPoweredDevice>();
+			var allNets = FindObjectsByType<APCPoweredDevice>(FindObjectsSortMode.InstanceID);
 
 			var count = 0;
 
@@ -354,7 +354,7 @@ namespace Core.Editor.Tools
 		[MenuItem("Mapping/Fix Light switch references (scene)")]
 		private static void FixLights()
 		{
-			var allNets = FindObjectsOfType<LightSource>();
+			var allNets = FindObjectsByType<LightSource>(FindObjectsSortMode.InstanceID);
 
 			var count = 0;
 
@@ -403,7 +403,7 @@ namespace Core.Editor.Tools
 		[MenuItem("Networking/Check for duplicate net Ids (Scene Check)")]
 		private static void FindNetIds()
 		{
-			var allNets = FindObjectsOfType<NetworkIdentity>();
+			var allNets = FindObjectsByType<NetworkIdentity>(FindObjectsSortMode.InstanceID);
 
 			var netIds = new HashSet<uint>();
 
