@@ -167,7 +167,7 @@ namespace Tests.Scenes
 		public void GameObjectsDoNotHaveMissingReferences()
 		{
 			var serializedObjectFieldsMap = new SerializedObjectFieldsMap();
-			foreach (var go in Object.FindObjectsOfType<GameObject>(true))
+			foreach (var go in Object.FindObjectsByType<GameObject>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
 			{
 				foreach (var comp in go.GetComponents<Component>())
 				{

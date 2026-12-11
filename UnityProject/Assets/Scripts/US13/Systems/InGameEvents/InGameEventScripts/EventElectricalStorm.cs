@@ -38,7 +38,7 @@ namespace US13.Systems.InGameEvents.InGameEventScripts
 			var region = new Bounds();
 			region.SetMinMax(new Vector2(minX, minY), new Vector2(minX + width, minY + height));
 
-			foreach (var light in FindObjectsOfType<LightSource>())
+			foreach (var light in FindObjectsByType<LightSource>(FindObjectsSortMode.InstanceID))
 			{
 				if (BoundsExtensions.Contains(region, light.gameObject.RegisterTile().WorldPositionServer))
 				{

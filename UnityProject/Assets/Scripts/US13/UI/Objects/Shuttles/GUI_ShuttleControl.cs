@@ -200,7 +200,7 @@ namespace US13.UI.Objects.Shuttles
 		/// todo: move, make it an util method
 		public static List<GameObject> GetObjectsOf<T>(Func<T, bool> condition = null) where T : Behaviour
 		{
-			var foundBehaviours = FindObjectsOfType<T>();
+			var foundBehaviours = FindObjectsByType<T>(FindObjectsSortMode.InstanceID);
 			var foundObjects = new List<GameObject>();
 			foreach (var foundBehaviour in foundBehaviours)
 			{

@@ -815,7 +815,7 @@ namespace US13.Systems.Antagonists
 
 		private void OnQueenDeath()
 		{
-			var queens = FindObjectsOfType<AlienPlayer>().Where(x => x.isDead == false &&
+			var queens = FindObjectsByType<AlienPlayer>(FindObjectsSortMode.InstanceID).Where(x => x.isDead == false &&
 			                                                         x.CurrentAlienType == AlienTypes.Queen).ToArray();
 
 			queenInHive = queens.Any();
@@ -830,7 +830,7 @@ namespace US13.Systems.Antagonists
 
 		private void QueenCheck()
 		{
-			var queens = FindObjectsOfType<AlienPlayer>().Where(x => x.isDead == false &&
+			var queens = FindObjectsByType<AlienPlayer>(FindObjectsSortMode.InstanceID).Where(x => x.isDead == false &&
 			                                                         x.CurrentAlienType == AlienTypes.Queen).ToArray();
 
 			queenInHive = queens.Any();

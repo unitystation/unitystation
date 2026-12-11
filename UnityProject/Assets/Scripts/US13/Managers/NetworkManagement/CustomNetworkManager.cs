@@ -595,7 +595,7 @@ namespace US13.Managers.NetworkManagement
 
 		private IEnumerator TransformWaltz()
 		{
-			UniversalObjectPhysics[] scripts = FindObjectsOfType<UniversalObjectPhysics>();
+			UniversalObjectPhysics[] scripts = FindObjectsByType<UniversalObjectPhysics>(FindObjectsSortMode.InstanceID);
 			var sequence = new[]
 			{
 				Vector3.right, Vector3.up, Vector3.left, Vector3.down,

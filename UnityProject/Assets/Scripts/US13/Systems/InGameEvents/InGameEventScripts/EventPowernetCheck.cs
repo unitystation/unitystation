@@ -27,7 +27,7 @@ namespace US13.Systems.InGameEvents.InGameEventScripts
 
 		public override void OnEventStartTimed()
 		{
-			foreach (var node in FindObjectsOfType<ElectricalNodeControl>())
+			foreach (var node in FindObjectsByType<ElectricalNodeControl>(FindObjectsSortMode.InstanceID))
 			{
 				node.TurnOffSupply();
 				StartCoroutine(RestartPowerSupply(node));

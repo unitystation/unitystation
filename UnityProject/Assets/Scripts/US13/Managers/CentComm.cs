@@ -226,7 +226,7 @@ namespace US13.Managers
 		/// <param name="text">String that will be the report body</param>
 		private void SpawnReports(string text)
 		{
-			var commConsoles = FindObjectsOfType<CommsConsole>();
+			var commConsoles = FindObjectsByType<CommsConsole>(FindObjectsSortMode.InstanceID);
 			foreach (var console in commConsoles)
 			{
 				var p = Spawn.ServerPrefab(paperPrefab, console.gameObject.RegisterTile().WorldPositionServer, console.transform.parent).GameObject;
