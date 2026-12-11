@@ -1,0 +1,1292 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &6919421966780754092
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2750215698149839610, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: foreverID
+      value: 42bb9513fef26e057967bf44b810cf34
+      objectReference: {fileID: 0}
+    - target: {fileID: 5025648362182782057, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 0.79607844
+      objectReference: {fileID: 0}
+    - target: {fileID: 5025648362182782057, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 0.7019608
+      objectReference: {fileID: 0}
+    - target: {fileID: 5025648362182782057, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_Color.r
+      value: 0.15294118
+      objectReference: {fileID: 0}
+    - target: {fileID: 8962716191955234251, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 0.99215686
+      objectReference: {fileID: 0}
+    - target: {fileID: 8962716191955234251, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 0.85882354
+      objectReference: {fileID: 0}
+    - target: {fileID: 8962716191955234251, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_Color.r
+      value: 0.5372549
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9116272316079367139, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9119793089647943319, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: m_Name
+      value: SpaceBlueprintList
+      objectReference: {fileID: 0}
+    - target: {fileID: 9152500708991902499, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      propertyPath: _assetId
+      value: 1557011488
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects:
+    - {fileID: 8151410467544744473, guid: 6d04235bcbbde8349a6a46d46d8f8ae8, type: 3}
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9119793089647943319, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -8680738612579899366}
+  m_SourcePrefab: {fileID: 100100000, guid: 6d04235bcbbde8349a6a46d46d8f8ae8, type: 3}
+--- !u!1 &2204154543989028411 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9119793089647943319, guid: 6d04235bcbbde8349a6a46d46d8f8ae8,
+    type: 3}
+  m_PrefabInstance: {fileID: 6919421966780754092}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-8680738612579899366
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2204154543989028411}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: efa7d34a99dfa3742ac4405d458a06b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assets::US13.Systems.MaintRooms.GenericBlueprintRegistrar
+  listBlueprints:
+    m_keys:
+    - Space_AsteroidOrDebris30x30
+    - Space_AsteroidOrDebris60x60
+    - Space_AsteroidPieces30x30
+    - Space_AsteroidPieces60x60
+    - Space_DebrisField30x30
+    - Space_DebrisField60x60
+    - Space_DebrisFieldPods
+    - Space_RandomRuin
+    - Space_RandomSpaceObject
+    - Space_RandomWhiteship
+    m_values:
+    - possibleRooms:
+      - roomDirectory: Space/Space_30x30Rock01
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock02
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock03
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock04
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock05
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock06
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock07
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock08
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock09
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock10
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock11
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock12
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock13
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock14
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock15
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinBar
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm1
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm3
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_Empty
+        weight: 15
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/Space_60x60Rock01
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock02
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock03
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock04
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock05
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock06
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock07
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock08
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock09
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock10
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock11
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock12
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock13
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock14
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock15
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg1
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg3
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg4
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_Empty
+        weight: 15
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/Space_30x30Rock01
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock02
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock03
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock04
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock05
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock06
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock07
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock08
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock09
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock10
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock11
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock12
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock13
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock14
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock15
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_Empty
+        weight: 15
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/Space_60x60Rock01
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock02
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock03
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock04
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock05
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock06
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock07
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock08
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock09
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock10
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock11
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock12
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock13
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock14
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock15
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_Empty
+        weight: 15
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/WreckageSm1
+        weight: 3
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm2
+        weight: 3
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm3
+        weight: 3
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinBar
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_Empty
+        weight: 8
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/WreckageLg1
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg2
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg3
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg4
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinStationWing
+        weight: 3
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinBar
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm1
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm3
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_Empty
+        weight: 18
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/FreightPodDk_Assorted2
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodDk_AssortedLoot
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodDk_Damaged
+        weight: 3
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_Damaged
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_MachineConst
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_Mining
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_Tools
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_ConstructionMats
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_GasShipment
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_Medical
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_RIG
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_ArtiEmitter
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_Bomb
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_Empty
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_LMG
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_Handguns
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_JanitorGod
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_Morgue
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_OrangeSuits
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_Shotguns
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_SMG
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_Emitters
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_EVA
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_O2
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_OreShipment
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_SecHardsuits
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_Surgery
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Ammo
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Food
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Pirate
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_PlasmaFuel
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_SyndID
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Vandalism
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_AdvParts
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Beans
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Clown
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_GrainShipment
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Jetpacks
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_MachineParts
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_O2
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Produce
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_UraniumGen
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_ESwords
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_Grenades
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_Guns
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_InfilTools
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_Minibombs
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_ArtiDet
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_ConstructionMats
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_Hugs
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_MiningEmitter
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_PlasmaFuel
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_Snacks
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_SolidPlasma
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/VendingShipDepleted
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/VendingShipRestStop
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/VendingShipSupplies
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SpaceDonutShop
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleFoodStand
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_Empty
+        weight: 60
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/RuinAutonomousPlatform
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinBar
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinBiodomeDamaged
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinConstructionPlatform
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinMysteriousOutpost
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinStationWing
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg1
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg2
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg3
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg4
+        weight: 2
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinExplodedShip
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinCommsRelay
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinSatellite
+        weight: 4
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/Space_30x30Rock01
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock02
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock03
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock04
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock05
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock06
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock07
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock08
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock09
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock10
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock11
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock12
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock13
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock14
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_30x30Rock15
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock01
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock02
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock03
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock04
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock05
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock06
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock07
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock08
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock09
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock10
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock11
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock12
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock13
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock14
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/Space_60x60Rock15
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinBar
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinBiodomeDamaged
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm1
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageSm3
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinAutonomousPlatform
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinConstructionPlatform
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinStationWing
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg1
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg3
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WreckageLg4
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinMysteriousOutpost
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleDebrisRaft
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipAngel
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinExplodedShip
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipBluespaceJumper
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipMantaray
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipRapture
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleProjectJOHNSON
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodDk_Assorted2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodDk_AssortedLoot
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodDk_Damaged
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_Damaged
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_MachineConst
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_Mining
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/FreightPodWht_Tools
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_ConstructionMats
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_GasShipment
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_Medical
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLargeWht_RIG
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_ArtiEmitter
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_Bomb
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_Empty
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodLgDkSecure_LMG
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_Handguns
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_JanitorGod
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_Morgue
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_OrangeSuits
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_Shotguns
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedDk_SMG
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_Emitters
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_EVA
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_O2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_OreShipment
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_SecHardsuits
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodMedWht_Surgery
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Ammo
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Food
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Pirate
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_PlasmaFuel
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_SyndID
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallDk_Vandalism
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_AdvParts
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Beans
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Clown
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_GrainShipment
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Jetpacks
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_MachineParts
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_O2
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_Produce
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodSmallWht_UraniumGen
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_ESwords
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_Grenades
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_Guns
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_InfilTools
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyDk_Minibombs
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_ArtiDet
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_ConstructionMats
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_Hugs
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_MiningEmitter
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_PlasmaFuel
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_Snacks
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SupplyPodTinyWht_SolidPlasma
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/VendingShipDepleted
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/VendingShipRestStop
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/VendingShipSupplies
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/SpaceDonutShop
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinCommsRelay
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipDagger
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleFoodStand
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleArtillery
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleMiningShip
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/RuinSatellite
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+    - possibleRooms:
+      - roomDirectory: Space/WhiteshipRapture
+        weight: 7
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipMantaray
+        weight: 7
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipBluespaceJumper
+        weight: 7
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipAngel
+        weight: 7
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/WhiteshipDagger
+        weight: 7
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleDebrisRaft
+        weight: 3
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleFoodStand
+        weight: 7
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleMiningShip
+        weight: 7
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleProjectJOHNSON
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
+      - roomDirectory: Space/ShuttleArtillery
+        weight: 1
+        maxOccurrences: 99
+        currentOccurrences: 0
