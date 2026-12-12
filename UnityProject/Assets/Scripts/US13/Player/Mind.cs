@@ -899,7 +899,7 @@ namespace US13.Player
 			var playerMob = GetCurrentMob();
 
 			//Send Objectives
-			Chat.AddExamineMsgFromServer(playerMob, antagContainer.GetObjectivesForPlayer());
+			Chat.AddExamineMsgFromServer(playerMob, antagContainer.GetObjectivesChatCardForPlayer());
 
 			if (CodeWordManager.Instance.CodeWordRoles.Contains(NetworkedAntagJob) == true)
 			{

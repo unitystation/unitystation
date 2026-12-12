@@ -307,7 +307,7 @@ namespace US13.Player.Language
 
 			CurrentLanguage = LanguageManager.Instance.GetLanguageById(newLanguage);
 
-			ChatUI.Instance.LanguagePanel.Refresh();
+			ChatUI.Instance.RefreshLanguages();
 		}
 
 		[Command]
