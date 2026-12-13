@@ -31,21 +31,17 @@ public class SetupSpriteCatalogue : IPreprocessBuild
 
 	public void OnPreprocessBuild(BuildTarget target, string path)
 	{
-		AssetDatabase.StartAssetEditing();
-		var AAA = FindAssetsByType<SpriteCatalogue>();
-		foreach (var AA in AAA)
-		{
-			AA.Catalogue = new List<LazyLoadReference<SpriteDataSO>>();
-			EditorUtility.SetDirty(AA);
-		}
-
-		var SOs = FindAssetsByType<SpriteDataSO>();
-		foreach (var SO in SOs)
-		{
-			AAA[0].AddToCatalogue(SO);
-		}
-		EditorUtility.SetDirty(AAA[0]);
-		AssetDatabase.StopAssetEditing();
+		var catalogues = FindAssetsByType<SpriteCatalogue>();
+		if (catalogues.Count == 0) throw new BuildFailedException("No sprite catalogue exists.");
+		var catalogue = catalogues[0];
+		// Preserve all existing positions, including holes: these positions are network IDs.
+		var registered = new HashSet<int>();
+		foreach (var reference in catalogue.Catalogue)
+			if (reference.isSet) registered.Add(reference.instanceID);
+		foreach (var sprite in FindAssetsByType<SpriteDataSO>())
+			if (registered.Add(sprite.GetInstanceID())) catalogue.AddToCatalogue(sprite);
+		catalogue.GenerateResistantCatalogue();
+		EditorUtility.SetDirty(catalogue);
 		AssetDatabase.SaveAssets();
 	}
 }

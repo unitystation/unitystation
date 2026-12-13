@@ -7,6 +7,7 @@ using US13.Core.Lifecycle;
 using US13.Core.Transform;
 using US13.Items;
 using US13.Managers.MatrixManager;
+using US13.Managers.NetworkManagement;
 using US13.MapSaver;
 using US13.Messages.Client.Admin;
 using US13.Objects.Directionals;
@@ -64,7 +65,7 @@ namespace US13.Messages.Client.DevSpawner
 			if (HasPermission(TAG.MAP_SPAWN) == false) return;
 
 			//no longer checks impassability, spawn anywhere, go hog wild.
-			if (NetworkClient.prefabs.TryGetValue(msg.PrefabAssetID, out var prefab))
+			if (CustomNetworkManager.Instance.TryGetNetworkPrefab(msg.PrefabAssetID, out var prefab))
 			{
 				bool StackableBool = false;
 				if (prefab.TryGetComponent<Stackable>(out var prefabStackable))

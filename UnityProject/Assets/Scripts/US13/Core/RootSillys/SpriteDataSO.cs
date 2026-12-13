@@ -14,7 +14,9 @@ public class SpriteDataSO : SOTracker
 	public List<Variant> Variance = new List<Variant>();
 	public bool IsPalette = false;
 
-	[NonSerialized] public int SetID = -1;
+	// Resolve the ID from reference metadata even when this asset was loaded outside the catalogue.
+	public static Func<SpriteDataSO, int> CatalogueIDResolver;
+	public int SetID => CatalogueIDResolver?.Invoke(this) ?? -1;
 
 	public string DisplayName;
 
