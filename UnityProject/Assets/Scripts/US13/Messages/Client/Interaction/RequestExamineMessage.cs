@@ -5,6 +5,7 @@ using US13.Core.Chat;
 using US13.Core.Input_System.InteractionV2.Interfaces;
 using US13.Player;
 using US13.Shuttles;
+using US13.Strings;
 
 namespace US13.Messages.Client.Interaction
 {
@@ -75,7 +76,7 @@ namespace US13.Messages.Client.Interaction
 			// Send the message.
 			if (msg.Length > 0)
 			{
-				Chat.AddExamineMsgFromServer(SentByPlayer.GameObject, msg);
+				Chat.AddExamineMsgFromServer(SentByPlayer.GameObject, ChatTemplates.StyledEntry("examine", msg));
 			}
 		}
 

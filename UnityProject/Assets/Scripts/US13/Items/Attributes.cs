@@ -21,6 +21,7 @@ using US13.Managers;
 using US13.MapSaver;
 using US13.Messages.Client.Interaction;
 using US13.Player;
+using US13.Strings;
 using US13.Systems.Inventory;
 using US13.UI.Core.RightClick;
 using US13.UI.Systems;
@@ -319,7 +320,7 @@ namespace US13.Items
 
 			string spriteText = gameObject.GetTmpEmojiReadyTagFromGameObject();
 
-			string str = $"This is a {spriteText} <b>{displayName}</b>.\n";
+			string str = string.Format(ChatTemplates.ExamineHeader, spriteText, displayName);
 
 			if (!string.IsNullOrEmpty(ArticleDescription))
 			{

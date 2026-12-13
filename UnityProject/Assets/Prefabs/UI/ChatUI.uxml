@@ -1,0 +1,58 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+  <Style src="ChatUI.uss" />
+  <!-- Preview the open chat. Runtime updates focus, fade, messages and channel availability. -->
+  <ui:VisualElement name="layout" picking-mode="Ignore">
+    <ui:VisualElement name="chat" class="chat-open">
+      <ui:ScrollView name="feed" horizontal-scroller-visibility="Hidden" />
+      <ui:VisualElement name="composer">
+        <ui:VisualElement name="composer-header">
+          <ui:Label name="channel-label" text="Say to nearby characters:" />
+          <ui:Button name="send" text="Send" />
+        </ui:VisualElement>
+        <ui:TextField name="message" multiline="true" placeholder-text="Type what you want to say. Use * or /me to emote.&#10;Check the buttons below to choose which channels to speak on." hide-placeholder-on-focus="false" />
+        <!-- These controls are also used at runtime. Unavailable channels are hidden. -->
+        <ui:VisualElement name="channels">
+          <ui:Toggle name="channel-Local" text="" tooltip="Local" value="true" />
+          <ui:Toggle name="channel-Blob" text="" tooltip="Blob" class="unavailable-channel" />
+          <ui:Toggle name="channel-Alien" text="" tooltip="Alien" class="unavailable-channel" />
+          <ui:Toggle name="channel-Ghost" text="" tooltip="Ghost" class="unavailable-channel" />
+          <ui:Toggle name="channel-OOC" text="" tooltip="OOC" />
+          <ui:Toggle name="channel-Common" text="" tooltip="Common" />
+          <ui:Toggle name="channel-Supply" text="" tooltip="Supply" />
+          <ui:Toggle name="channel-CentComm" text="" tooltip="CentComm" class="unavailable-channel" />
+          <ui:Toggle name="channel-Command" text="" tooltip="Command" />
+          <ui:Toggle name="channel-Engineering" text="" tooltip="Engineering" class="unavailable-channel" />
+          <ui:Toggle name="channel-Medical" text="" tooltip="Medical" class="unavailable-channel" />
+          <ui:Toggle name="channel-Science" text="" tooltip="Science" class="unavailable-channel" />
+          <ui:Toggle name="channel-Security" text="" tooltip="Security" class="unavailable-channel" />
+          <ui:Toggle name="channel-Service" text="" tooltip="Service" class="unavailable-channel" />
+          <ui:Toggle name="channel-Syndicate" text="" tooltip="Syndicate" class="unavailable-channel" />
+          <ui:Toggle name="channel-Binary" text="" tooltip="Binary" />
+        </ui:VisualElement>
+        <ui:VisualElement name="chat-actions">
+          <ui:Button name="speech" text="Toggle speech to text" />
+          <ui:Button name="language-button" text="Character language" />
+          <ui:Button name="emote" text="Quick Emotes" />
+          <ui:Button name="pray" text="Pray">
+            <ui:VisualElement name="prayer-icon" picking-mode="Ignore" />
+          </ui:Button>
+          <ui:Button name="help-button" text="OOC HELP" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+      <ui:VisualElement name="chat-edge" />
+    </ui:VisualElement>
+    <!-- Set Display to Flex in UI Builder to edit the help, language and prayer dialog. -->
+    <ui:VisualElement name="dialog">
+      <ui:Label name="title" text="Help" />
+      <ui:ScrollView name="dialog-log" />
+      <ui:TextField name="reply" />
+      <ui:Button name="reply-send" text="Send" />
+      <ui:Button name="close" tooltip="Close" />
+    </ui:VisualElement>
+    <!-- Runtime channel tooltip. Set Display to Flex to preview its styling. -->
+    <ui:VisualElement name="channel-tooltip" picking-mode="Ignore">
+      <ui:Label name="channel-tooltip-title" text="Engineering" picking-mode="Ignore" />
+      <ui:Label name="channel-tooltip-details" text="Prefix: .e or :e" picking-mode="Ignore" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

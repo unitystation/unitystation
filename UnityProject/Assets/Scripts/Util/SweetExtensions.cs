@@ -10,7 +10,7 @@ using Core.RootSillys;
 using JetBrains.Annotations;
 using Logs;
 using Mirror;
-using TMPro;
+using SpriteAsset = UnityEngine.TextCore.Text.SpriteAsset;
 using UnityEngine;
 using US13.Core.Sprite_Handler;
 using US13.Core.Transform;
@@ -1217,26 +1217,23 @@ namespace Util
 			return text.Substring(0, pos) + replace + text.Substring(pos + search.Length);
 		}
 
+		internal const string ChatSpriteAtlas = "ChatSprites";
+		private static SpriteAsset chatSprites;
+
 		/// <summary>
 		/// Returns a ready sprite tag for an emoji by looking at the gameobject's children sprite handlers.
 		/// </summary>
 		/// <param name="gameObject">the gameobject with the spritehandler child</param>
-		/// <returns>Returns an empty string if nothing found. Otherwise, will return a valid TMP BBCode for an emoji.</returns>
+		/// <returns>Returns an empty string if nothing found. Otherwise, returns an inline sprite tag for the chat atlas.</returns>
 		[CanBeNull]
 		public static string GetTmpEmojiReadyTagFromGameObject(this GameObject gameObject)
 		{
 			var possibleSprite = gameObject.GetComponentInChildren<SpriteHandler>();
-			var spriteText = "";
-			if (possibleSprite == null || possibleSprite.CurrentSprite == null) return spriteText;
-			if (TMP_Settings.defaultSpriteAsset.GetSpriteIndexFromName(possibleSprite.CurrentSprite.texture.name) <= 1)
-			{
-				spriteText = "";
-			}
-			else
-			{
-				spriteText = $"<sprite name=\"{possibleSprite.CurrentSprite.texture.name}\">";
-			}
-			return spriteText;
+			if (possibleSprite == null || possibleSprite.CurrentSprite == null) return "";
+			var name = possibleSprite.CurrentSprite.texture.name;
+			if (chatSprites == null) chatSprites = Resources.Load<SpriteAsset>("Sprite Assets/" + ChatSpriteAtlas);
+			return chatSprites != null && chatSprites.GetSpriteIndexFromName(name) > 1
+				? $"<sprite name=\"{name}\">" : "";
 		}
 	}
 }
