@@ -12,8 +12,8 @@ namespace US13.Core.Lighting_System
 	/// Add this ONLY to a dedicated Renderer (second 2D Renderer asset) used by the occlusion camera,
 	/// never to the main camera's renderer.
 	///
-	/// The 2D Renderer still draws the sprites normally first, so this pass clears the color target
-	/// and then redraws everything the camera culled using the Fov Mask shader as an override material.
+	/// The dedicated renderer's sprite layer mask is empty to skip its normal sprite draw.
+	/// This pass draws everything the camera culled using the Fov Mask shader as an override material.
 	/// The camera's culling mask (set by OcclusionMaskRenderer) decides which layers are included.
 	/// </summary>
 	public class OcclusionMaskFeature : ScriptableRendererFeature
@@ -107,7 +107,7 @@ namespace US13.Core.Lighting_System
 
 					_builder.SetRenderFunc((PassData iData, RasterGraphContext iContext) =>
 					{
-						// Throw away the normally rendered sprites; only the mask should remain.
+						// Clear the target before drawing the occlusion mask.
 						iContext.cmd.ClearRenderTarget(false, true, Color.clear);
 						iContext.cmd.DrawRendererList(iData.rendererList);
 					});

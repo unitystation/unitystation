@@ -1,6 +1,6 @@
 ﻿using System;
 
-internal class DisposableProfiler : IDisposable
+internal readonly struct DisposableProfiler : IDisposable
 {
 	public DisposableProfiler(string iSampleName)
 	{
