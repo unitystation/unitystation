@@ -34,6 +34,8 @@ namespace US13.Core.Chat
 		private                                IVisualElementScheduledItem      followLatest;
 		private                                TextField                        message, reply;
 		private                                Label                            chatInputLabel;
+		private                                VisualElement                    channelTooltip;
+		private                                Toggle                           channelTooltipTarget;
 		private                                string                           dialogName;
 		private readonly                       Dictionary<string, List<string>> histories = new();
 		private readonly                       Dictionary<ChatChannel, Toggle>  toggles   = new();
@@ -311,6 +313,7 @@ namespace US13.Core.Chat
 			}
 
 			pendingInputFocus?.Pause();
+			HideChannelTooltip();
 			if (Showing || dialogName != null)
 			{
 				UIManager.IsInputFocus = false;
@@ -328,8 +331,11 @@ namespace US13.Core.Chat
 			composer                 = root.Q("composer");
 			channels                 = root.Q("channels");
 			dialog                   = root.Q("dialog");
+			channelTooltip           = root.Q("channel-tooltip");
+			channelTooltip.RegisterCallback<GeometryChangedEvent>(_ => PositionChannelTooltip());
 			dialogLog                = root.Q<ScrollView>("dialog-log");
 			feed                     = root.Q<ScrollView>("feed");
+
 			feed.contentContainer.RegisterCallback<GeometryChangedEvent>(_ =>
 			{
 				if (!IsReadingFeed)
@@ -426,6 +432,15 @@ namespace US13.Core.Chat
 			{
 				var toggle = channels.Q<Toggle>($"channel-{channel}");
 				toggle.RemoveFromClassList("unavailable-channel");
+
+				// Runtime panels need an explicit tooltip element.
+				toggle.tooltip = "";
+				toggle.RegisterCallback<PointerEnterEvent>(e =>
+				{
+					if (e.pointerType == PointerType.mouse && Showing) ShowChannelTooltip(channel, toggle);
+				});
+
+				toggle.RegisterCallback<PointerLeaveEvent>(_ => HideChannelTooltip());
 				toggle.RegisterValueChangedCallback(e =>
 				{
 					if (e.newValue)
@@ -444,6 +459,75 @@ namespace US13.Core.Chat
 			chat.RemoveFromClassList("chat-open");
 			SetBackdropOpacity(ChatMinimumBackgroundAlpha);
 			Visible(dialog, false);
+		}
+
+
+		private void ShowChannelTooltip(ChatChannel channel, Toggle toggle)
+		{
+			channelTooltipTarget = toggle;
+
+			var title = channelTooltip.Q<Label>("channel-tooltip-title");
+			title.text = channel.ToString();
+
+			if (Chat.Instance != null && ColorUtility.TryParseHtmlString("#" + Chat.GetChannelColor(channel), out var color))
+			{
+				title.style.color = color;
+			}
+
+			string prefix = channel == ChatChannel.Common ? ";" : string.Join(" or ", Chat.ChannelsTags.Where(pair => pair.Value == channel).Select(pair => $".{pair.Key} or :{pair.Key}"));
+			string details = string.IsNullOrEmpty(prefix) ? "Prefix: None (select this channel)" : $"Prefix: {prefix}";
+
+			KeyAction? action = channel switch
+			{
+				ChatChannel.Local => KeyAction.ChatLocal,
+				ChatChannel.OOC => KeyAction.ChatOOC,
+				ChatChannel.Common => KeyAction.ChatRadio,
+				_ => null
+			};
+
+			if (action.HasValue && KeybindManager.Instance != null
+			                    &&
+			    KeybindManager.Instance.userKeybinds.TryGetValue(action.Value, out var binding)
+			                    &&
+			    binding.PrimaryCombo.MainKey != KeyCode.None)
+			{
+				details += $"\nKeybind: {binding.PrimaryCombo}";
+			}
+
+			channelTooltip.Q<Label>("channel-tooltip-details").text = details;
+			Visible(channelTooltip, true);
+			channelTooltip.BringToFront();
+			PositionChannelTooltip();
+			channelTooltip.schedule.Execute(PositionChannelTooltip);
+		}
+
+		private void PositionChannelTooltip()
+		{
+			if (channelTooltipTarget == null) return;
+
+			Vector2 anchor = channelTooltipTarget.ChangeCoordinatesTo(root, Vector2.zero);
+			float width = channelTooltip.layout.width;
+			float height = channelTooltip.layout.height;
+
+			if (float.IsNaN(width) || float.IsNaN(height)) return;
+
+			channelTooltip.style.left = Mathf.Clamp(anchor.x + (channelTooltipTarget.layout.width - width) / 2, 0, Mathf.Max(0, root.layout.width - width));
+			float top = anchor.y - height - 6;
+			if (top < 0)
+			{
+				top = anchor.y + channelTooltipTarget.layout.height + 6;
+			}
+
+			channelTooltip.style.top = Mathf.Clamp(top, 0, Mathf.Max(0, root.layout.height - height));
+		}
+
+		private void HideChannelTooltip()
+		{
+			channelTooltipTarget = null;
+			if (channelTooltip != null)
+			{
+				Visible(channelTooltip, false);
+			}
 		}
 
 		private void EnableDragging(Label title)
@@ -734,6 +818,7 @@ namespace US13.Core.Chat
 
 		public void CloseChatWindow(bool quickClose = false)
 		{
+			HideChannelTooltip();
 			if (composer == null)
 			{
 				return;
@@ -787,6 +872,8 @@ namespace US13.Core.Chat
 				pair.Value.SetValueWithoutNotify(SelectedChannels.HasFlag(pair.Key));
 			}
 
+			if (channelTooltipTarget != null && channelTooltipTarget.style.display.value == DisplayStyle.None)
+				HideChannelTooltip();
 			UpdateInputLabel();
 		}
 

@@ -484,3 +484,27 @@
     background-color: rgba(57, 33, 44, 0.35);
     border-bottom-color: rgba(183, 90, 100, 0.6);
 }
+
+#channel-tooltip {
+    display: none;
+    position: absolute;
+    max-width: 280px;
+    padding: 6px 10px;
+    background-color: rgb(19, 27, 39);
+    border-width: 1px;
+    border-color: rgb(68, 83, 101);
+    border-radius: 4px;
+    color: white;
+}
+
+#channel-tooltip-title {
+    margin: 0 0 3px 0;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+#channel-tooltip-details {
+    margin: 0;
+    white-space: normal;
+    font-size: 13px;
+}

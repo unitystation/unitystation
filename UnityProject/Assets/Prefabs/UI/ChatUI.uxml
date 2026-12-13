@@ -49,5 +49,10 @@
       <ui:Button name="reply-send" text="Send" />
       <ui:Button name="close" tooltip="Close" />
     </ui:VisualElement>
+    <!-- Runtime channel tooltip. Set Display to Flex to preview its styling. -->
+    <ui:VisualElement name="channel-tooltip" picking-mode="Ignore">
+      <ui:Label name="channel-tooltip-title" text="Engineering" picking-mode="Ignore" />
+      <ui:Label name="channel-tooltip-details" text="Prefix: .e or :e" picking-mode="Ignore" />
+    </ui:VisualElement>
   </ui:VisualElement>
 </ui:UXML>
