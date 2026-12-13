@@ -56,14 +56,18 @@ namespace US13.Managers.NetworkManagement
 
 		/// <summary>
 		/// List of ALL prefabs in the game which can be spawned, networked or not.
-		/// use spawnPrefabs to get only networked prefabs
+		/// use networkSpawnPrefabs to get only networked prefabs
 		/// </summary>
-		[HideInInspector] public List<GameObject> allSpawnablePrefabs = new();
+		[HideInInspector] public LazyPrefabList allSpawnablePrefabs = new();
+
+		public LazyPrefabList networkSpawnPrefabs = new();
 
 
 		public Dictionary<GameObject, int> IndexLookupSpawnablePrefabs = new();
 
-		public Dictionary<string, GameObject> ForeverIDLookupSpawnablePrefabs = new();
+		private LazyPrefabLookup foreverIDLookup;
+		public LazyPrefabLookup ForeverIDLookupSpawnablePrefabs =>
+			foreverIDLookup ??= new LazyPrefabLookup(allSpawnablePrefabs);
 
 		/// <summary>
 		/// Invoked client side when the player has disconnected from a server.
@@ -80,29 +84,12 @@ namespace US13.Managers.NetworkManagement
 		public List<Tuple<string, int>> LoadedMapDatas = new List<Tuple<string, int>>();
 
 		public static bool AllPrefabsLoadedSt => Instance.AllPrefabsLoaded;
-		public bool AllPrefabsLoaded => allSpawnablePrefabs.Count <= currentLocation;
+		public bool AllPrefabsLoaded => currentLocation >= allSpawnablePrefabs.Count;
 
 		public void UpdateMe()
 		{
-			if (AllPrefabsLoaded == false)
-			{
-				for (int i = 0; i < 50; i++)
-				{
-					if (allSpawnablePrefabs.Count > currentLocation + i)
-					{
-						if (allSpawnablePrefabs[currentLocation + i] == null) continue;
-						if (allSpawnablePrefabs[currentLocation + i].TryGetComponent<PrefabTracker>(out var PrefabTracker))
-						{
-							ForeverIDLookupSpawnablePrefabs[PrefabTracker.ForeverID] =
-								allSpawnablePrefabs[currentLocation + i];
-						}
-					}
-				}
-
-				currentLocation = currentLocation + 50;
-			}
+			if (!AllPrefabsLoaded) SetUpSpawnablePrefabsForEverIDManual();
 		}
-
 
 		public void ReceiveMattOverrides(MapSaver.MapSaver.CompactObjectMapData data, bool DoStraightaway, int MatrixID)
 		{
@@ -164,6 +151,7 @@ namespace US13.Managers.NetworkManagement
 
 		public void Clear()
 		{
+			SetUpSpawnablePrefabsIndex();
 			Debug.Log("removed " +
 			          CleanupUtil.RidDictionaryOfDeadElements(IndexLookupSpawnablePrefabs, (u, k) => u != null) +
 			          " dead elements from CustomNetworkManager.IndexLookupSpawnablePrefabs");
@@ -205,27 +193,23 @@ namespace US13.Managers.NetworkManagement
 
 			if (IndexLookupSpawnablePrefabs.Count == 0)
 			{
-				new Task(SetUpSpawnablePrefabsIndex).Start();
+				SetUpSpawnablePrefabsIndex();
 			}
+			SetUpSpawnablePrefabsForEverIDManual();
 		}
 
 		public void SetUpSpawnablePrefabsIndex()
 		{
-			for (int i = 0; i < allSpawnablePrefabs.Count; i++)
-			{
-				IndexLookupSpawnablePrefabs[allSpawnablePrefabs[i]] = i;
-			}
+			// Only cache assets that have already been requested; never resolve the catalogue here.
+			IndexLookupSpawnablePrefabs.Clear();
+			foreach (var prefab in allSpawnablePrefabs.LoadedPrefabs)
+				if (prefab != null) IndexLookupSpawnablePrefabs[prefab] = allSpawnablePrefabs.IndexOf(prefab);
 		}
 
 		public void SetUpSpawnablePrefabsForEverIDManual()
 		{
-			for (int i = 0; i < allSpawnablePrefabs.Count; i++)
-			{
-				if (allSpawnablePrefabs[i] == null) continue;
-				var prefabTracker = allSpawnablePrefabs[i].GetComponent<PrefabTracker>();
-				if (prefabTracker == null) continue;
-				ForeverIDLookupSpawnablePrefabs[prefabTracker.ForeverID] = allSpawnablePrefabs[i];
-			}
+			ForeverIDLookupSpawnablePrefabs.Generate();
+			currentLocation = allSpawnablePrefabs.Count;
 		}
 
 		public InitialisationSystems Subsystem => InitialisationSystems.CustomNetworkManager;
@@ -357,70 +341,87 @@ namespace US13.Managers.NetworkManagement
 		{
 #if UNITY_EDITOR
 			AssetDatabase.StartAssetEditing();
-			spawnPrefabs.Clear();
-			allSpawnablePrefabs.Clear();
-
-			var storedIDs = new Dictionary<string, PrefabTracker>();
-
-			var networkObjectsGUIDs = AssetDatabase.FindAssets("t:prefab", new string[] {"Assets/Prefabs"});
-			var objectsPaths = networkObjectsGUIDs.Select(AssetDatabase.GUIDToAssetPath);
-			foreach (var objectsPath in objectsPaths)
+			try
 			{
-				var asset = AssetDatabase.LoadAssetAtPath<GameObject>(objectsPath);
-				if (asset == null) continue;
+				base.spawnPrefabs.Clear();
+				// Keep existing positions (including holes) so saved/network indices never shift.
+				var networkReferences = new HashSet<int>();
+				var allReferences = new HashSet<int>();
+				for (int i = 0; i < networkSpawnPrefabs.Count; i++)
+					networkReferences.Add(networkSpawnPrefabs.GetEntry(i).prefab.instanceID);
+				for (int i = 0; i < allSpawnablePrefabs.Count; i++)
+					allReferences.Add(allSpawnablePrefabs.GetEntry(i).prefab.instanceID);
 
-				if (asset.TryGetComponent<NetworkIdentity>(out _) && playerPrefab != asset)
+				var storedIDs = new Dictionary<string, PrefabTracker>();
+
+				var networkObjectsGUIDs = AssetDatabase.FindAssets("t:prefab", new string[] {"Assets/Prefabs"});
+				var objectsPaths = networkObjectsGUIDs.Select(AssetDatabase.GUIDToAssetPath);
+				foreach (var objectsPath in objectsPaths)
 				{
-					spawnPrefabs.Add(asset);
-				}
+					var asset = AssetDatabase.LoadAssetAtPath<GameObject>(objectsPath);
+					if (asset == null) continue;
 
-				allSpawnablePrefabs.Add(asset);
-
-				if (asset.TryGetComponent<PrefabTracker>(out var prefabTracker))
-				{
-					if (storedIDs.ContainsKey(prefabTracker.ForeverID))
+					if (asset.TryGetComponent<NetworkIdentity>(out _) && playerPrefab != asset && networkReferences.Add(asset.GetInstanceID()))
 					{
-						var originalOldID = prefabTracker.ForeverID;
-
-						var originDictionary =
-							PrefabUtility.GetCorrespondingObjectFromSource(storedIDs[prefabTracker.ForeverID].gameObject);
-						if (originDictionary == prefabTracker.gameObject)
-						{
-							storedIDs[prefabTracker.ForeverID].ReassignID();
-						}
-						else
-						{
-							prefabTracker.ReassignID();
-						}
-
-						var preexisting = storedIDs[originalOldID];
-
-						if (preexisting.ForeverID != originalOldID &&
-						    prefabTracker.ForeverID != originalOldID)
-						{
-							Loggy.Error("OH GOD What is the original I can't tell!! " +
-							            "Manually edit the ForeverID For the newly created prefab to not be the same as " +
-							            "the prefab variant parent for " +
-							            preexisting.gameObject +
-							            " and " + prefabTracker.gameObject);
-
-							prefabTracker.ForeverID = originalOldID;
-							preexisting.ForeverID = originalOldID;
-							continue;
-						}
-
-
-						storedIDs[preexisting.ForeverID] = preexisting;
-						storedIDs[prefabTracker.ForeverID] = prefabTracker;
-						PrefabUtility.SavePrefabAsset(preexisting.gameObject);
-						PrefabUtility.SavePrefabAsset(prefabTracker.gameObject);
+						networkSpawnPrefabs.Add(asset);
 					}
 
-					storedIDs[prefabTracker.ForeverID] = prefabTracker;
-				}
-			}
 
-			AssetDatabase.StopAssetEditing();
+					if (asset.TryGetComponent<PrefabTracker>(out var prefabTracker))
+					{
+						if (storedIDs.ContainsKey(prefabTracker.ForeverID))
+						{
+							var originalOldID = prefabTracker.ForeverID;
+
+							var originDictionary =
+								PrefabUtility.GetCorrespondingObjectFromSource(storedIDs[prefabTracker.ForeverID].gameObject);
+							if (originDictionary == prefabTracker.gameObject)
+							{
+								storedIDs[prefabTracker.ForeverID].ReassignID();
+							}
+							else
+							{
+								prefabTracker.ReassignID();
+							}
+
+							var preexisting = storedIDs[originalOldID];
+
+							if (preexisting.ForeverID != originalOldID &&
+							    prefabTracker.ForeverID != originalOldID)
+							{
+								Loggy.Error("OH GOD What is the original I can't tell!! " +
+								            "Manually edit the ForeverID For the newly created prefab to not be the same as " +
+								            "the prefab variant parent for " +
+								            preexisting.gameObject +
+								            " and " + prefabTracker.gameObject);
+
+								prefabTracker.ForeverID = originalOldID;
+								preexisting.ForeverID = originalOldID;
+								if (allReferences.Add(asset.GetInstanceID())) allSpawnablePrefabs.Add(asset);
+								continue;
+							}
+
+
+							storedIDs[preexisting.ForeverID] = preexisting;
+							storedIDs[prefabTracker.ForeverID] = prefabTracker;
+							PrefabUtility.SavePrefabAsset(preexisting.gameObject);
+							PrefabUtility.SavePrefabAsset(prefabTracker.gameObject);
+						}
+
+						storedIDs[prefabTracker.ForeverID] = prefabTracker;
+					}
+					if (allReferences.Add(asset.GetInstanceID())) allSpawnablePrefabs.Add(asset);
+				}
+
+			}
+			finally
+			{
+				AssetDatabase.StopAssetEditing();
+			}
+			networkSpawnPrefabs.RefreshMetadata();
+			allSpawnablePrefabs.RefreshMetadata();
+			SetUpSpawnablePrefabsForEverIDManual();
+			EditorUtility.SetDirty(this);
 			AssetDatabase.SaveAssets();
 #endif
 		}
@@ -435,17 +436,8 @@ namespace US13.Managers.NetworkManagement
 				return	Instance.GetSpawnablePrefabFromName(prefabName);
 			}
 #endif
-			var prefab = allSpawnablePrefabs?.Where(o => o?.name == prefabName).ToList();
-
-			if (prefab != null && prefab.Any())
-			{
-				if (prefab.Count > 1)
-				{
-					Loggy.Error($"There is {prefab.Count} prefabs with the name: {prefabName}, please rename them");
-				}
-
-				return prefab[0];
-			}
+			var prefab = networkSpawnPrefabs.GetByName(prefabName) ?? allSpawnablePrefabs.GetByName(prefabName);
+			if (prefab != null) return prefab;
 
 			Loggy.Error(
 				$"There is no prefab with the name: {prefabName} inside the AllSpawnablePrefabs list in the network manager," +
@@ -490,9 +482,34 @@ namespace US13.Managers.NetworkManagement
 
 		public override void OnStartClient()
 		{
+			// Mirror's eager spawnPrefabs list stays empty. Register IDs without loading prefabs.
+			for (int i = 0; i < networkSpawnPrefabs.Count; i++)
+			{
+				int index = i;
+				uint assetID = networkSpawnPrefabs.GetEntry(index).assetID;
+				if (assetID == 0) continue;
+				NetworkClient.RegisterSpawnHandler(assetID,
+					message => Instantiate(networkSpawnPrefabs[index], message.position, message.rotation),
+					spawned => Destroy(spawned));
+			}
+
 			if (AddressableCatalogueManager.Instance == null) return;
 
 			AddressableCatalogueManager.Instance.LoadClientCatalogues();
+		}
+
+		public bool TryGetNetworkPrefab(uint assetID, out GameObject prefab)
+		{
+			// Keep supporting dynamically registered (for example, Addressable) prefabs.
+			if (NetworkClient.prefabs.TryGetValue(assetID, out prefab) && prefab != null) return true;
+			for (int i = 0; i < networkSpawnPrefabs.Count; i++)
+			{
+				if (networkSpawnPrefabs.GetEntry(i).assetID != assetID) continue;
+				prefab = networkSpawnPrefabs[i];
+				return prefab != null;
+			}
+			prefab = null;
+			return false;
 		}
 
 		//called on server side when player is being added, this is the main entry point for a client connecting to this server

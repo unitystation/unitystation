@@ -65,18 +65,6 @@ namespace US13.Core.Lifecycle
 		{
 			if (objectPool == null)
 			{
-				CustomNetworkManager.Instance.SetSpawnableList();
-				//only can spawn objects that are networked
-				var spawnablePrefabs = CustomNetworkManager.Instance.spawnPrefabs
-					.Where(IsPrefab);
-
-				foreach (var spawnablePrefab in spawnablePrefabs)
-				{
-					if (!nameToSpawnablePrefab.ContainsKey(spawnablePrefab.name))
-					{
-						nameToSpawnablePrefab.Add(spawnablePrefab.name, spawnablePrefab);
-					}
-				}
 
 				objectPool = new ObjectPool(PoolConfig.Instance);
 			}
@@ -118,7 +106,7 @@ namespace US13.Core.Lifecycle
 		public static List<GameObject> SpawnablePrefabs()
 		{
 			EnsureInit();
-			return nameToSpawnablePrefab.Values.ToList();
+			return CustomNetworkManager.Instance.networkSpawnPrefabs.Concat(nameToSpawnablePrefab.Values).Distinct().ToList();
 		}
 
 
@@ -473,7 +461,8 @@ namespace US13.Core.Lifecycle
 			//regex below strips out parentheses and things between them
 			var prefabName = Regex.Replace(instance.name, @"\(.*\)", "").Trim();
 
-			return nameToSpawnablePrefab.ContainsKey(prefabName) ? GetPrefabByName(prefabName) : null;
+			return nameToSpawnablePrefab.ContainsKey(prefabName) || CustomNetworkManager.Instance.networkSpawnPrefabs.ContainsName(prefabName)
+				? GetPrefabByName(prefabName) : null;
 		}
 
 		/// <summary>

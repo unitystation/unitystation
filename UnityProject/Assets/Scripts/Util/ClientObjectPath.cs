@@ -200,7 +200,7 @@ namespace Util
 			}
 
 
-			var Index = CustomNetworkManager.Instance.allSpawnablePrefabs.FindIndex(x => x == InObject);
+			var Index = CustomNetworkManager.Instance.allSpawnablePrefabs.IndexOf(InObject);
 			if (Index != -1)
 			{
 				Message.PathMethod = PathMethod.PrefabAllSpawnbleList;
