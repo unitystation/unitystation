@@ -222,8 +222,6 @@ namespace US13.Shuttles
 		public GameGizmoSprite GameGizmoSprite;
 		public GameGizmoSprite AIGameGizmoSprite;
 
-		public List<GameGizmoSprite> MatrixBoundsGameGizmo = new();
-
 		public bool Debug;
 
 		public float rotationSpeed = 30f; //TODO Range depending on mass of shuttle? Adjust the rotation speed as needed
@@ -282,45 +280,17 @@ namespace US13.Shuttles
 		public float AITravelSpeedFast = 90;
 
 
-		internal Vector3 TravelToWorldPOSMatrixTraversall
-		{
-			get
-			{
-				if (TravelToObject != null)
-				{
-					if (TravelToObject.transform.parent.parent.parent ==
-					    transform.parent) // this is so it actually Is moving the object not just Moving forever
-					{
-						return TravelToObject.transform.position;
-					}
-				}
+		internal Vector3 TravelToWorldPOSMatrixTraversall =>
+			TravelToObject != null && !TravelToObject.transform.IsChildOf(TargetTransform)
+				? TravelToObject.transform.position
+				: travelToWorldPOS;
 
-				return travelToWorldPOS;
-			}
-		}
+		public Vector3 TravelToWorldPOS => travelToWorldPOSOverride ?? TravelToWorldPOSMatrixTraversall;
 
-
-		public Vector3 TravelToWorldPOS
-		{
-			get
-			{
-				if (travelToWorldPOSOverride != null)
-				{
-					return travelToWorldPOSOverride.Value;
-				}
-
-				if (TravelToObject != null)
-				{
-					if (TravelToObject.transform.parent.parent.parent ==
-					    transform.parent) // this is so it actually Is moving the object not just Moving forever
-					{
-						return TravelToObject.transform.position;
-					}
-				}
-
-				return travelToWorldPOS;
-			}
-		}
+		// Allow sub-tile rounding error at distant map coordinates. Steering and
+		// the buoy chain must agree on when the final destination has been reached.
+		public bool AtAutopilotDestination =>
+			((Vector2)(CentreOfAIMovementWorld - TravelToWorldPOSMatrixTraversall)).sqrMagnitude <= 0.0001f;
 
 		public GameObject TravelToObject;
 
@@ -358,23 +328,19 @@ namespace US13.Shuttles
 
 		[SyncVar] public bool HasMoveToTarget;
 
-		public bool ISMovingX;
-
 		public OrientationEnum TargetFaceDirectionOverride;
 
 		public bool FullAISpeed;
-		public bool isMovingAroundMatrix;
 
-
-		public Vector3? PointIsWithinMatrixPerimeterPoint;
-
-		public int? MatrixMoveAroundCurrentTargetCorner = null;
-
-		public List<MatrixInfo> MovingAroundMatrixs = new();
-
-		public BetterBounds? NavigatingAroundBetterBounds;
-
-		public Vector3? ClosestCashed = null;
+		[NonSerialized] public bool AutopilotControlsStep;
+		[NonSerialized] internal Vector3 AutopilotRequestedVelocity;
+		[NonSerialized] internal bool AutopilotUsingFallback;
+		private readonly List<Thruster> autopilotThrusters = new();
+		[NonSerialized] public bool AutopilotCanTurn;
+		[NonSerialized] public bool AutopilotBlocked;
+		[NonSerialized] internal MatrixInfo DepartureMatrix;
+		[NonSerialized] internal MatrixInfo ApproachMatrix;
+		[NonSerialized] public float AutopilotDeltaTime;
 
 		public List<MatrixInfo> IgnoreMatrixs = new();
 		public bool             IgnorePotentialCollisions;
@@ -446,6 +412,7 @@ namespace US13.Shuttles
 
 		public void OnDestroy()
 		{
+			StopAutopilotThrust();
 			OnRotate        = null;
 			OnRotate90      = null;
 			OnStartMovement = null;
@@ -546,6 +513,15 @@ namespace US13.Shuttles
 		public void TurnOffAllThrusters()
 		{
 			Propulsion.TurnOffAllThrusters(this);
+		}
+
+		internal void StopAutopilotThrust()
+		{
+			foreach (var thruster in autopilotThrusters)
+			{
+				if (thruster != null) thruster.ReleaseAutopilot(this);
+			}
+			autopilotThrusters.Clear();
 		}
 
 		private float SignedAngleZ(Vector3 a, Vector3 b)
@@ -709,7 +685,7 @@ namespace US13.Shuttles
 			}
 
 			if (ConnectedThrusters.Count == 0 && WorldCurrentVelocity.magnitude == 0 &&
-			    CurrentTorque == 0 && !HasMoveToTarget &&
+			    CurrentTorque == 0 && !HasMoveToTarget && !AutopilotControlsStep &&
 			    !ServerSyncDoesntMatch() && TargetOrientation == OrientationEnum.Default &&
 			    TargetTransform.position == TargetTransform.position.RoundToIntFloat())
 			{
@@ -734,9 +710,6 @@ namespace US13.Shuttles
 				UpdateHandled = false;
 				return;
 			}
-
-			//bug note will bug out with shuttle connectors
-			MonitorAutopilot();
 
 			TheReusingSet.Clear();
 			TheReusingSetVisited.Clear();
@@ -801,6 +774,7 @@ namespace US13.Shuttles
 
 				if (ControllingMatrix != this && ControllingMatrix)
 				{
+					StopAutopilotThrust();
 					//Basically quit out since this matrix here should be the one doing the updates
 					ControllingMatrix.UpdateLoop(true); //note Technically recursive And a bit messy
 					//But it's better than each matrix going through the update and then finally reaching the biggest one
@@ -810,13 +784,41 @@ namespace US13.Shuttles
 
 
 			TheReusingConnectedThrusters.Clear();
-			List<Thruster> Thrusters        = GetThrusters(Matrixes, TheReusingConnectedThrusters);
+			List<Thruster> Thrusters        = TheReusingConnectedThrusters;
 			float          AllMass          = GetAllMass(Matrixes);
-			Vector3        WoldCentreOfMass = GetAllCentreOfMass(Matrixes);
-
 			if (AllMass == 0)
 			{
+				StopAutopilotThrust();
 				return;
+			}
+
+			Vector3 WoldCentreOfMass = GetAllCentreOfMass(Matrixes);
+			bool wasAutopiloting = AutopilotControlsStep;
+			AutopilotControlsStep = false;
+			AutopilotCanTurn = false;
+			AutopilotBlocked = false;
+			AutopilotDeltaTime = DeltaTimeSeconds;
+			MonitorAutopilot();
+			if (AutopilotControlsStep)
+			{
+				MatrixMovementPropulsion.DriveAutopilot(this, Matrixes, Thrusters);
+				foreach (var previous in autopilotThrusters)
+				{
+					if (previous != null && !Thrusters.Contains(previous)) previous.ReleaseAutopilot(this);
+				}
+				autopilotThrusters.Clear();
+				autopilotThrusters.AddRange(Thrusters);
+			}
+			else
+			{
+				if (wasAutopiloting)
+				{
+					StopAutopilotThrust();
+					if (AutopilotUsingFallback) WorldCurrentVelocity = Vector3.zero;
+					AutopilotUsingFallback = false;
+					RCSModeActive = playerControllingRcs != null;
+				}
+				Thrusters = GetThrusters(Matrixes, Thrusters);
 			}
 
 			Vector3 positionBeforeMovement = TargetTransform.position;
@@ -832,6 +834,15 @@ namespace US13.Shuttles
 				{
 					Matrixe.UpdateLocalAndWorldConversion();
 				}
+			}
+
+			// A clamped step can reach the destination with a nonzero commanded speed.
+			// Publish the stop now, before movement events and the buoy update run.
+			if (AutopilotControlsStep && !AutopilotBlocked && !travelToWorldPOSOverride.HasValue &&
+			    TargetOrientation == OrientationEnum.Default && AtAutopilotDestination)
+			{
+				WorldCurrentVelocity = Vector3.zero;
+				StopAutopilotThrust();
 			}
 
 			if (WorldCurrentVelocity.magnitude > 0.001f || Mathf.Abs(CurrentTorque) > 0.001f ||
@@ -871,6 +882,7 @@ namespace US13.Shuttles
 
 				if (Matrixe != this)
 				{
+					Matrixe.StopAutopilotThrust();
 					Matrixe.UpdateHandled = true;
 				}
 			}
@@ -1126,38 +1138,10 @@ namespace US13.Shuttles
 
 		#region AIMOVE
 
-		public void SetMatrixCorners(BetterBounds Bounds)
-		{
-			if (Debug)
-			{
-				if (MatrixBoundsGameGizmo.Count == 0)
-				{
-					foreach (Vector3 Corner in Bounds.Corners())
-					{
-						MatrixBoundsGameGizmo.Add(GameGizmomanager.AddNewSpriteStaticClient(null, Corner, Color.red, X));
-					}
-				}
-
-				int i = 0;
-				foreach (Vector3 Corner in Bounds.Corners())
-				{
-					MatrixBoundsGameGizmo[i].Position = Corner;
-					i++;
-				}
-			}
-			else if (MatrixBoundsGameGizmo.Count != 0)
-			{
-				foreach (GameGizmoSprite Corner in MatrixBoundsGameGizmo)
-				{
-					Corner.Remove();
-				}
-
-				MatrixBoundsGameGizmo.Clear();
-			}
-		}
-
 		public void SetAITravelToPosition(Vector3 Position, GameObject ObjectToTravelTo = null)
 		{
+			ApproachMatrix = null;
+			AutopilotBlocked = false;
 			travelToWorldPOSOverride = null;
 			travelToWorldPOS         = Position;
 			TravelToObject           = ObjectToTravelTo;

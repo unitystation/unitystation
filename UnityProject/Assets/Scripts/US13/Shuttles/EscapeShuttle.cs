@@ -280,7 +280,8 @@ namespace US13.Shuttles
 
 		public override void UpdateMe()
 		{
-			if (!CanUpdate) return;
+			if (CanUpdate == false) return;
+
 			base.UpdateMe();
 			if (Status == EscapeShuttleStatus.OnRouteToCentCom)
 			{
@@ -291,19 +292,23 @@ namespace US13.Shuttles
 				timeSpentTravellingToCC -= Time.deltaTime;
 			}
 
-			if (Initialised == false)
+			if (Initialised == false && mm.NetworkedMatrixMove.HasMoveToTarget == false)
 			{
-				if (mm.NetworkedMatrixMove.HasMoveToTarget == false)
+				SecondInitDelay += Time.deltaTime;
+				GuidanceBuoy destination = TargetDestinationBuoy;
+				if (SecondInitDelay > 2 && destination != null && destination.In != null &&
+				    destination.metaTileMap != null && (
+					    destination.In.DesiredFaceDirection == OrientationEnum.Default
+					    ||
+					    (destination.MatrixMove != null && destination.MatrixMove.NetworkedMatrixMove != null)
+					    )
+				    )
 				{
-					SecondInitDelay += Time.deltaTime;
-					if (SecondInitDelay > 2)
-					{
-						Initialised = true;
-						MoveDirectionIn = true;
-						Status = EscapeShuttleStatus.OnRouteToCentCom;
-						DirectionOverride = CentralCommandOverrideDirection;
-						MoveToTargetBuoy(TargetDestinationBuoy);
-					}
+					MoveDirectionIn = true;
+					DirectionOverride = CentralCommandOverrideDirection;
+					MoveToTargetBuoy(destination);
+					Initialised = true;
+					Status = EscapeShuttleStatus.OnRouteToCentCom;
 				}
 			}
 

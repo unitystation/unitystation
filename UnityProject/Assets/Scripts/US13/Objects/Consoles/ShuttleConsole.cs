@@ -46,6 +46,7 @@ namespace US13.Objects.Consoles
 
 		public bool EngineOn;
 		public bool EngineSupport;
+		public bool CanDriveEngines => EngineOn && shuttleConsoleState != ShuttleConsoleState.Off;
 
 		private void Awake()
 		{

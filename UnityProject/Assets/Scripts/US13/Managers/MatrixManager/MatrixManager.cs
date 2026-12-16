@@ -328,6 +328,14 @@ namespace US13.Managers.MatrixManager
 			}
 			var MetaData = ActiveMatrices[matrix.Id];
 
+			movingMatrices.Remove(MetaData);
+			foreach (var intersection in matrix.RelatedIntersections)
+			{
+				trackedIntersections.Remove(intersection);
+				var other = intersection.Matrix1 == MetaData ? intersection.Matrix2 : intersection.Matrix1;
+				if (other.Matrix != null) other.Matrix.RelatedIntersections.Remove(intersection);
+			}
+			matrix.RelatedIntersections.Clear();
 			ActiveMatrices.Remove(matrix.Id);
 			ActiveMatricesList.Remove(MetaData);
 

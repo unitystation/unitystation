@@ -8,6 +8,7 @@ using US13.Core.Addressables.Types;
 using US13.Core.Chat;
 using US13.Core.Initialisation;
 using US13.Core.Lifecycle;
+using US13.Managers.MatrixManager;
 using US13.Items.Others;
 using US13.Managers.NetworkManagement;
 using US13.Messages.Server.SoundMessages;
@@ -33,7 +34,9 @@ namespace US13.Managers
 		public StatusDisplayUpdateEvent OnStatusDisplayUpdate = new StatusDisplayUpdateEvent();
 		public event Action OnAlertLevelChange;
 
-		public GuidanceBuoy CentCommGuidanceBuoy;
+		// The map loader can resolve the buoy in a later batch than the beacon.
+		internal CentralCommandBeacon GuidanceBeacon;
+		public GuidanceBuoy CentCommGuidanceBuoy => GuidanceBeacon != null ? GuidanceBeacon.CentCommGuidanceBuoy : null;
 
 		[NonSerialized] public string CommandStatusString = string.Empty;
 		[NonSerialized] public string EscapeShuttleTimeString = string.Empty;
