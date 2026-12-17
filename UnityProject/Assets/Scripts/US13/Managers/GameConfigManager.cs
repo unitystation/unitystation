@@ -14,7 +14,7 @@ namespace US13.Managers
 	/// </summary>
 	public class GameConfigManager : SingletonManager<GameConfigManager>
 	{
-		private GameConfig config;
+		private GameConfig config = new();
 
 		public static GameConfig GameConfig => Instance.config;
 
@@ -139,6 +139,7 @@ namespace US13.Managers
 		public int RebootOnAverageFPSOrLower = 35;
 		public string AccountAPIHost;
 		public float ExplosionStepTimeInSeconds = 0.14f;
+		public bool AllowShuttleAutopilotFreeMovementFallback = true;
 		public float MinimumThrustStrengthToKnockdownPlayers = 0.85f;
 		public float MaximumKnockDownTimeFromThrusters = 2.5f;
 		public float ThrusterKnockdownImmunityCooldown = 5f;

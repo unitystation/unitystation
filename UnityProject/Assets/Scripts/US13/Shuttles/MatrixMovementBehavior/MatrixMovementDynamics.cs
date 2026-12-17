@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using US13.Core.Transform;
+using US13.Managers;
 using Util;
 
 namespace US13.Shuttles
@@ -14,10 +14,40 @@ namespace US13.Shuttles
 		                     HashSet<NetworkedMatrixMove> Matrixes, List<Thruster> Thrusters, float AllMass,
 		                     Vector3 WoldCentreOfMass)
 		{
-			bool    AllRCSModeActive = Matrixes.Any(x => x.RCSModeActive);
+			bool autopilot = movement.AutopilotControlsStep;
+			Vector3 request = movement.AutopilotRequestedVelocity;
+			if (autopilot && movement.AutopilotUsingFallback)
+			{
+				// A powered engine must not inherit the free-flight speed.
+				movement.WorldCurrentVelocity = Vector3.zero;
+				movement.AutopilotUsingFallback = false;
+			}
+
+			if (autopilot && (request == Vector3.zero || movement.MoveCoolDown > 0))
+			{
+				movement.WorldCurrentVelocity = Vector3.zero;
+				if (movement.MoveCoolDown > 0)
+				{
+					movement.MoveCoolDown = Mathf.Max(0, movement.MoveCoolDown - DeltaTimeSeconds);
+					return false;
+				}
+
+				if (movement.TargetOrientation != OrientationEnum.Default)
+				{
+					if (!movement.AutopilotCanTurn) return false;
+					float remaining = Mathf.DeltaAngle(movement.TargetTransform.eulerAngles.z,
+					                                  movement.TargetOrientation.ToQuaternion().eulerAngles.z);
+					float limit = movement.rotationSpeed * DeltaTimeSeconds;
+					movement.TransformUpdateRotate(movement.CentreOfAIMovementWorld,
+					                               Mathf.Clamp(remaining, -limit, limit), false, Matrixes);
+					if (Mathf.Abs(remaining) <= limit) movement.TargetOrientation = OrientationEnum.Default;
+				}
+				return false;
+			}
+
 			Vector3 WorldPivot       = Vector2.zero;
 			float   sumThrust        = 0;
-			if (movement.SpinneyMode)
+			if (!autopilot && movement.SpinneyMode)
 			{
 				foreach (Thruster Thruster in Thrusters)
 				{
@@ -126,13 +156,12 @@ namespace US13.Shuttles
 			}
 
 			bool Handbrake = false;
+			bool AllRCSModeActive = false;
 			foreach (NetworkedMatrixMove Matrix in Matrixes)
 			{
-				if (Matrix.Handbrake)
-				{
-					Handbrake = true;
-					break;
-				}
+				Handbrake |= Matrix.Handbrake;
+				AllRCSModeActive |= Matrix.RCSModeActive;
+				if (Handbrake && AllRCSModeActive) break;
 			}
 
 			if (Handbrake && movement.WorldCurrentVelocity.magnitude > movement.SpinneyThreshold - 1)
@@ -145,8 +174,36 @@ namespace US13.Shuttles
 			bool DoUpdateLocalPosition = false;
 			//HasMoveToTarget
 			DoUpdateLocalPosition = movement.DragCalculations(DeltaTimeSeconds, AllRCSModeActive, movement.RCSModeActive || OverallthrustDirection.magnitude < 0.3);
-			movement.AligneToTiles(DeltaTimeSeconds, Matrixes);
+			if (autopilot)
+			{
+				// Only use speed the engines actually produced along the validated segment.
+				// Tile alignment and lateral drift can push a hull into a corridor wall.
+				if (AlongRoute(OverallthrustDirection, request) > 0)
+				{
+					float speed = Mathf.Min(request.magnitude, AlongRoute(movement.WorldCurrentVelocity, request));
+					movement.WorldCurrentVelocity = request.normalized * speed;
+				}
+				else
+				{
+					movement.StopAutopilotThrust();
+					movement.AutopilotUsingFallback = GameConfigManager.GameConfig?.AllowShuttleAutopilotFreeMovementFallback == true;
+					movement.WorldCurrentVelocity = movement.AutopilotUsingFallback
+						? movement.Autopilot.GetFallbackVelocity(movement) : Vector2.zero;
+					if (movement.WorldCurrentVelocity == Vector3.zero) movement.AutopilotBlocked = true;
+				}
+				if (movement.Autopilot is MatrixMovementAutopilot pilot && pilot.TurnBeforeTravel(movement))
+				{
+					movement.StopAutopilotThrust();
+					movement.WorldCurrentVelocity = Vector3.zero;
+					return false;
+				}
+			}
+			else
+			{
+				movement.AligneToTiles(DeltaTimeSeconds, Matrixes);
+			}
 			movement.SetTransformPosition(movement.TargetTransform.position + movement.WorldCurrentVelocity * DeltaTimeSeconds, false, Matrixes);
+			if (autopilot) return DoUpdateLocalPosition;
 
 			if (movement.DragSpinneyCoolDown > 0)
 			{
@@ -232,6 +289,15 @@ namespace US13.Shuttles
 			return DoUpdateLocalPosition;
 		}
 
+		public static float AlongRoute(Vector3 available, Vector3 request)
+		{
+			Vector3 direction = request.normalized;
+			if (direction == Vector3.zero) return 0;
+			float x = Mathf.Abs(direction.x) < 0.00001f ? float.PositiveInfinity : available.x / direction.x;
+			float y = Mathf.Abs(direction.y) < 0.00001f ? float.PositiveInfinity : available.y / direction.y;
+			return Mathf.Max(0, Mathf.Min(x, y));
+		}
+
 		public void AligneToTiles(NetworkedMatrixMove movement, float DeltaTimeSeconds,
 		                          HashSet<NetworkedMatrixMove> Matrixes)
 		{
@@ -281,7 +347,7 @@ namespace US13.Shuttles
 		                             bool SlowDrag)
 		{
 			bool DoUpdateLocalPosition = false;
-			bool AINoDrag              = movement.HasMoveToTarget && movement.WorldCurrentVelocity.magnitude > 2;
+			bool AINoDrag              = movement.HasMoveToTarget && !movement.AutopilotControlsStep && movement.WorldCurrentVelocity.magnitude > 2;
 			if (movement.WorldCurrentVelocity.magnitude > 0 && movement.ApplyDrag && !AINoDrag && SlowDrag)
 			{
 				DoUpdateLocalPosition = true;
@@ -329,7 +395,7 @@ namespace US13.Shuttles
 			}
 
 			//No drifting drag at slow Speed
-			if (!movement.SpinneyMode && !AllRCSModeActive &&
+			if (!movement.AutopilotControlsStep && !movement.SpinneyMode && !AllRCSModeActive &&
 			    movement.TargetFaceDirectionOverride == OrientationEnum.Default && !AINoDrag)
 			{
 				float dotProduct = Vector3.Dot(movement.WorldCurrentVelocity.normalized,

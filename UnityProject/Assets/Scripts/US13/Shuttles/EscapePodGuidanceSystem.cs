@@ -1,51 +1,57 @@
 using System.Collections.Generic;
+using NaughtyAttributes;
 using UnityEngine;
 using US13.Managers.NetworkManagement;
-using US13.Shuttles;
 
-public class EscapePodGuidanceSystem : AutopilotShipMachine
+namespace US13.Shuttles
 {
-	public float MinLaunchDistance = 250f;
-	public float MaxLaunchDistance = 400f;
-
-	public static List<EscapePodGuidanceSystem> EscapePods = new List<EscapePodGuidanceSystem>();
-
-	//Pods can't reverse, so only spread the heading a little either side of forward
-	public float MaxLaunchAngle = 30f;
-
-	public override void Start()
+	public class EscapePodGuidanceSystem : AutopilotShipMachine
 	{
-		base.Start();
-		EscapePods.Add(this);
-	}
+		public float MinLaunchDistance = 250f;
+		public float MaxLaunchDistance = 400f;
 
-	public void OnDestroy()
-	{
-		EscapePods.Remove(this);
-	}
+		public static List<EscapePodGuidanceSystem> EscapePods = new();
+
+		//Pods can't reverse, so only spread the heading a little either side of forward
+		public float MaxLaunchAngle = 30f;
+
+		public override void Start()
+		{
+			base.Start();
+			EscapePods.Add(this);
+		}
+
+		public void OnDestroy()
+		{
+			EscapePods.Remove(this);
+		}
 
 
-	[NaughtyAttributes.Button]
-	public void MoveToCentcom()
-	{
-		if (CustomNetworkManager.IsServer == false) return;
-		MovedToAfterFinishingChain = null;
-		MoveDirectionIn = false;
-	}
+		[Button]
+		public void MoveToCentcom()
+		{
+			if (!CustomNetworkManager.IsServer)
+			{
+				return;
+			}
 
-	public override void ReachedEndOfOutBuoyChain(GuidanceBuoy GuidanceBuoy)
-	{
-		base.ReachedEndOfOutBuoyChain(GuidanceBuoy);
-		MoveToFarPosition(GuidanceBuoy.transform.position);
-	}
+			BeginDeparture(null);
+		}
 
-	private void MoveToFarPosition(Vector3 origin)
-	{
-		Vector2 forward = mm.transform.up;
-		var angle = Random.Range(-MaxLaunchAngle, MaxLaunchAngle);
-		var direction = (Vector2)(Quaternion.Euler(0, 0, angle) * forward);
-		var distance = Random.Range(MinLaunchDistance, MaxLaunchDistance);
+		public override void ReachedEndOfOutBuoyChain(GuidanceBuoy GuidanceBuoy)
+		{
+			base.ReachedEndOfOutBuoyChain(GuidanceBuoy);
+			MoveToFarPosition(GuidanceBuoy.transform.position);
+		}
 
-		MoveToPosition(origin + (Vector3)(direction * distance));
+		private void MoveToFarPosition(Vector3 origin)
+		{
+			Vector2 forward   = mm.transform.up;
+			float   angle     = Random.Range(-MaxLaunchAngle, MaxLaunchAngle);
+			var     direction = (Vector2)(Quaternion.Euler(0, 0, angle) * forward);
+			float   distance  = Random.Range(MinLaunchDistance, MaxLaunchDistance);
+
+			MoveToPosition(origin + (Vector3)(direction * distance));
+		}
 	}
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using US13.Core.Transform;
+using US13.Objects.Consoles;
 using Util;
 
 namespace US13.Shuttles
@@ -9,6 +10,40 @@ namespace US13.Shuttles
 	[Serializable]
 	public class MatrixMovementPropulsion : IMatrixMovementPropulsion
 	{
+		// Use the already collected matrices. SetThrusterStrength would rebuild the
+		// shared movement set while the server is still simulating this step.
+		public static void DriveAutopilot(NetworkedMatrixMove movement, HashSet<NetworkedMatrixMove> matrices, List<Thruster> driven)
+		{
+			Vector2 direction = movement.AutopilotRequestedVelocity.normalized;
+			if (direction == Vector2.zero || movement.MoveCoolDown > 0) return;
+
+			foreach (var part in matrices)
+			{
+				bool enabled = part != movement || part.ShuttleConsuls.Count == 0;
+				foreach (var console in part.ShuttleConsuls)
+				{
+					if (part != movement && (!console.EngineSupport || console.shuttleConsoleState == ShuttleConsoleState.Off))
+					{
+						enabled = false;
+						break;
+					}
+					if (console.CanDriveEngines) enabled = true;
+				}
+				if (!enabled) continue;
+
+				foreach (var thruster in part.ConnectedThrusters)
+				{
+					if (thruster == null || !thruster.isActiveAndEnabled || thruster.Rotatable == null ||
+					    thruster.pipeData == null || thruster.MaxMolesUseda <= 0) continue;
+
+					// RCS uses the exhaust direction in world space.
+					float throttle = Mathf.Clamp01(-Vector2.Dot(thruster.Rotatable.WorldDirection, direction));
+					if (throttle < 0.00001f) continue;
+					if (thruster.TryAutopilotThrottle(movement, throttle)) driven.Add(thruster);
+				}
+			}
+		}
+
 		public void TurnOffAllThrusters(NetworkedMatrixMove movement)
 		{
 			foreach (Thruster Thruster in movement.ConnectedThrusters)
