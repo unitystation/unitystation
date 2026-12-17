@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using US13.Core.Transform;
 using US13.Managers;
@@ -46,7 +45,6 @@ namespace US13.Shuttles
 				return false;
 			}
 
-			bool    AllRCSModeActive = Matrixes.Any(x => x.RCSModeActive);
 			Vector3 WorldPivot       = Vector2.zero;
 			float   sumThrust        = 0;
 			if (!autopilot && movement.SpinneyMode)
@@ -158,13 +156,12 @@ namespace US13.Shuttles
 			}
 
 			bool Handbrake = false;
+			bool AllRCSModeActive = false;
 			foreach (NetworkedMatrixMove Matrix in Matrixes)
 			{
-				if (Matrix.Handbrake)
-				{
-					Handbrake = true;
-					break;
-				}
+				Handbrake |= Matrix.Handbrake;
+				AllRCSModeActive |= Matrix.RCSModeActive;
+				if (Handbrake && AllRCSModeActive) break;
 			}
 
 			if (Handbrake && movement.WorldCurrentVelocity.magnitude > movement.SpinneyThreshold - 1)

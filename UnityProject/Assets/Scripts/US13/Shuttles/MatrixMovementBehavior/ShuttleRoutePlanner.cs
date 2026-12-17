@@ -23,6 +23,7 @@ namespace US13.Shuttles
 		private          Vector2                             failedGoal;
 		private          Vector2?                            dockApproach;
 		private          bool                                enteringDock;
+		private          Rect?                               lastBlocker;
 
 		// Reverse order, with the goal first and the active waypoint last.
 		internal IReadOnlyList<Vector2> RemainingRoute => route;
@@ -40,6 +41,7 @@ namespace US13.Shuttles
 
 		public void BeginFrame()
 		{
+			lastBlocker = null;
 			obstacles.Clear();
 			cornerBounds.Clear();
 			traffic.Clear();
@@ -185,13 +187,22 @@ namespace US13.Shuttles
 		// Closed intervals reject tangencies, collinear edges and segments entirely inside a box.
 		public bool IsClear(Vector2 from, Vector2 to)
 		{
+			if (obstacles.Count == 0) return true;
 			Vector2 delta = to - from;
+			// Consecutive visibility checks often fan out from the same corner.
+			// Recheck the last obstruction first. The obstacle set only grows until BeginFrame.
+			if (lastBlocker.HasValue && Intersects(lastBlocker.Value, from, delta)) return false;
+
+			// Leave a rounding margin at the endpoints. Clip remains authoritative
+			// for tangencies and near-contact with moving obstacles.
+			Vector2 min = Vector2.Min(from, to) - Vector2.one * TileEdgeTolerance;
+			Vector2 max = Vector2.Max(from, to) + Vector2.one * TileEdgeTolerance;
 			foreach (Rect box in obstacles)
 			{
-				if (Intersects(box, from, delta))
-				{
-					return false;
-				}
+				if (box.yMin > max.y || box.yMax < min.y || box.xMin > max.x || box.xMax < min.x) continue;
+				if (!Intersects(box, from, delta)) continue;
+				lastBlocker = box;
+				return false;
 			}
 
 			return true;

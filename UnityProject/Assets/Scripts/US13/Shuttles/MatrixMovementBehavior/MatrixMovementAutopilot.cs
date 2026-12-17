@@ -242,10 +242,12 @@ namespace US13.Shuttles
 			Vector2       max     = (Vector2)hull.max - pivot;
 			Vector2       goal    = movement.TravelToWorldPOSMatrixTraversall;
 			MatrixManager manager = MatrixManager.Instance;
+			float horizon = Mathf.Max(LookAhead, movement.AutopilotDeltaTime);
+			MatrixInfo space = manager.spaceMatrix.MatrixInfo;
 			foreach (KeyValuePair<int, MatrixInfo> pair in manager.ActiveMatrices)
 			{
 				MatrixInfo other = pair.Value;
-				if (other == own || other == manager.spaceMatrix.MatrixInfo || movement.IgnoreMatrixs.Contains(other))
+				if (other == own || other == space || movement.IgnoreMatrixs.Contains(other))
 				{
 					continue;
 				}
@@ -272,16 +274,17 @@ namespace US13.Shuttles
 				}
 
 				Vector2 velocity = mover == null ? Vector2.zero : mover.WorldCurrentVelocity;
-				Vector2 travel   = velocity * Mathf.Max(LookAhead, movement.AutopilotDeltaTime);
+				Vector2 travel   = velocity * horizon;
 				Vector2 low      = (Vector2)box.min + Vector2.Min(Vector2.zero, travel);
 				Vector2 high     = (Vector2)box.max + Vector2.Max(Vector2.zero, travel);
 				Vector2 closest = Vector2.Max(low, Vector2.Min(high, pivot));
 				IReadOnlyList<Rect> tiles = null;
-				Matrix4x4 transform = other.MetaTileMap.localToWorldMatrix ?? Matrix4x4.identity;
+				Matrix4x4 transform = default;
 				if (bounds.HasValue && !turning &&
 				    ((closest - pivot).sqrMagnitude <= radiusSquared ||
 				     ShuttleRoutePlanner.CrossesBounds(pivot, goal, low - max, high - min)))
 				{
+					transform = other.MetaTileMap.localToWorldMatrix ?? Matrix4x4.identity;
 					tiles = other.MetaTileMap.GetNavigationRects();
 
 					// Preserve the special birth maneuver only when the mapped endpoint overlaps actual tiles.
