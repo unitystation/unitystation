@@ -77,8 +77,8 @@ namespace US13.Systems.Explosions
 		{
 			if (Application.isEditor == false && NetworkServer.active == false) return;
 
-			UpdateManager.Add(Step, GameConfigManager.GameConfig.ExplosionStepTimeInSeconds > 0 ?
-				GameConfigManager.GameConfig.ExplosionStepTimeInSeconds : DEFAULT_EXPLOSION_STEP_TIME_IN_SECONDS);
+			UpdateManager.Add(Step, GameConfigManager.Get(GameConfigKeys.ExplosionStepTimeInSeconds) > 0 ?
+				GameConfigManager.Get(GameConfigKeys.ExplosionStepTimeInSeconds) : DEFAULT_EXPLOSION_STEP_TIME_IN_SECONDS);
 		}
 
 		private void OnDestroy()

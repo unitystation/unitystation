@@ -186,7 +186,7 @@ namespace US13.Shuttles
 				else
 				{
 					movement.StopAutopilotThrust();
-					movement.AutopilotUsingFallback = GameConfigManager.GameConfig?.AllowShuttleAutopilotFreeMovementFallback == true;
+					movement.AutopilotUsingFallback = GameConfigManager.Get(GameConfigKeys.AllowShuttleAutopilotFreeMovementFallback);
 					movement.WorldCurrentVelocity = movement.AutopilotUsingFallback
 						? movement.Autopilot.GetFallbackVelocity(movement) : Vector2.zero;
 					if (movement.WorldCurrentVelocity == Vector3.zero) movement.AutopilotBlocked = true;

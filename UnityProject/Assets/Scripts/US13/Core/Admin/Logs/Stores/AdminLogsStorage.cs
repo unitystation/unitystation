@@ -271,7 +271,7 @@ namespace US13.Core.Admin.Logs.Stores
 
 			int i = 0;
 
-			var NumberOfLogsToStore = GameConfigManager.GameConfig.NumberOfLogsToStore;
+			var NumberOfLogsToStore = GameConfigManager.Get(GameConfigKeys.NumberOfLogsToStore);
 
 			if (NumberOfLogsToStore == null)
 			{
