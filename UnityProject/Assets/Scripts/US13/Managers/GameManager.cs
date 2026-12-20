@@ -250,30 +250,30 @@ namespace US13.Managers
 		// TODO: Currently, there is no data validation to ensure the config has reasonable values, need to configure setters.
 		private void LoadConfig()
 		{
-			MinPlayersForCountdown = GameConfigManager.GameConfig.MinPlayersForCountdown;
-			MinReadyPlayersForCountdown = GameConfigManager.GameConfig.MinReadyPlayersForCountdown;
-			PreRoundTime = GameConfigManager.GameConfig.PreRoundTime;
-			RoundEndTime = GameConfigManager.GameConfig.RoundEndTime;
-			DefaultRoundEndTime = GameConfigManager.GameConfig.RoundEndTime;
-			RoundsPerMap = GameConfigManager.GameConfig.RoundsPerMap;
-			InitialGameMode = GameConfigManager.GameConfig.InitialGameMode;
-			AllowExtendedGameMode = GameConfigManager.GameConfig.AllowExtendedGameMode;
-			ForceExtendedGameMode = GameConfigManager.GameConfig.ForceExtendedGameMode;
-			RespawnAllowed = GameConfigManager.GameConfig.RespawnAllowed;
+			MinPlayersForCountdown = GameConfigManager.Get(GameConfigKeys.MinPlayersForCountdown);
+			MinReadyPlayersForCountdown = GameConfigManager.Get(GameConfigKeys.MinReadyPlayersForCountdown);
+			PreRoundTime = GameConfigManager.Get(GameConfigKeys.PreRoundTime);
+			RoundEndTime = GameConfigManager.Get(GameConfigKeys.RoundEndTime);
+			DefaultRoundEndTime = GameConfigManager.Get(GameConfigKeys.RoundEndTime);
+			RoundsPerMap = GameConfigManager.Get(GameConfigKeys.RoundsPerMap);
+			InitialGameMode = GameConfigManager.Get(GameConfigKeys.InitialGameMode);
+			AllowExtendedGameMode = GameConfigManager.Get(GameConfigKeys.AllowExtendedGameMode);
+			ForceExtendedGameMode = GameConfigManager.Get(GameConfigKeys.ForceExtendedGameMode);
+			RespawnAllowed = GameConfigManager.Get(GameConfigKeys.RespawnAllowed);
 			RespawnCurrentlyAllowed = RespawnAllowed;
-			ShuttleDepartTime = GameConfigManager.GameConfig.ShuttleDepartTime;
-			GibbingAllowed = GameConfigManager.GameConfig.GibbingAllowed;
-			ShuttleGibbingAllowed = GameConfigManager.GameConfig.ShuttleGibbingAllowed;
-			CharacterNameLimit = GameConfigManager.GameConfig.CharacterNameLimit;
-			AdminOnlyHtml = GameConfigManager.GameConfig.AdminOnlyHtml;
+			ShuttleDepartTime = GameConfigManager.Get(GameConfigKeys.ShuttleDepartTime);
+			GibbingAllowed = GameConfigManager.Get(GameConfigKeys.GibbingAllowed);
+			ShuttleGibbingAllowed = GameConfigManager.Get(GameConfigKeys.ShuttleGibbingAllowed);
+			CharacterNameLimit = GameConfigManager.Get(GameConfigKeys.CharacterNameLimit);
+			AdminOnlyHtml = GameConfigManager.Get(GameConfigKeys.AdminOnlyHtml);
 			MalfAIRecieveTheirIntendedObjectiveChance =
-				GameConfigManager.GameConfig.MalfAIRecieveTheirIntendedObjectiveChance;
-			ServerShutsDownOnRoundEnd = GameConfigManager.GameConfig.ServerShutsDownOnRoundEnd;
-			PlayerLimit = GameConfigManager.GameConfig.PlayerLimit;
-			LowPopLimit = GameConfigManager.GameConfig.LowPopLimit;
-			LowPopCheckTimeAfterRoundStart = GameConfigManager.GameConfig.LowPopCheckTimeAfterRoundStart;
-			RebootOnAverageFPSOrLower = GameConfigManager.GameConfig.RebootOnAverageFPSOrLower;
-			AccountAPIHost = GameConfigManager.GameConfig.AccountAPIHost;
+				GameConfigManager.Get(GameConfigKeys.MalfAIRecieveTheirIntendedObjectiveChance);
+			ServerShutsDownOnRoundEnd = GameConfigManager.Get(GameConfigKeys.ServerShutsDownOnRoundEnd);
+			PlayerLimit = GameConfigManager.Get(GameConfigKeys.PlayerLimit);
+			LowPopLimit = GameConfigManager.Get(GameConfigKeys.LowPopLimit);
+			LowPopCheckTimeAfterRoundStart = GameConfigManager.Get(GameConfigKeys.LowPopCheckTimeAfterRoundStart);
+			RebootOnAverageFPSOrLower = GameConfigManager.Get(GameConfigKeys.RebootOnAverageFPSOrLower);
+			AccountAPIHost = GameConfigManager.Get(GameConfigKeys.AccountAPIHost);
 
 			Physics.autoSimulation = false;
 			Physics2D.simulationMode = SimulationMode2D.Update;

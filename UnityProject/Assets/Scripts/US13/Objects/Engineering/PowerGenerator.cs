@@ -259,7 +259,7 @@ namespace US13.Objects.Engineering
 			fuelAmount -= Time.deltaTime * fuelConsumptionRate;
 
 			var Voltage = NormalVoltage;
-			if (GameConfigManager.GameConfig.PowerGeneratorFluctuationAllowed)
+			if (GameConfigManager.Get(GameConfigKeys.PowerGeneratorFluctuationAllowed))
 			{
 				var voltageFluctuation = VoltageFluctuationPercentage * NormalVoltage * GetNormalizedSin();
 				Voltage = NormalVoltage - voltageFluctuation;

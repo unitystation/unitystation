@@ -227,13 +227,13 @@ namespace US13.Managers.SubSceneManager
 			{
 				//LAVALAND
 				//only spawn if game config allows
-				if (additionalScene == "LavaLand" && !GameConfigManager.GameConfig.SpawnLavaLand &&
+				if (additionalScene == "LavaLand" && !GameConfigManager.Get(GameConfigKeys.SpawnLavaLand) &&
 				    !AdminAllowLavaland)
 				{
 					continue;
 				}
 
-				if (additionalScene == "LavaLand" && !GameConfigManager.GameConfig.SpawnLavaLand)
+				if (additionalScene == "LavaLand" && !GameConfigManager.Get(GameConfigKeys.SpawnLavaLand))
 				{
 					//reset back to false for the next round if false before.
 					AdminAllowLavaland = false;

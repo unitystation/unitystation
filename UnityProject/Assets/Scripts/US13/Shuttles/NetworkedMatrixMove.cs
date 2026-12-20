@@ -440,7 +440,7 @@ namespace US13.Shuttles
 			}
 
 			MatrixSync.MatrixMove.NetworkedMatrixMove.KnockdownUnseatedPlayers(
-				GameConfigManager.GameConfig.MinimumThrustStrengthToKnockdownPlayers +
+				GameConfigManager.Get(GameConfigKeys.MinimumThrustStrengthToKnockdownPlayers) +
 				1,
 				GetAllNetworkedMatrixMove(TheReusingSet,
 				true, this, TheReusingSetVisited)
@@ -565,7 +565,7 @@ namespace US13.Shuttles
 
 		public void KnockdownUnseatedPlayers(float multiplier, HashSet<NetworkedMatrixMove> matrixMoves)
 		{
-			if (multiplier < GameConfigManager.GameConfig.MinimumThrustStrengthToKnockdownPlayers)
+			if (multiplier < GameConfigManager.Get(GameConfigKeys.MinimumThrustStrengthToKnockdownPlayers))
 			{
 				return;
 			}
@@ -591,7 +591,7 @@ namespace US13.Shuttles
 					}
 
 					if (lastKnockdownTimes.TryGetValue(mob, out float lastTime) && now - lastTime <
-					    GameConfigManager.GameConfig.ThrusterKnockdownImmunityCooldown)
+					    GameConfigManager.Get(GameConfigKeys.ThrusterKnockdownImmunityCooldown))
 					{
 						continue;
 					}
@@ -599,7 +599,7 @@ namespace US13.Shuttles
 					lastKnockdownTimes[mob] = now;
 					mob.ServerStun(
 					               Mathf.Clamp(multiplier * 2, 0.25f,
-					                           GameConfigManager.GameConfig.MaximumKnockDownTimeFromThrusters),
+					                           GameConfigManager.Get(GameConfigKeys.MaximumKnockDownTimeFromThrusters)),
 					               checkForArmor: false
 					              );
 					Chat.AddExamineMsg(mob.gameObject, "A sudden jolt from below throws you off your feet!");
@@ -616,7 +616,7 @@ namespace US13.Shuttles
 			foreach (KeyValuePair<RegisterPlayer, float> kvp in lastKnockdownTimes)
 			{
 				if (kvp.Key == null ||
-				    now - kvp.Value >= GameConfigManager.GameConfig.ThrusterKnockdownImmunityCooldown)
+				    now - kvp.Value >= GameConfigManager.Get(GameConfigKeys.ThrusterKnockdownImmunityCooldown))
 				{
 					toRemove ??= new List<RegisterPlayer>();
 					toRemove.Add(kvp.Key);

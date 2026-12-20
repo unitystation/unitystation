@@ -56,7 +56,7 @@ namespace US13.Systems.InGameEvents
 		public override void Start()
 		{
 			base.Start();
-			RandomEventsAllowed = GameConfigManager.GameConfig.RandomEventsAllowed;
+			RandomEventsAllowed = GameConfigManager.Get(GameConfigKeys.RandomEventsAllowed);
 		}
 
 		private void OnEnable()
