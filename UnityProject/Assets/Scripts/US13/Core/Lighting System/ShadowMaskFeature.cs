@@ -47,21 +47,31 @@ namespace US13.Core.Lighting_System
 			public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
 			{
 				var resources = frameData.Get<UniversalResourceData>();
-				if (!resources.activeColorTexture.IsValid()) return;
-				var camera = frameData.Get<UniversalCameraData>();
-				var descriptor = camera.cameraTargetDescriptor;
-				var depth = renderGraph.CreateTexture(new TextureDesc(descriptor.width, descriptor.height)
+				if (resources.activeColorTexture.IsValid() == false) return;
+
+				var items = resources.activeColorTexture;
+				var tables = ImportColor(renderGraph, masks.tableMaskHandle, masks.tableMaskTexture);
+				var walls = ImportColor(renderGraph, masks.wallMaskHandle, masks._WallRT);
+				var itemInfo = renderGraph.GetRenderTargetInfo(items);
+				var maskInfo = renderGraph.GetRenderTargetInfo(tables);
+				var maskDepth = CreateDepth(renderGraph, maskInfo);
+				var itemDepth = itemInfo.width == maskInfo.width && itemInfo.height == maskInfo.height && itemInfo.msaaSamples == maskInfo.msaaSamples ?
+					maskDepth : CreateDepth(renderGraph, itemInfo);
+
+				DrawMask(renderGraph, frameData, items, itemDepth, masks.itemLayers, "Shadow Items", false);
+				DrawMask(renderGraph, frameData, tables, maskDepth, masks.mTableMaskCamera.cullingMask, "Shadow Tables", false);
+				DrawMask(renderGraph, frameData, walls, maskDepth, masks.mWallMaskCamera.cullingMask, "Shadow Walls", true);
+			}
+
+			private static TextureHandle CreateDepth(RenderGraph renderGraph, RenderTargetInfo target)
+			{
+				return renderGraph.CreateTexture(new TextureDesc(target.width, target.height)
 				{
 					name = "Shadow Mask Depth",
 					clearBuffer = true,
+					msaaSamples = (MSAASamples)target.msaaSamples,
 					depthBufferBits = DepthBits.Depth24
 				});
-
-				DrawMask(renderGraph, frameData, resources.activeColorTexture, depth, masks.itemLayers, "Shadow Items", false);
-				DrawMask(renderGraph, frameData, ImportColor(renderGraph, masks.tableMaskHandle, masks.tableMaskTexture), depth,
-					masks.mTableMaskCamera.cullingMask, "Shadow Tables", false);
-				DrawMask(renderGraph, frameData, ImportColor(renderGraph, masks.wallMaskHandle, masks._WallRT), depth,
-					masks.mWallMaskCamera.cullingMask, "Shadow Walls", true);
 			}
 
 			private static TextureHandle ImportColor(RenderGraph renderGraph, RTHandle handle, RenderTexture texture)
