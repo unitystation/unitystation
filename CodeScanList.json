@@ -3144,7 +3144,8 @@
                     "int ToInt32(object)",
                     "string ToString(object)",
                     "object ChangeType(object, System.Type)",
-                    "string ToString(object, System.IFormatProvider)"
+                    "string ToString(object, System.IFormatProvider)",
+                    "object ChangeType(object, System.Type, System.IFormatProvider)"
                 ],
                 "Fields": [
                     "object DBNull"
@@ -4415,6 +4416,20 @@
                 "NestedTypes": null
             },
             "DayOfWeek": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "OverflowException": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "InvalidCastException": {
                 "All": true,
                 "Inherit": "Default",
                 "Methods": null,
@@ -8104,6 +8119,27 @@
                 "NestedTypes": null
             },
             "JsonConstructorAttribute": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "JsonException": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "JsonSerializationException": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "DateParseHandling": {
                 "All": true,
                 "Inherit": "Default",
                 "Methods": null,
