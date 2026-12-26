@@ -397,7 +397,7 @@ namespace US13.Items.Implants.Organs
 				HasXray = reader.ReadBool();
 			}
 		}
-		public void ApplyNetworkState(ObjectData OldData)
+		public override void ApplyNetworkState(ObjectData OldData)
 		{
 			NetworkState TheOlddata = (NetworkState) OldData;
 
