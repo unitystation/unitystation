@@ -29,8 +29,8 @@ namespace US13.Items.Implants.Organs
 		public float EfficiencyMultiplier => RelatedPart.TotalModified;
 		public float MutationMultiplier = 1;
 
-		public override void ReadState(NetworkReader reader) => CurrentNetworkState = reader.Read<NetworkState>();
-		public override void WriteState(NetworkWriter writer) => writer.Write(CurrentNetworkState);
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
 
 		public override ObjectData NetworkedData
 		{
@@ -79,6 +79,7 @@ namespace US13.Items.Implants.Organs
 			base.OnInitialize();
 			Pickupable = this.GetComponent<Pickupable>();
 			RelatedPart.ModifierChange += UpDateTotalValue;
+			if (isServer) UpDateTotalValue();
 		}
 
 		public override void OnBehaviorDisabled()
@@ -290,6 +291,18 @@ namespace US13.Items.Implants.Organs
 		{
 			public float TotalMultiplier;
 			public uint OnBodyID;
+
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteFloat(TotalMultiplier);
+				writer.WriteUInt(OnBodyID);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				TotalMultiplier = reader.ReadFloat();
+				OnBodyID = reader.ReadUInt();
+			}
 		}
 
 

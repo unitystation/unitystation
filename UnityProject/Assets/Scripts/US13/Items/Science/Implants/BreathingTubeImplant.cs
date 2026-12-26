@@ -1,3 +1,4 @@
+using Mirror;
 using NaughtyAttributes;
 using UnityEngine;
 using US13.HealthV2.Living;
@@ -13,6 +14,9 @@ namespace US13.Items.Science.Implants
 			get => (ObjectData) CurrentNetworkState;
 			set => CurrentNetworkState = (NetworkState) value;
 		}
+
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
 
 		public NetworkState CurrentNetworkState;
 
@@ -59,6 +63,16 @@ namespace US13.Items.Science.Implants
 		public class NetworkState : ObjectData
 		{
 			public bool isEMPed;
+
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteBool(isEMPed);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				isEMPed = reader.ReadBool();
+			}
 		}
 
 

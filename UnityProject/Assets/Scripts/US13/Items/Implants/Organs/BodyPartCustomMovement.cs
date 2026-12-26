@@ -1,3 +1,4 @@
+using Mirror;
 using UnityEngine;
 using US13.Core.Physics;
 using US13.HealthV2.Living;
@@ -17,10 +18,23 @@ namespace US13.Items.Implants.Organs
 
 		public NetworkState CurrentNetworkState;
 
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
+
 		[System.Serializable]
 		public class NetworkState : ObjectData
 		{
 			public uint RelatedHealth;
+
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteUInt(RelatedHealth);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				RelatedHealth = reader.ReadUInt();
+			}
 		}
 
 		public uint RelatedHealth

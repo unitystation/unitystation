@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Light2D;
 using Logs;
+using Mirror;
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -26,6 +27,9 @@ namespace US13.Player
 
 		[Tooltip("Controls the light the object emits while out of a player's or other object's inventory.")]
 		public GameObject objectLightEmission;
+
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
 
 		public override ObjectData NetworkedData
 		{
@@ -251,6 +255,16 @@ namespace US13.Player
 		public class NetworkState : ObjectData
 		{
 			public bool IsOn;
+
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteBool(IsOn);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				IsOn = reader.ReadBool();
+			}
 		}
 
 		public override void ApplyNetworkState(ObjectData OldData)

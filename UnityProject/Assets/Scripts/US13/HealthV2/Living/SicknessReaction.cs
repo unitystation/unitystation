@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Chemistry;
+using Mirror;
 using UnityEngine;
 using US13.HealthV2.Living.MedicalChemistry;
 using US13.HealthV2.Living.PolymorphicSystems;
@@ -28,6 +29,21 @@ namespace US13.HealthV2.Living
 		/// The relative concentration of the disease that should be removed by this response. Float multiplier between 0 and 1 with 1 being a greater response.
 		/// </summary>
 		public float ImmuneResponseRelativeRate;
+
+
+		public void Write(NetworkWriter writer)
+		{
+			writer.WriteFloat(ImmuneResponseChancePercent);
+			writer.WriteFloat(ImmuneResponseBaseRate);
+			writer.WriteFloat(ImmuneResponseRelativeRate);
+		}
+
+		public static ImmuneResponse Read(NetworkReader reader) => new ImmuneResponse
+		{
+			ImmuneResponseChancePercent = reader.ReadFloat(),
+			ImmuneResponseBaseRate = reader.ReadFloat(),
+			ImmuneResponseRelativeRate = reader.ReadFloat()
+		};
 	}
 
 	[System.Serializable]

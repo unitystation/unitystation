@@ -5,6 +5,7 @@ using Mirror;
 using UnityEngine;
 using US13.Core.Admin.Logs;
 using US13.HealthV2.Living.BodyParts;
+using US13.Managers.NetworkManagement;
 using US13.Systems.Explosions;
 
 namespace US13.HealthV2.Living
@@ -21,8 +22,8 @@ namespace US13.HealthV2.Living
 		public GameObject gameObject => Owner.gameObject;
 		public Transform transform => Owner.transform;
 		public string name => gameObject.name;
-		protected bool isServer => netIdentity != null && netIdentity.isServer;
-		protected bool isClient => netIdentity != null && netIdentity.isClient;
+		protected bool isServer => CustomNetworkManager.IsServer;
+		protected bool isClient => CustomNetworkManager.IsHeadless == false;
 		public NetworkIdentity netIdentity => Owner == null ? null : Owner.netIdentity ?? Owner.GetComponentInParent<NetworkIdentity>(true);
 		public uint netId => netIdentity == null ? 0 : netIdentity.netId;
 		protected CancellationToken destroyCancellationToken => Owner.destroyCancellationToken;
@@ -80,8 +81,12 @@ namespace US13.HealthV2.Living
 		public ObjectData PolymorphicObjectData;
 	}
 
-	public class ObjectData
+	public abstract  class ObjectData
 	{
+		// Write and read the same fields in the same order
+		public abstract void Write(NetworkWriter writer);
+		public abstract void Read(NetworkReader reader);
+
 		//so if ref how to link?????
 		//I know do isDirty in maine
 

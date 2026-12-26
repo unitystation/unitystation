@@ -1,5 +1,6 @@
 using System;
 using Chemistry;
+using Mirror;
 using SecureStuff;
 using UnityEngine;
 using UnityEngine.Events;
@@ -28,6 +29,8 @@ namespace US13.Items.Implants.Organs
 		public IPlayerPossessable Itself => this as IPlayerPossessable;
 		private IClientSynchronisedEffect Preimplemented => (IClientSynchronisedEffect)this;
 
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
 		public override ObjectData NetworkedData
 		{
 			get => (ObjectData) CurrentNetworkState;
@@ -474,8 +477,25 @@ namespace US13.Items.Implants.Organs
 			public bool hasTelekinesis;
 			public float drunkAmount;
 			public float highAmount;
-		}
 
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteUInt(OnBodyID);
+				writer.WriteUInt(possessingID);
+				writer.WriteBool(hasTelekinesis);
+				writer.WriteFloat(drunkAmount);
+				writer.WriteFloat(highAmount);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				OnBodyID = reader.ReadUInt();
+				possessingID = reader.ReadUInt();
+				hasTelekinesis = reader.ReadBool();
+				drunkAmount = reader.ReadFloat();
+				highAmount = reader.ReadFloat();
+			}
+		}
 
 		public void ApplyNetworkState(ObjectData OldData)
 		{

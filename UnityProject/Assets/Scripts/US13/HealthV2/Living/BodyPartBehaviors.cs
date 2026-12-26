@@ -331,15 +331,20 @@ namespace US13.HealthV2.Living
 					continue;
 				}
 
-				// before ReadState replaces the object; first update ever has no old state
 				var old = behavior.NetworkedData;
-				behavior.ReadState(reader);
-				reader.Position = end; // always land exactly after this entry
-
-				if (old != null) behavior.ApplyNetworkState(old);
+				try
+				{
+					behavior.ReadState(reader);
+					reader.Position = end; // always land exactly after this entry
+					behavior.ApplyNetworkState(old);
+				}
+				catch (Exception exception)
+				{
+					// one bad behavior shouldn't stop the others, or kill the whole message
+					Loggy.Error($"{name}: error applying state for {behavior.GetType().Name}:\n{exception}");
+					reader.Position = end;
+				}
 			}
 		}
-
-
 	}
 }

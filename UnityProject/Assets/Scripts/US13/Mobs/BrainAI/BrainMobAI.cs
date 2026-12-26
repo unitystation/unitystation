@@ -49,6 +49,7 @@ namespace US13.Mobs.BrainAI
 
 		private bool hasSetHome = false;
 
+
 		public override ObjectData NetworkedData
 		{
 			get => (ObjectData) CurrentNetworkState;
@@ -57,8 +58,8 @@ namespace US13.Mobs.BrainAI
 
 		public NetworkState CurrentNetworkState;
 
-		public override void ReadState(NetworkReader reader) => CurrentNetworkState = reader.Read<NetworkState>();
-		public override void WriteState(NetworkWriter writer) => writer.Write(CurrentNetworkState);
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
 
 		public override void OnInitialize()
 		{
@@ -232,8 +233,19 @@ namespace US13.Mobs.BrainAI
 		{
 			public bool IsEmagged;
 			public bool IsPerformingTask;
-		}
 
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteBool(IsEmagged);
+				writer.WriteBool(IsPerformingTask);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				IsEmagged = reader.ReadBool();
+				IsPerformingTask = reader.ReadBool();
+			}
+		}
 		public override void ApplyNetworkState( ObjectData OldData)
 		{
 

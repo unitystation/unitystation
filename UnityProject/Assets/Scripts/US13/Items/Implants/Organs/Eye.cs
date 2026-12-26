@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Chemistry;
 using Cysharp.Threading.Tasks;
 using Logs;
+using Mirror;
 using UnityEngine;
 using US13.Core.Camera;
 using US13.Core.Camera.Effects;
@@ -41,6 +42,9 @@ namespace US13.Items.Implants.Organs
 
 
 		public bool Blinks = true;
+
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
 
 		public override ObjectData NetworkedData
 		{
@@ -374,8 +378,25 @@ namespace US13.Items.Implants.Organs
 			public int BadEyesight;
 			public ColourBlindMode CurrentColourblindness;
 			public bool HasXray;
-		}
 
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteUInt(OnBodyID);
+				writer.WriteBool(PreventsBlindness);
+				writer.WriteInt(BadEyesight);
+				writer.WriteInt((int) CurrentColourblindness);
+				writer.WriteBool(HasXray);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				OnBodyID = reader.ReadUInt();
+				PreventsBlindness = reader.ReadBool();
+				BadEyesight = reader.ReadInt();
+				CurrentColourblindness = (ColourBlindMode) reader.ReadInt();
+				HasXray = reader.ReadBool();
+			}
+		}
 		public void ApplyNetworkState(ObjectData OldData)
 		{
 			NetworkState TheOlddata = (NetworkState) OldData;
