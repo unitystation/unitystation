@@ -31,6 +31,7 @@ namespace US13.Core.Chat
 	{
 		private                                VisualElement                    root, chat, composer, channels, dialog;
 		private                                ScrollView                       feed, dialogLog;
+		private                                List<VisualElement>              feedHitTargets;
 		private                                IVisualElementScheduledItem      followLatest;
 		private                                TextField                        message, reply;
 		private                                Label                            chatInputLabel;
@@ -336,6 +337,9 @@ namespace US13.Core.Chat
 			dialogLog                = root.Q<ScrollView>("dialog-log");
 			feed                     = root.Q<ScrollView>("feed");
 
+			feedHitTargets = feed.Query<VisualElement>().Where(element => element.pickingMode == PickingMode.Position).ToList();
+			SetChatPicking(PickingMode.Ignore);
+
 			feed.contentContainer.RegisterCallback<GeometryChangedEvent>(_ =>
 			{
 				if (!IsReadingFeed)
@@ -553,6 +557,16 @@ namespace US13.Core.Chat
 			});
 
 			title.RegisterCallback<PointerUpEvent>(e => title.ReleasePointer(e.pointerId));
+		}
+
+		private void SetChatPicking(PickingMode mode)
+		{
+			chat.pickingMode = mode;
+			feed.pickingMode = mode;
+			foreach (VisualElement element in feedHitTargets)
+			{
+				element.pickingMode = mode;
+			}
 		}
 
 		private void SetBackdropOpacity(float opacity)
@@ -786,6 +800,7 @@ namespace US13.Core.Chat
 
 			Showing     = true;
 			hoverOpened = !inputFocus;
+			SetChatPicking(PickingMode.Position);
 			feed.verticalScroller.SetEnabled(true);
 			chat.AddToClassList("chat-open");
 			composer.style.visibility = Visibility.Visible;
@@ -804,13 +819,15 @@ namespace US13.Core.Chat
 			{
 				UIManager.IsInputFocus = true;
 				var editor = (VisualElement)message.textEdition;
-				editor.Focus();
-				// The field can still have its closed visibility until the panel updates styles.
-				if (editor.focusController?.focusedElement != editor)
+				// The scheduler can run before the editor inherits the composer's visibility.
+				pendingInputFocus?.Pause();
+				pendingInputFocus = editor.schedule.Execute(() =>
 				{
-					pendingInputFocus?.Pause();
-					pendingInputFocus = editor.schedule.Execute(editor.Focus);
-				}
+					if (!editor.visible || !editor.canGrabFocus) return;
+
+					pendingInputFocus.Pause();
+					message.Focus();
+				}).Every(1);
 			}
 
 			RefreshChannelPanel();
@@ -827,6 +844,7 @@ namespace US13.Core.Chat
 			StartWindowCooldown();
 			Showing     = false;
 			hoverOpened = false;
+			SetChatPicking(PickingMode.Ignore);
 			pendingInputFocus?.Pause();
 			((VisualElement)message.textEdition).Blur();
 			chat.RemoveFromClassList("chat-open");
