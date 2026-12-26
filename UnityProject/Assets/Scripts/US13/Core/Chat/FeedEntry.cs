@@ -24,13 +24,14 @@ namespace US13.Core.Chat
 			{
 				MatchText = matchText;
 				Language  = language;
+				pickingMode = PickingMode.Ignore;
 				AddToClassList("chat-entry");
 				style.opacity       = 1;
 				style.flexDirection = FlexDirection.Row;
 				style.flexShrink    = 0;
 				if (language != null)
 				{
-					var icon                             = new Image { sprite = language };
+					var icon = new Image { sprite = language, pickingMode = PickingMode.Ignore };
 					icon.style.width = icon.style.height = 18;
 					Add(icon);
 				}
@@ -43,7 +44,7 @@ namespace US13.Core.Chat
 					AddToClassList($"chat-entry--{presentation.Style}");
 				}
 
-				var content = new VisualElement();
+				var content = new VisualElement { pickingMode = PickingMode.Ignore };
 				content.AddToClassList("chat-entry-content");
 				Add(content);
 				foreach (ChatEntryPresentation.Section section in presentation.Sections)
@@ -145,6 +146,11 @@ namespace US13.Core.Chat
 
 			public void ShowMessage()
 			{
+				foreach (var section in sections)
+				{
+					section.Label.pickingMode = PickingMode.Position;
+				}
+
 				fade?.Pause();
 				faded         = false;
 				style.opacity = 1;
@@ -152,6 +158,11 @@ namespace US13.Core.Chat
 
 			public void StartFade(bool quick)
 			{
+				foreach (var section in sections)
+				{
+					section.Label.pickingMode = PickingMode.Ignore;
+				}
+
 				fade?.Pause();
 				double started        = -1;
 				float  initialOpacity = style.opacity.value;
