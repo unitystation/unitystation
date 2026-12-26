@@ -28,30 +28,26 @@ namespace US13.Items.Implants.Organs
 		public IPlayerPossessable Itself => this as IPlayerPossessable;
 		private IClientSynchronisedEffect Preimplemented => (IClientSynchronisedEffect)this;
 
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("OnBodyID")] private uint _networkOnBodyID;
+		public override ObjectData NetworkedData
+		{
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (NetworkState) value;
+		}
+
+		public NetworkState CurrentNetworkState;
+
 		public uint OnBodyID
 		{
-			get => _networkOnBodyID;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<uint>.Default.Equals(_networkOnBodyID, value)) return;
-				var previous = _networkOnBodyID;
-				_networkOnBodyID = value;
-				if (isClient) SyncOnPlayer(previous, value);
-			}
+			get => CurrentNetworkState.OnBodyID;
 		}
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("possessingID")] private uint _networkPossessingID;
+
 		private uint possessingID
 		{
-			get => _networkPossessingID;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<uint>.Default.Equals(_networkPossessingID, value)) return;
-				var previous = _networkPossessingID;
-				_networkPossessingID = value;
-				if (isClient) SyncPossessingID(previous, value);
-			}
+			get => CurrentNetworkState.possessingID;
 		}
+
+		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("hasTelekinesis")] private bool _networkHasTelekinesis = false;
+
 
 		[FormerlySerializedAs("DrunkReagent")] [SerializeField] private Reagent drunkReagent;
 		[SerializeField] private Reagent highReagent;
@@ -70,43 +66,22 @@ namespace US13.Items.Implants.Organs
 		//stuff in here?
 		//nah
 
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("hasTelekinesis")] private bool _networkHasTelekinesis = false;
+
 		private bool hasTelekinesis
 		{
-			get => _networkHasTelekinesis;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<bool>.Default.Equals(_networkHasTelekinesis, value)) return;
-				var previous = _networkHasTelekinesis;
-				_networkHasTelekinesis = value;
-				if (isClient) SyncTelekinesis(previous, value);
-			}
+			get => CurrentNetworkState.hasTelekinesis;
 		}
 
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("drunkAmount")] private float _networkDrunkAmount = 0;
+
 		private float drunkAmount
 		{
-			get => _networkDrunkAmount;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<float>.Default.Equals(_networkDrunkAmount, value)) return;
-				var previous = _networkDrunkAmount;
-				_networkDrunkAmount = value;
-				if (isClient) SyncDrunkenness(previous, value);
-			}
+			get => CurrentNetworkState.drunkAmount;
 		}
 
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("highAmount")] private float _networkHighAmount = 0;
+
 		private float highAmount
 		{
-			get => _networkHighAmount;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<float>.Default.Equals(_networkHighAmount, value)) return;
-				var previous = _networkHighAmount;
-				_networkHighAmount = value;
-				if (isClient) SyncHighness(previous, value);
-			}
+			get => CurrentNetworkState.highAmount;
 		}
 
 		public MobTraversal Traversal => LivingHealthMaster?.playerScript.Traversal;
@@ -157,6 +132,8 @@ namespace US13.Items.Implants.Organs
 
 		public override void OnInitialize()
 		{
+			CurrentNetworkState.hasTelekinesis = _networkHasTelekinesis;
+			Owner.MarkDirty(this);
 			base.OnInitialize();
 			RelatedPart = gameObject.GetCachedComponent<BodyPart>();
 			ReagentCirculatedComponent = GetBodyPartBehavior<ReagentCirculatedComponent>();
@@ -181,6 +158,7 @@ namespace US13.Items.Implants.Organs
 			OnDeath.RemoveAllListeners();
 			OnRevival.RemoveAllListeners();
 		}
+
 
 		//Ensure removal of brain
 
@@ -229,25 +207,42 @@ namespace US13.Items.Implants.Organs
 
 		public void SyncTelekinesis(bool Oldvalue, bool NewValue)
 		{
-			_networkHasTelekinesis = NewValue;
+			if (CurrentNetworkState.hasTelekinesis != NewValue)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.hasTelekinesis = NewValue;
+
 		}
 
 		public void SyncHighness(float Oldvalue, float NewValue)
 		{
-			_networkHighAmount = NewValue;
+			if (CurrentNetworkState.highAmount != NewValue)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.highAmount = NewValue;
+
 			if (Preimplemented.IsOnLocalPlayer)
 			{
 				ApplyChangesHighness(highAmount);
 			}
+
 		}
 
 		public void SyncDrunkenness(float Oldvalue, float NewValue)
 		{
-			_networkDrunkAmount = NewValue;
+			if (CurrentNetworkState.drunkAmount != NewValue)
+			{
+				Owner.MarkDirty(this);
+			}
+
+			CurrentNetworkState.drunkAmount = NewValue;
 			if (Preimplemented.IsOnLocalPlayer)
 			{
 				ApplyChangesDrunkenness(drunkAmount);
 			}
+
 		}
 
 		public void ApplyChangesDrunkenness(float newState)
@@ -264,13 +259,23 @@ namespace US13.Items.Implants.Organs
 
 		public void SyncPossessingID(uint previouslyPossessing, uint currentlyPossessing)
 		{
-			_networkPossessingID = currentlyPossessing;
+			if (CurrentNetworkState.possessingID != currentlyPossessing)
+			{
+				Owner.MarkDirty(this);
+			}
+
+			CurrentNetworkState.possessingID = currentlyPossessing;
 			Itself.PreImplementedSyncPossessingID(previouslyPossessing, currentlyPossessing);
 		}
 
 		public void SyncOnPlayer(uint PreviouslyOn, uint CurrentlyOn)
 		{
-			_networkOnBodyID = CurrentlyOn;
+			if (CurrentNetworkState.OnBodyID != CurrentlyOn)
+			{
+				Owner.MarkDirty(this);
+			}
+
+			CurrentNetworkState.OnBodyID = CurrentlyOn;
 			if (isClient) Preimplemented.ImplementationSyncOnPlayer(PreviouslyOn, CurrentlyOn);
 		}
 
@@ -309,7 +314,7 @@ namespace US13.Items.Implants.Organs
 			}
 			else
 			{
-				drunkAmount = 0;
+				SyncDrunkenness(drunkAmount, 0);
 			}
 		}
 
@@ -337,7 +342,7 @@ namespace US13.Items.Implants.Organs
 			}
 			else
 			{
-				highAmount = 0;
+				SyncHighness(highAmount, 0);
 			}
 		}
 
@@ -462,7 +467,7 @@ namespace US13.Items.Implants.Organs
 		}
 		#endregion
 		[System.Serializable]
-		private sealed class BehaviorNetworkState
+		public class NetworkState : ObjectData
 		{
 			public uint OnBodyID;
 			public uint possessingID;
@@ -471,24 +476,16 @@ namespace US13.Items.Implants.Organs
 			public float highAmount;
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new BehaviorNetworkState
-		{
-			OnBodyID = this.OnBodyID,
-			possessingID = this.possessingID,
-			hasTelekinesis = this.hasTelekinesis,
-			drunkAmount = this.drunkAmount,
-			highAmount = this.highAmount,
-		});
 
-		public override void ApplyNetworkState(string json)
+		public void ApplyNetworkState(ObjectData OldData)
 		{
-			var state = JsonUtility.FromJson<BehaviorNetworkState>(json);
-			OnBodyID = state.OnBodyID;
-			possessingID = state.possessingID;
-			hasTelekinesis = state.hasTelekinesis;
-			drunkAmount = state.drunkAmount;
-			highAmount = state.highAmount;
+			NetworkState TheOlddata = (NetworkState) OldData;
+			if (isClient) SyncHighness(TheOlddata.highAmount, CurrentNetworkState.highAmount);
+			if (isClient) SyncOnPlayer(TheOlddata.OnBodyID, CurrentNetworkState.OnBodyID);
+			if (isClient) SyncPossessingID(TheOlddata.possessingID, CurrentNetworkState.possessingID);
+			if (isClient) SyncDrunkenness(TheOlddata.drunkAmount, CurrentNetworkState.drunkAmount);
+			if (isClient) SyncTelekinesis(TheOlddata.hasTelekinesis, CurrentNetworkState.hasTelekinesis);
+			if (isClient) SyncHighness(TheOlddata.highAmount, CurrentNetworkState.highAmount);
 		}
-
 	}
 }

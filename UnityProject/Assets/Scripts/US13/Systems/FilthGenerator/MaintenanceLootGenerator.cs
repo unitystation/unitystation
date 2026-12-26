@@ -88,7 +88,7 @@ namespace US13.Systems.MaintenanceLoot
 			// Nothing on the floor or wall layer
 			if (metaTileMap.GetTile(localPlace, LayerType.Floors) != null) return false;
 			if (metaTileMap.GetTile(localPlace, LayerType.Walls) != null) return false;
-
+			if (metaTileMap.GetTile(localPlace, LayerType.Windows) != null) return false;
 			return true;
 		}
 	}

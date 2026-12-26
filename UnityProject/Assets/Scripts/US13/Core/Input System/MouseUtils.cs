@@ -175,7 +175,7 @@ namespace US13.Core.Input_System
 		/// be the "root" of the gameobject this renderer lives on.</param>
 		/// <returns>the ordered game objects that were under the mouse, top first</returns>
 		public static IEnumerable<GameObject> GetOrderedObjectsUnderMouse(LayerMask? layerMask = null,
-			Func<GameObject, bool> gameObjectFilter = null, bool useMappedItems = false)
+			Func<GameObject, bool> gameObjectFilter = null, bool useMappedItems = false, bool InteractWithIntangible = false)
 		{
 
 			var WorldPos = MouseToWorldPos();
@@ -187,7 +187,7 @@ namespace US13.Core.Input_System
 			}
 
 			return GetOrderedObjectsAtPoint(WorldPos, layerMask,
-				gameObjectFilter,useMappedItems);
+				gameObjectFilter,useMappedItems, InteractWithIntangible);
 		}
 
 		/// <summary>

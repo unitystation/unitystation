@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Logs;
+using Mirror;
 using Unity.Behavior;
 using UnityEngine;
 using US13.Core.Attributes;
@@ -27,8 +28,7 @@ namespace US13.Mobs.BrainAI
 		[SerializeReference, SelectImplementation(typeof(IMobBehaviorContextExtension))]
 		public List<IMobBehaviorContextExtension> ContextExtensions = new();
 		public bool DEBUGoverride;
-		[SerializeField] private bool isEmagged;
-		[SerializeField] private bool isPerformingTask;
+
 		[NonSerialized] public Brain Brain;
 		[NonSerialized] public CommonComponents Body;
 		[NonSerialized] private BehaviorGraphAgent agent;
@@ -38,8 +38,8 @@ namespace US13.Mobs.BrainAI
 		[NonSerialized] private LivingHealthMasterBase attachedHealth;
 		public MobBehaviorContext Context { get; private set; }
 		public MobTraversal Traversal => Brain?.Traversal;
-		public bool IsEmagged => isEmagged;
-		public bool IsPerformingTask => isPerformingTask;
+		public bool IsEmagged => CurrentNetworkState.IsEmagged;
+		public bool IsPerformingTask => CurrentNetworkState.IsPerformingTask;
 		public bool IsControlledByPlayer => !DEBUGoverride && Brain?.PossessingMind != null &&
 			Brain.PossessingMind.IsActivelyControlling(Body != null ? Body.gameObject : null);
 		public bool CanRun => Context != null && Context.Health != null && Context.Health == attachedHealth && CustomNetworkManager.IsServer && available && Enabled &&
@@ -48,6 +48,17 @@ namespace US13.Mobs.BrainAI
 			Body.UniversalObjectPhysics.IsVisible && attachedHealth.RegisterTile?.Matrix?.PresentPlayers?.Count > 0;
 
 		private bool hasSetHome = false;
+
+		public override ObjectData NetworkedData
+		{
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (NetworkState)value;
+		}
+
+		public NetworkState CurrentNetworkState;
+
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState = reader.Read<NetworkState>();
+		public override void WriteState(NetworkWriter writer) => writer.Write(CurrentNetworkState);
 
 		public override void OnInitialize()
 		{
@@ -64,7 +75,15 @@ namespace US13.Mobs.BrainAI
 		}
 
 		public override void OnBehaviorStarted() => OnBehaviorEnabled();
-		public void SetPerformingTask(bool value) => isPerformingTask = value;
+		public void SetPerformingTask(bool value)
+		{
+			if (CurrentNetworkState.IsPerformingTask != value)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.IsPerformingTask = value;
+
+		}
 
 		public bool TryGetSettings<T>(out T settings) where T : class, IMobBehaviorSettingsExtension
 		{
@@ -203,27 +222,21 @@ namespace US13.Mobs.BrainAI
 		{
 			if (!CustomNetworkManager.IsServer) return;
 			Stop();
-			isEmagged = true;
+			Owner.MarkDirty(this);
+			CurrentNetworkState.IsEmagged = true;
+
 		}
 
 		[Serializable]
-		private sealed class NetworkState
+		public class NetworkState : ObjectData
 		{
 			public bool IsEmagged;
 			public bool IsPerformingTask;
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new NetworkState
+		public override void ApplyNetworkState( ObjectData OldData)
 		{
-			IsEmagged = isEmagged, IsPerformingTask = isPerformingTask
-		});
 
-		public override void ApplyNetworkState(string json)
-		{
-			var state = JsonUtility.FromJson<NetworkState>(json);
-			if (state == null) return;
-			isEmagged = state.IsEmagged;
-			isPerformingTask = state.IsPerformingTask;
 		}
 	}
 }

@@ -228,8 +228,81 @@ namespace SecureStuff
 			return val;
 		}
 
+		public static List<string> GetEvents(MonoBehaviour EventSource)
+		{
+			var result = new List<string>();
+			if (EventSource == null) return result;
 
-		public static void PopulateEventRouter(EventConnection Connection)
+			var type = EventSource.GetType();
+
+			// 1) UnityEvent fields: same lookup as PopulateEventRouter (GetField(name) = public, instance + static)
+			foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static))
+			{
+				if (typeof(UnityEvent).IsAssignableFrom(field.FieldType) == false) continue; // UnityEvent<T> is excluded, same as your `is UnityEvent` check
+				if (IsEventFieldAllowed(field) == false) continue;
+				result.Add(field.Name);
+			}
+
+
+			foreach (var eventInfo in type.GetEvents(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance))
+			{
+				if (eventInfo.EventHandlerType != typeof(Action)) continue; // you cast to Action
+				if (result.Contains(eventInfo.Name)) continue; // a field with the same name wins in PopulateEventRouter
+				result.Add(eventInfo.Name);
+			}
+
+			return result;
+		}
+
+		public static List<string> GetFunctions(MonoBehaviour FunctionTarget)
+		{
+			var result = new List<string>();
+			if (FunctionTarget == null) return result;
+
+			var type = FunctionTarget.GetType();
+
+			foreach (var method in type.GetMethods(BindingFlags.Public | BindingFlags.Instance))
+			{
+				if (IsFunctionAllowed(method) == false) continue;
+				if (result.Contains(method.Name)) continue; // overloads collapse to one name, since you look methods up by name only
+				result.Add(method.Name);
+			}
+
+			return result;
+		}
+
+		private static bool IsFunctionAllowed(MethodInfo method)
+		{
+			if (method.IsSpecialName) return false;
+			if (method.IsStatic) return false;
+			if (method.IsGenericMethodDefinition) return false;
+			if (method.ReturnType != typeof(void)) return false;
+			if (method.GetParameters().Length != 0) return false;
+
+
+			var declaring = method.DeclaringType;
+			if (declaring == null) return false;
+			if (declaring.Assembly == typeof(MonoBehaviour).Assembly) return false;
+			if (declaring == typeof(object)) return false;
+
+			return true;
+		}
+
+		private static bool IsEventFieldAllowed(FieldInfo field)
+		{
+			if (field.GetCustomAttribute<BaseAttribute>(true) != null) return true;
+
+			var vvNote = field.GetCustomAttribute<VVNote>(true);
+			if (vvNote is { variableHighlightl: VVHighlight.SafeToModify100 }) return true;
+
+			if (field.IsStatic) return false;
+			if (field.IsPrivate) return false;
+
+			var declaringType = field.DeclaringType;
+			return declaringType != null && declaringType.IsSubclassOf(typeof(Component));
+		}
+
+		public static void PopulateEventRouter(EventConnection Connection, bool subscribe)
 		{
 			if (string.IsNullOrEmpty(Connection.TargetFunction)) return;
 			if (string.IsNullOrEmpty(Connection.SourceEvent)) return;
@@ -238,55 +311,41 @@ namespace SecureStuff
 
 			var method = AllowedReflection.GetMethodInfo(Connection.TargetComponent, Connection.TargetFunction);
 			if (method == null) return;
+			if (IsFunctionAllowed(method) == false) return;
 
-			var actionListenerField = Connection.SourceComponent.GetType().GetField(Connection.SourceEvent);
+			var sourceType = Connection.SourceComponent.GetType();
+			var field = sourceType.GetField(Connection.SourceEvent);
 
-			if (actionListenerField != null)
+			// Branch 1: UnityEvent field
+			if (field != null)
 			{
-				if (actionListenerField.GetCustomAttribute<BaseAttribute>(true) == null)
+				if (IsEventFieldAllowed(field) == false) return;
+
+				if (field.GetValue(Connection.SourceComponent) is UnityEvent unityEvent)
 				{
-					var VVNote = actionListenerField.GetCustomAttribute<VVNote>(true);
-					if (VVNote is not {variableHighlightl: VVHighlight.SafeToModify100})
-					{
-						if (actionListenerField.IsStatic) return;
-						if (actionListenerField.IsPrivate) return;
+					var unityAction = (UnityAction) Delegate.CreateDelegate(
+						typeof(UnityAction), Connection.TargetComponent, method, false);
+					if (unityAction == null) return;
 
-						Type declaringType = actionListenerField.DeclaringType;
-
-						if (declaringType == null || declaringType.IsSubclassOf(typeof(Component)) == false)
-						{
-							return;
-						}
-					}
+					if (subscribe) unityEvent.AddListener(unityAction);
+					else unityEvent.RemoveListener(unityAction);
 				}
-
-
-				var ActionListenerObject = actionListenerField.GetValue(Connection.SourceComponent);
-				if (ActionListenerObject is UnityEvent UnityEvent)
-				{
-					var UnityAction = (UnityAction) Delegate.CreateDelegate(typeof(UnityAction), Connection.TargetComponent, method);
-					UnityEvent.AddListener(UnityAction);
-					return;
-				}
+				return;
 			}
-			else
-			{
-				var eventInfo = AllowedReflection.GetEventInfo(Connection.SourceComponent, Connection.SourceEvent);
 
-				// Creating a new action for the method you want to add
-				var Action = (Action) Delegate.CreateDelegate(typeof(Action), Connection.TargetComponent, method);
+			// Branch 2: C# event with an Action handler
+			var eventInfo = AllowedReflection.GetEventInfo(Connection.SourceComponent, Connection.SourceEvent);
+			if (eventInfo == null) return;
+			if (eventInfo.EventHandlerType != typeof(Action)) return;
 
+			var action = (Action) Delegate.CreateDelegate(
+				typeof(Action), Connection.TargetComponent, method, false);
+			if (action == null) return;
 
-				// Getting the existing actions
-				var existingDelegate = (Action) eventInfo.GetAddMethod(true)
-					.Invoke(Connection.SourceComponent, new object[] {null});
+			var accessor = subscribe ? eventInfo.GetAddMethod(true) : eventInfo.GetRemoveMethod(true);
+			if (accessor == null) return;
 
-				// Combining the existing actions with the new action
-				Action combinedAction = (Action) Delegate.Combine(existingDelegate, Action);
-
-				// Setting the event to the combined action
-				eventInfo.GetAddMethod(true).Invoke(Connection.SourceComponent, new object[] {combinedAction});
-			}
+			accessor.Invoke(Connection.SourceComponent, new object[] { action });
 		}
 
 		public static bool ValidateMethodInfo(MethodInfo methodInfo)

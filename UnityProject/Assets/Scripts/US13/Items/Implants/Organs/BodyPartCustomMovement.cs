@@ -6,81 +6,75 @@ using Util;
 
 namespace US13.Items.Implants.Organs
 {
-
-[System.Serializable]
-public class BodyPartCustomMovement : BodyPartBehavior
-{
-
-	[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("RelatedHealth")] private uint _networkRelatedHealth;
-		public uint RelatedHealth
+	[System.Serializable]
+	public class BodyPartCustomMovement : BodyPartBehavior
+	{
+		public override ObjectData NetworkedData
 		{
-			get => _networkRelatedHealth;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<uint>.Default.Equals(_networkRelatedHealth, value)) return;
-				var previous = _networkRelatedHealth;
-				_networkRelatedHealth = value;
-				if (isClient) SyncBody(previous, value);
-			}
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (NetworkState) value;
 		}
 
-
-	public ICustomTilePassable ICustomTilePassable;
-
-	public override void OnAddedToBody(LivingHealthMasterBase livingHealth)
-	{
-		SyncBody(RelatedHealth, livingHealth.netId);
-		base.OnAddedToBody(livingHealth);
-	}
-
-	public override void OnRemovedFromBody(LivingHealthMasterBase livingHealth, GameObject source = null)
-	{
-		SyncBody(RelatedHealth, NetId.Empty);
-		base.OnRemovedFromBody(livingHealth, source);
-	}
-
-	public void SyncBody(uint oldv, uint newv)
-	{
-		_networkRelatedHealth = newv;
-		if (oldv != NetId.Empty)
-		{
-			var Object = oldv.NetIdToGameObject().GetComponent<MovementSynchronisation>();
-			Object.ICustomTilePassable = null;
-		}
-
-
-		if (newv != NetId.Empty)
-		{
-			var Object = newv.NetIdToGameObject().GetComponent<MovementSynchronisation>();
-			Object.ICustomTilePassable = ICustomTilePassable;
-		}
-
-
-	}
-
-	public override void OnInitialize()
-	{
-		base.OnInitialize();
-		ICustomTilePassable = GetComponent<ICustomTilePassable>();
-	}
+		public NetworkState CurrentNetworkState;
 
 		[System.Serializable]
-		private sealed class BehaviorNetworkState
+		public class NetworkState : ObjectData
 		{
 			public uint RelatedHealth;
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new BehaviorNetworkState
+		public uint RelatedHealth
 		{
-			RelatedHealth = this.RelatedHealth,
-		});
-
-		public override void ApplyNetworkState(string json)
-		{
-			var state = JsonUtility.FromJson<BehaviorNetworkState>(json);
-			RelatedHealth = state.RelatedHealth;
+			get => CurrentNetworkState.RelatedHealth;
 		}
 
 
-}
+		public ICustomTilePassable ICustomTilePassable;
+
+		public override void OnAddedToBody(LivingHealthMasterBase livingHealth)
+		{
+			SyncBody(RelatedHealth, livingHealth.netId);
+			base.OnAddedToBody(livingHealth);
+		}
+
+		public override void OnRemovedFromBody(LivingHealthMasterBase livingHealth, GameObject source = null)
+		{
+			SyncBody(RelatedHealth, NetId.Empty);
+			base.OnRemovedFromBody(livingHealth, source);
+		}
+
+		public void SyncBody(uint oldv, uint newv)
+		{
+			if (CurrentNetworkState.RelatedHealth != newv)
+			{
+				Owner.MarkDirty(this);
+			}
+
+			CurrentNetworkState.RelatedHealth = newv;
+
+			if (oldv != NetId.Empty)
+			{
+				var Object = oldv.NetIdToGameObject().GetComponent<MovementSynchronisation>();
+				Object.ICustomTilePassable = null;
+			}
+
+
+			if (newv != NetId.Empty)
+			{
+				var Object = newv.NetIdToGameObject().GetComponent<MovementSynchronisation>();
+				Object.ICustomTilePassable = ICustomTilePassable;
+			}
+		}
+
+		public override void OnInitialize()
+		{
+			base.OnInitialize();
+			ICustomTilePassable = GetComponent<ICustomTilePassable>();
+		}
+
+		public override void ApplyNetworkState( ObjectData OldData)
+		{
+			if (isClient) SyncBody(((NetworkState)OldData).RelatedHealth, CurrentNetworkState.RelatedHealth);
+		}
+	}
 }

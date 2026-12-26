@@ -27,6 +27,13 @@ namespace US13.HealthV2.Living
 		public uint netId => netIdentity == null ? 0 : netIdentity.netId;
 		protected CancellationToken destroyCancellationToken => Owner.destroyCancellationToken;
 
+		public virtual ObjectData NetworkedData { get; set; }
+
+		public virtual void ReadState(NetworkReader reader){}
+		public virtual void WriteState(NetworkWriter writer) { }
+
+		public bool isDirty { get; set; }
+
 		public void Initialize(BodyPartBehaviors owner)
 		{
 			Owner = owner;
@@ -43,8 +50,7 @@ namespace US13.HealthV2.Living
 		public virtual void SetUpSystems() { }
 		public virtual void OnTakeDamage(BodyPartDamageData data) { }
 		public virtual void OnEmp(int strength) { }
-		public virtual string CaptureNetworkState() => null;
-		public virtual void ApplyNetworkState(string json) { }
+		public virtual void ApplyNetworkState(ObjectData OldData) { }
 		public virtual void OnNetworkEvent(string eventName, string payload) { }
 
 		public virtual void OnRemovedFromBody(LivingHealthMasterBase livingHealth, GameObject source = null)
@@ -67,5 +73,17 @@ namespace US13.HealthV2.Living
 		public T[] GetComponentsInChildren<T>(bool includeInactive = false) => gameObject.GetComponentsInChildren<T>(includeInactive);
 		protected Coroutine StartCoroutine(IEnumerator routine) => Owner.StartCoroutine(routine);
 		protected void StopCoroutine(Coroutine routine) => Owner.StopCoroutine(routine);
+	}
+
+	public class ObjectDataContainer
+	{
+		public ObjectData PolymorphicObjectData;
+	}
+
+	public class ObjectData
+	{
+		//so if ref how to link?????
+		//I know do isDirty in maine
+
 	}
 }

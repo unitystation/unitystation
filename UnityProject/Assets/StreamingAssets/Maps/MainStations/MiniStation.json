@@ -105251,6 +105251,12 @@
         "CommonPrefabs": [],
         "PrefabData": [
           {
+            "GitID": "MaintenanceLootGenerator_-0.96┼-0.02┼0┼",
+            "PrefabID": "MaintenanceLootGenerator",
+            "Name": "MaintenanceLootGenerator (1)",
+            "LocalPRS": "-0.96┼-0.02┼0┼"
+          },
+          {
             "GitID": "CD2uUGXjPEuvXGheerXA_0┼0┼0┼",
             "PrefabID": "CD2uUGXjPEuvXGheerXA",
             "NameMatches": true,
@@ -133094,6 +133100,10 @@
                     {
                       "Name": "InitialVendorContent#0@ItemName",
                       "Data": ""
+                    },
+                    {
+                      "Name": "InitialVendorContent#0@Item",
+                      "Data": "NULL"
                     },
                     {
                       "Name": "InitialVendorContent#0@Stock",
@@ -163966,6 +163976,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -168378,6 +168397,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -169060,6 +169088,15 @@
                     {
                       "Name": "CurrentDirection",
                       "Data": "Up_By0"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
                     }
                   ]
                 },
@@ -173873,6 +173910,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -175968,6 +176014,15 @@
                     {
                       "Name": "CurrentDirection",
                       "Data": "Left_By90"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
                     }
                   ]
                 },
@@ -178318,8 +178373,8 @@
       "PreviewGizmos": [
         {
           "Ver": "1.0.0",
-          "Pos": "365,71,-23.5",
-          "Size": "730,152,49"
+          "Pos": "364.5,71,-23.5",
+          "Size": "731,152,49"
         }
       ]
     },

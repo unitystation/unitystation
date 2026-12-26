@@ -42,6 +42,13 @@ namespace US13.Items.Implants.Organs
 
 		public bool Blinks = true;
 
+		public override ObjectData NetworkedData
+		{
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (NetworkState) value;
+		}
+
+		public NetworkState CurrentNetworkState;
 
 
 
@@ -142,6 +149,11 @@ namespace US13.Items.Implants.Organs
 
 		public override void OnInitialize()
 		{
+			CurrentNetworkState.PreventsBlindness = _networkPreventsBlindness;
+			CurrentNetworkState.BadEyesight = _networkBadEyesight ;
+			CurrentNetworkState.CurrentColourblindness = _networkCurrentColourblindness  ;
+			CurrentNetworkState.HasXray = _networkHasXray ;
+
 			base.OnInitialize();
 			Pickupable = this.GetComponent<Pickupable>();
 			RelatedPart.ModifierChange += UpdateBlurryEye;
@@ -195,17 +207,10 @@ namespace US13.Items.Implants.Organs
 
 		private IClientSynchronisedEffect Preimplemented => (IClientSynchronisedEffect) this;
 
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("OnBodyID")] private uint _networkOnBodyID;
 		public uint OnBodyID
 		{
-			get => _networkOnBodyID;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<uint>.Default.Equals(_networkOnBodyID, value)) return;
-				var previous = _networkOnBodyID;
-				_networkOnBodyID = value;
-				if (isClient) SyncOnPlayer(previous, value);
-			}
+			get => CurrentNetworkState.OnBodyID;
+			set => SyncOnPlayer(CurrentNetworkState.OnBodyID, value);
 		}
 
 		public uint OnPlayerID => OnBodyID;
@@ -213,28 +218,16 @@ namespace US13.Items.Implants.Organs
 		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("PreventsBlindness")] private bool _networkPreventsBlindness = true;
 		public bool PreventsBlindness
 		{
-			get => _networkPreventsBlindness;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<bool>.Default.Equals(_networkPreventsBlindness, value)) return;
-				var previous = _networkPreventsBlindness;
-				_networkPreventsBlindness = value;
-				if (isClient) SyncPreventBlindness(previous, value);
-			}
+			get => CurrentNetworkState.PreventsBlindness;
+			set => SyncPreventBlindness(CurrentNetworkState.PreventsBlindness, value);
 		} //TODO change to multi-interest bool, Is good enough for now, For multiple eyes
 		private bool DefaultPreventsBlindness_ = false;
 
 		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("BadEyesight")] private int _networkBadEyesight = 0;
 		public int BadEyesight
 		{
-			get => _networkBadEyesight;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<int>.Default.Equals(_networkBadEyesight, value)) return;
-				var previous = _networkBadEyesight;
-				_networkBadEyesight = value;
-				if (isClient) SyncBadEyesight(previous, value);
-			}
+			get => CurrentNetworkState.BadEyesight;
+			set => SyncBadEyesight(CurrentNetworkState.BadEyesight, value);
 		}
 		private int DefaultBadEyesight = 0;
 
@@ -243,35 +236,27 @@ namespace US13.Items.Implants.Organs
 		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("CurrentColourblindness")] private ColourBlindMode _networkCurrentColourblindness = ColourBlindMode.None;
 		public ColourBlindMode CurrentColourblindness
 		{
-			get => _networkCurrentColourblindness;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<ColourBlindMode>.Default.Equals(_networkCurrentColourblindness, value)) return;
-				var previous = _networkCurrentColourblindness;
-				_networkCurrentColourblindness = value;
-				if (isClient) SyncColourBlindMode(previous, value);
-			}
+			get => CurrentNetworkState.CurrentColourblindness;
+			set => SyncColourBlindMode(CurrentNetworkState.CurrentColourblindness, value);
 		}
 		private ColourBlindMode DefaultColourblindness = ColourBlindMode.None;
 
 		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("HasXray")] private bool _networkHasXray = false;
 		public bool HasXray
 		{
-			get => _networkHasXray;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<bool>.Default.Equals(_networkHasXray, value)) return;
-				var previous = _networkHasXray;
-				_networkHasXray = value;
-				if (isClient) SyncXrayState(previous, value);
-			}
+			get => CurrentNetworkState.HasXray;
+			set => SyncXrayState(CurrentNetworkState.HasXray, value);
 		}
 		private bool DefaultHasXray = false;
 
 
 		public void SyncOnPlayer(uint PreviouslyOn, uint CurrentlyOn)
 		{
-			_networkOnBodyID = CurrentlyOn;
+			if (CurrentNetworkState.OnBodyID != CurrentlyOn)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.OnBodyID = CurrentlyOn;
 			if (isClient) Preimplemented.ImplementationSyncOnPlayer(PreviouslyOn, CurrentlyOn);
 		}
 
@@ -286,7 +271,12 @@ namespace US13.Items.Implants.Organs
 
 		public void SyncPreventBlindness(bool oldValue, bool newState)
 		{
-			_networkPreventsBlindness = newState;
+			if (CurrentNetworkState.PreventsBlindness != newState)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.PreventsBlindness = newState;
+
 			if (Preimplemented.IsOnLocalPlayer)
 			{
 				ApplyChangesBlindness(PreventsBlindness);
@@ -309,7 +299,12 @@ namespace US13.Items.Implants.Organs
 
 		public void SyncBadEyesight(int oldValue, int newState)
 		{
-			_networkBadEyesight = newState;
+			if (CurrentNetworkState.BadEyesight != newState)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.BadEyesight = newState;
+
 			if (Preimplemented.IsOnLocalPlayer)
 			{
 				ApplyChangesBlurryVision((int) BadEyesight);
@@ -325,7 +320,13 @@ namespace US13.Items.Implants.Organs
 
 		public void SyncColourBlindMode(ColourBlindMode NotSetValueServer, ColourBlindMode newState)
 		{
-			_networkCurrentColourblindness = newState;
+
+			if (CurrentNetworkState.CurrentColourblindness != newState)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.CurrentColourblindness = newState;
+
 			if (Preimplemented.IsOnLocalPlayer)
 			{
 				ApplyChangesColourBlindMode(CurrentColourblindness);
@@ -340,7 +341,12 @@ namespace US13.Items.Implants.Organs
 
 		public void SyncXrayState(bool old, bool newState)
 		{
-			_networkHasXray = newState;
+			if (CurrentNetworkState.HasXray != newState)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.HasXray = newState;
+
 			if (Preimplemented.IsOnLocalPlayer)
 			{
 				ApplyChangesXrayState(HasXray);
@@ -361,7 +367,7 @@ namespace US13.Items.Implants.Organs
 
 		#endregion
 		[System.Serializable]
-		private sealed class BehaviorNetworkState
+		public class NetworkState : ObjectData
 		{
 			public uint OnBodyID;
 			public bool PreventsBlindness;
@@ -370,23 +376,15 @@ namespace US13.Items.Implants.Organs
 			public bool HasXray;
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new BehaviorNetworkState
+		public void ApplyNetworkState(ObjectData OldData)
 		{
-			OnBodyID = this.OnBodyID,
-			PreventsBlindness = this.PreventsBlindness,
-			BadEyesight = this.BadEyesight,
-			CurrentColourblindness = this.CurrentColourblindness,
-			HasXray = this.HasXray,
-		});
+			NetworkState TheOlddata = (NetworkState) OldData;
 
-		public override void ApplyNetworkState(string json)
-		{
-			var state = JsonUtility.FromJson<BehaviorNetworkState>(json);
-			OnBodyID = state.OnBodyID;
-			PreventsBlindness = state.PreventsBlindness;
-			BadEyesight = state.BadEyesight;
-			CurrentColourblindness = state.CurrentColourblindness;
-			HasXray = state.HasXray;
+			if (isClient) SyncOnPlayer(TheOlddata.OnBodyID, OnBodyID);
+			if (isClient) SyncPreventBlindness(TheOlddata.PreventsBlindness, PreventsBlindness);
+			if (isClient) SyncBadEyesight(TheOlddata.BadEyesight, BadEyesight);
+			if (isClient) SyncColourBlindMode(TheOlddata.CurrentColourblindness, CurrentColourblindness);
+			if (isClient) SyncXrayState(TheOlddata.HasXray, HasXray);
 		}
 
 	}

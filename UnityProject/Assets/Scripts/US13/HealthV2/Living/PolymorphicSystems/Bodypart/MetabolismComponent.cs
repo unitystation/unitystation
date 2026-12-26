@@ -9,15 +9,19 @@ namespace US13.HealthV2.Living.PolymorphicSystems.Bodypart
 		[Tooltip("How many metabolic reactions can happen inside of this body part Per tick per 1u of blood flow ")]
 		public float ReagentMetabolism = 0.2f;
 
+		public BehaviorNetworkState CurrentNetworkState;
+
+		public override ObjectData NetworkedData
+		{
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (BehaviorNetworkState)value;
+		}
 		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("componentImmuneResponse")] private ImmuneResponse _networkComponentImmuneResponse = new ImmuneResponse();
+
+
 		public ImmuneResponse componentImmuneResponse
 		{
-			get => _networkComponentImmuneResponse;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<ImmuneResponse>.Default.Equals(_networkComponentImmuneResponse, value)) return;
-				_networkComponentImmuneResponse = value;
-			}
+			get => CurrentNetworkState.componentImmuneResponse;
 		}
 
 		[HideInInspector]
@@ -62,22 +66,19 @@ namespace US13.HealthV2.Living.PolymorphicSystems.Bodypart
 			base.OnInitialize();
 			reagentCirculatedComponent = GetBodyPartBehavior<ReagentCirculatedComponent>();
 			saturationComponent = GetBodyPartBehavior<SaturationComponent>();
+			CurrentNetworkState.componentImmuneResponse = _networkComponentImmuneResponse;
+			Owner.MarkDirty(this);
 		}
 		[System.Serializable]
-		private sealed class BehaviorNetworkState
+		public class BehaviorNetworkState : ObjectData
 		{
 			public ImmuneResponse componentImmuneResponse;
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new BehaviorNetworkState
-		{
-			componentImmuneResponse = this.componentImmuneResponse,
-		});
 
-		public override void ApplyNetworkState(string json)
+		public override void ApplyNetworkState(ObjectData olddata)
 		{
-			var state = JsonUtility.FromJson<BehaviorNetworkState>(json);
-			componentImmuneResponse = state.componentImmuneResponse;
+
 		}
 
 	}

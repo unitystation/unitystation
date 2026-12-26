@@ -12,6 +12,7 @@ using US13.HealthV2.Living.BodyParts;
 using US13.HealthV2.Living.PolymorphicSystems.Bodypart;
 using US13.Managers.UpdateManager;
 using US13.Systems;
+using US13.Systems.ChemistryEffects;
 using US13.Systems.Explosions;
 using US13.Systems.Inventory;
 using Util;
@@ -24,19 +25,15 @@ namespace US13.HealthV2.Living
 		[SerializeReference] [SelectImplementation(typeof(IBodyPartBehavior))]
 		public List<IBodyPartBehavior> Behaviors = new();
 
-		// Retained for serialized prefabs. LivingHealthMasterBase owns the health tick rate.
+		public List<BodyPartBehavior> DirtyBehaviors = new();
+		private readonly List<int> dirtyIndexes = new();
+
 		[HideInInspector] public float SecondsUntilNextTick = 1f;
 		private bool initialized;
 		private bool systemsSetUp;
 		private LivingHealthMasterBase attachedHealth;
 		private readonly List<IBodyPartBehavior> attachedBehaviors = new();
 		private readonly HashSet<IBodyPartBehavior> enabledBehaviors = new();
-		private string ticket;
-		private int clientNetworkGeneration;
-
-		private bool HasNetworkState => Enumerable.OfType<BodyPartBehavior>(Behaviors).Any(behavior => behavior.CaptureNetworkState() != null);
-
-		private readonly Dictionary<int, string> lastSentStates = new();
 
 		private void Awake()
 		{
@@ -93,7 +90,6 @@ namespace US13.HealthV2.Living
 			if (attachedHealth != null) OnRemovedFromBody(attachedHealth);
 			var part = GetComponent<BodyPart>();
 			if (part != null && part.HealthMaster != null) part.BodyPartRemoveHealthMaster();
-			StopNetworking();
 			foreach (IBodyPartBehavior behavior in Behaviors)
 			{
 				if (behavior != null) InvokeBehavior(behavior, behavior.OnBehaviorDestroyed);
@@ -102,10 +98,14 @@ namespace US13.HealthV2.Living
 
 		private static void InvokeBehavior(IBodyPartBehavior behavior, Action callback)
 		{
-			try { callback(); }
+			try
+			{
+				callback();
+			}
 			catch (Exception exception)
 			{
-				Loggy.Error($"Error on body part behavior {behavior.GetType().Name} ({callback.Method.Name}):\n{exception}");
+				Loggy.Error(
+					$"Error on body part behavior {behavior.GetType().Name} ({callback.Method.Name}):\n{exception}");
 			}
 		}
 
@@ -125,6 +125,16 @@ namespace US13.HealthV2.Living
 				if (i >= attachedBehaviors.Count) continue;
 				IBodyPartBehavior behavior = attachedBehaviors[i];
 				if (IsEnabled(behavior)) InvokeBehavior(behavior, behavior.ImplantPeriodicUpdate);
+			}
+		}
+
+		public void MarkDirty(BodyPartBehavior BodyPartBehavior)
+		{
+			if (BodyPartBehavior.isDirty == false)
+			{
+				DirtyBehaviors.Add(BodyPartBehavior);
+				BodyPartBehavior.isDirty = true;
+				this.netIdentity.isDirty = true;
 			}
 		}
 
@@ -156,11 +166,13 @@ namespace US13.HealthV2.Living
 				if (behavior is IBodyPartComponentBase provider)
 					InvokeBehavior(behavior, () => provider.BindSystem(livingHealth));
 			}
+
 			foreach (IBodyPartBehavior behavior in attachedBehaviors)
 			{
 				if (behavior is IBodyPartComponentBase)
 					InvokeBehavior(behavior, () => behavior.OnAddedToBody(livingHealth));
 			}
+
 			SetUpSystems();
 			foreach (IBodyPartBehavior behavior in attachedBehaviors)
 			{
@@ -186,6 +198,7 @@ namespace US13.HealthV2.Living
 				if (behavior is not IBodyPartComponentBase)
 					InvokeBehavior(behavior, () => behavior.OnRemovedFromBody(livingHealth, source));
 			}
+
 			// Consumers and systems can still use provider associations during removal.
 			var part = GetComponent<BodyPart>();
 			if (part != null) part.NotifySystemsRemoved(livingHealth);
@@ -194,6 +207,7 @@ namespace US13.HealthV2.Living
 				if (behavior is IBodyPartComponentBase)
 					InvokeBehavior(behavior, () => behavior.OnRemovedFromBody(livingHealth, source));
 			}
+
 			attachedBehaviors.Clear();
 			systemsSetUp = false;
 		}
@@ -224,18 +238,12 @@ namespace US13.HealthV2.Living
 		{
 			base.OnStartServer();
 			Initialize();
-			ticket = $"body-part-behaviors/{netId}/{ComponentIndex}";
-			if (!HasNetworkState) return;
-			RpcMessageQueue.Instance.RegisterHandler(ticket, CaptureForConnection);
-			UpdateManager.Add(PublishNetworkState, 0.1f);
 		}
 
 		public override void OnStartClient()
 		{
 			base.OnStartClient();
 			Initialize();
-			clientNetworkGeneration++;
-			ticket = $"body-part-behaviors/{netId}/{ComponentIndex}";
 			// Host clients share their behavior instances with the server.
 			if (isServer)
 			{
@@ -243,18 +251,11 @@ namespace US13.HealthV2.Living
 				{
 					effect.SyncOnPlayer(effect.OnPlayerID, effect.OnPlayerID);
 				}
-				return;
 			}
-
-			RpcMessageQueue.Instance.Subscribe(ticket + "/events", ApplyEvent);
-			if (!HasNetworkState) return;
-			RpcMessageQueue.Instance.Subscribe(ticket, ApplySnapshot);
-			RequestInitialState(clientNetworkGeneration).Forget();
 		}
 
 		public override void OnStopClient()
 		{
-			clientNetworkGeneration++;
 			if (ClientSynchronisedEffectsManager.Instance != null)
 			{
 				foreach (IClientSynchronisedEffect effect in Enumerable.OfType<IClientSynchronisedEffect>(Behaviors))
@@ -262,129 +263,83 @@ namespace US13.HealthV2.Living
 					effect.ImplementationSyncOnPlayer(effect.OnPlayerID, NetId.Empty);
 				}
 			}
-			StopNetworking();
 			base.OnStopClient();
 		}
 
-		public override void OnStopServer()
-		{
-			StopNetworking();
-			base.OnStopServer();
-		}
 
-		private void StopNetworking()
-		{
-			UpdateManager.Remove(CallbackType.PERIODIC_UPDATE, PublishNetworkState);
-			if (ticket == null || RpcMessageQueue.Instance == null) return;
-			RpcMessageQueue.Instance.UnregisterHandler(ticket);
-			RpcMessageQueue.Instance.Unsubscribe(ticket, ApplySnapshot);
-			RpcMessageQueue.Instance.Unsubscribe(ticket + "/events", ApplyEvent);
-			lastSentStates.Clear();
-		}
 
-		private async UniTaskVoid RequestInitialState(int generation)
-		{
-			QueuedMessage result = await RpcMessageQueue.Instance.Queue(ticket);
-			if (this != null && generation == clientNetworkGeneration && result.Status == MessageStatus.Success)
-				ApplySnapshot(result.ValueFromJson);
-		}
 
-		private string CaptureForConnection(NetworkConnection connection)
+		public override void OnSerialize(NetworkWriter writer, bool initialState) //TODO Make it not index based so we can support adding and removing
 		{
-			if (connection == null || !netIdentity.observers.ContainsKey(connection.connectionId))
+
+			if (initialState)
 			{
-				throw new InvalidOperationException("The requested body part is not observed by this connection.");
-			}
-			return CaptureSnapshot(connection == netIdentity.connectionToClient);
-		}
-
-		private string CaptureSnapshot(bool isOwner)
-		{
-			var snapshot = new Snapshot();
-			for (var i = 0; i < Behaviors.Count; i++)
-			{
-				if (Behaviors[i] is not BodyPartBehavior behavior) continue;
-				if (behavior.OwnerOnlyNetworkState && !isOwner) continue;
-				string state = behavior.CaptureNetworkState();
-				if (state != null) snapshot.States.Add(new BehaviorState { Index = i, Json = state });
-			}
-
-			return JsonUtility.ToJson(snapshot);
-		}
-
-		private void PublishNetworkState()
-		{
-			string observerState = null;
-			string ownerState = null;
-			foreach (NetworkConnectionToClient observer in netIdentity.observers.Values)
-			{
-				if (observer is LocalConnectionToClient) continue;
-				string json = observer == netIdentity.connectionToClient ? ownerState ??= CaptureSnapshot(true) : observerState ??= CaptureSnapshot(false);
-				if (lastSentStates.TryGetValue(observer.connectionId, out string previous) && previous == json) continue;
-				lastSentStates[observer.connectionId] = json;
-				RpcMessageQueue.Instance.Publish(ticket, json, observer);
-			}
-		}
-
-		private void ApplySnapshot(string json)
-		{
-			if (this == null) return;
-			var snapshot = JsonUtility.FromJson<Snapshot>(json);
-			foreach (BehaviorState state in snapshot.States)
-			{
-				if (state.Index >= 0 && state.Index < Behaviors.Count &&
-				    Behaviors[state.Index] is BodyPartBehavior behavior)
+				for (int i = 0; i < Behaviors.Count; i++)
 				{
-					behavior.ApplyNetworkState(state.Json);
+					if (Behaviors[i] is BodyPartBehavior b && b.NetworkedData != null) dirtyIndexes.Add(i);
 				}
 			}
-		}
-
-		public void SendEvent(BodyPartBehavior behavior, string eventName, string payload, NetworkConnection recipient)
-		{
-			if (!isServer || recipient == null) return;
-			if (recipient is LocalConnectionToClient)
+			else
 			{
-				behavior.OnNetworkEvent(eventName, payload);
-				return;
+				foreach (var b in DirtyBehaviors)
+				{
+					int i = Behaviors.IndexOf(b);
+					if (i >= 0 && b.NetworkedData != null) dirtyIndexes.Add(i);
+					b.isDirty = false;
+				}
+				DirtyBehaviors.Clear();
 			}
 
-			var message = new BehaviorEvent
+			writer.WriteUShort((ushort) dirtyIndexes.Count);
+			foreach (int i in dirtyIndexes)
 			{
-				Index = Behaviors.IndexOf(behavior),
-				Name = eventName, Payload = payload
-			};
-			RpcMessageQueue.Instance.Publish(ticket + "/events", JsonUtility.ToJson(message), recipient);
-		}
-
-		private void ApplyEvent(string json)
-		{
-			var message = JsonUtility.FromJson<BehaviorEvent>(json);
-			if (message.Index >= 0 && message.Index < Behaviors.Count && Behaviors[message.Index] is BodyPartBehavior behavior)
-			{
-				behavior.OnNetworkEvent(message.Name, message.Payload);
+				WriteEntry(writer, i, (BodyPartBehavior) Behaviors[i]);
 			}
 		}
 
-		[Serializable]
-		private class Snapshot
+		private static void WriteEntry(NetworkWriter writer, int index, BodyPartBehavior behavior)
 		{
-			public List<BehaviorState> States = new();
+			writer.WriteUShort((ushort) index);
+
+			// length prefix, patched afterwards, so a mismatched ReadState can't desync the rest
+			int lengthPos = writer.Position;
+			writer.WriteInt(0);
+			int start = writer.Position;
+
+			behavior.WriteState(writer);
+
+			int end = writer.Position;
+			writer.Position = lengthPos;
+			writer.WriteInt(end - start);
+			writer.Position = end;
 		}
 
-		[Serializable]
-		private class BehaviorState
+		public override void OnDeserialize(NetworkReader reader, bool initialState)
 		{
-			public int Index;
-			public string Json;
+			int count = reader.ReadUShort();
+
+			for (int n = 0; n < count; n++)
+			{
+				int index = reader.ReadUShort();
+				int length = reader.ReadInt();
+				int end = reader.Position + length;
+
+				if (index >= Behaviors.Count || Behaviors[index] is not BodyPartBehavior behavior)
+				{
+					Loggy.Error($"{name}: network state for unknown behavior index {index}");
+					reader.Position = end;
+					continue;
+				}
+
+				// before ReadState replaces the object; first update ever has no old state
+				var old = behavior.NetworkedData;
+				behavior.ReadState(reader);
+				reader.Position = end; // always land exactly after this entry
+
+				if (old != null) behavior.ApplyNetworkState(old);
+			}
 		}
 
-		[Serializable]
-		private class BehaviorEvent
-		{
-			public int Index;
-			public string Name;
-			public string Payload;
-		}
+
 	}
 }
