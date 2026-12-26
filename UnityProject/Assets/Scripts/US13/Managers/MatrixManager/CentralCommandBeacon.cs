@@ -11,7 +11,15 @@ namespace US13.Managers.MatrixManager
 		void Start()
 		{
 			CentComm = GameManager.Instance.GetComponent<CentComm>();
-			CentComm.CentCommGuidanceBuoy = CentCommGuidanceBuoy;
+			CentComm.GuidanceBeacon = this;
+		}
+
+		private void OnDestroy()
+		{
+			if (CentComm != null && CentComm.GuidanceBeacon == this)
+			{
+				CentComm.GuidanceBeacon = null;
+			}
 		}
 	}
 }

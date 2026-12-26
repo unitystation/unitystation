@@ -184,13 +184,13 @@ namespace US13.Tilemaps.Behaviours.Objects
 		private IFireExposable[] fireExposables;
 
 		[SerializeField] private PrefabTracker prefabTracker;
-		public PrefabTracker PrefabTracker => prefabTracker;
+		public                   PrefabTracker PrefabTracker => prefabTracker;
 
 		private ElectricalOIinheritance electricalData;
-		public ElectricalOIinheritance ElectricalData => electricalData;
+		public  ElectricalOIinheritance ElectricalData => electricalData;
 
 		private PipeData pipeData;
-		public PipeData PipeData => pipeData;
+		public  PipeData PipeData => pipeData;
 
 		private CheckedComponent<UniversalObjectPhysics> objectPhysics = new CheckedComponent<UniversalObjectPhysics>();
 
@@ -213,7 +213,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 
 		public bool Active { get; private set; } = true;
 
-		private ItemStorage ItemStorage;
+		private ItemStorage        ItemStorage;
 		private DynamicItemStorage DynamicItemStorage;
 
 
@@ -221,8 +221,8 @@ namespace US13.Tilemaps.Behaviours.Objects
 
 		protected virtual void Awake()
 		{
-			ItemStorage = this.GetCachedComponent<ItemStorage>();
-			DynamicItemStorage = this.GetCachedComponent<DynamicItemStorage>();
+			ItemStorage         = this.GetCachedComponent<ItemStorage>();
+			DynamicItemStorage  = this.GetCachedComponent<DynamicItemStorage>();
 			LocalPositionServer = TransformState.HiddenPos;
 			if (transform.parent) //clients dont have this set yet
 			{
@@ -231,10 +231,10 @@ namespace US13.Tilemaps.Behaviours.Objects
 			}
 
 			objectPhysics.ResetComponent(this);
-			matrixRotationHooks = GetComponents<IMatrixRotation>();
+			RefreshMatrixRotationHooks();
 			matrixRotation90Hooks = GetComponents<IMatrixRotation90>();
-			fireExposables = GetComponents<IFireExposable>();
-			CurrentsortingGroup = GetComponent<SortingGroup>();
+			fireExposables        = GetComponents<IFireExposable>();
+			CurrentsortingGroup   = GetComponent<SortingGroup>();
 
 			if (Manager3D.Is3D && GameData.IsHeadlessServer == false)
 			{
@@ -334,7 +334,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 				{
 					var relationship = sameMatrixRelationships[i];
 					Loggy.Trace().Format("Cancelling spatial relationship {0} because {1} is despawning.",
-						Category.SpatialRelationship, relationship, this);
+					                     Category.SpatialRelationship, relationship, this);
 					SpatialRelationship.SpatialRelationship.ServerEnd(relationship);
 				}
 			}
@@ -345,7 +345,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 				{
 					var relationship = crossMatrixRelationships[i];
 					Loggy.Trace().Format("Cancelling spatial relationship {0} because {1} is despawning.",
-						Category.SpatialRelationship, relationship, this);
+					                     Category.SpatialRelationship, relationship, this);
 					SpatialRelationship.SpatialRelationship.ServerEnd(relationship);
 				}
 			}
@@ -386,7 +386,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 			if (objectPhysics.HasComponent && objectPhysics.Component.MappingIntangible) return;
 			if (LocalPosition == value && overRideCheck == false)
 				return;
-			bool appeared = LocalPosition == TransformState.HiddenPos && value != TransformState.HiddenPos;
+			bool appeared    = LocalPosition == TransformState.HiddenPos && value != TransformState.HiddenPos;
 			bool disappeared = LocalPosition != TransformState.HiddenPos && value == TransformState.HiddenPos;
 
 
@@ -429,7 +429,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 			networkedMatrixNetId = newNetworkedMatrixNetID;
 			if (isOwned && isServer == false) return;
 			NetworkedMatrix.InvokeWhenInitialized(networkedMatrixNetId,
-				FinishNetworkedMatrixRegistration); //note: we dont actually wait for init here anymore
+			                                      FinishNetworkedMatrixRegistration); //note: we dont actually wait for init here anymore
 		}
 
 		public void TryChangeMatrix(NetworkedMatrix networkedMatrix)
@@ -453,11 +453,12 @@ namespace US13.Tilemaps.Behaviours.Objects
 			if (networkedMatrix == null) return;
 			//if we had any spin rotation, preserve it,
 			//otherwise all objects should always have upright local rotation
-			var rotation = transform.localRotation;
+			var  rotation        = transform.localRotation;
 			bool hadSpinRotation = Quaternion.Angle(transform.localRotation, Quaternion.identity) > 5;
 
 			var newObjectLayer = networkedMatrix.GetComponentInChildren<ObjectLayer>();
-			if (objectLayer != newObjectLayer)
+			bool objectLayerChanged = objectLayer != newObjectLayer;
+			if (objectLayerChanged)
 			{
 				if (objectLayer)
 				{
@@ -494,8 +495,11 @@ namespace US13.Tilemaps.Behaviours.Objects
 				transform.localPosition = WorldCashed.ToLocal(objectLayer.Matrix);
 			}
 
-			UpdatePositionClient();
-			UpdatePositionServer();
+			var localPosition = transform.localPosition.RoundToInt();
+			ClientSetLocalPosition(localPosition);
+			// A new layer needs registration even when the local tile is unchanged.
+			// The server setter also checks relationships, so do that only once.
+			ServerSetLocalPosition(localPosition, objectLayerChanged);
 
 			OnParentChangeComplete.Invoke();
 
@@ -593,6 +597,45 @@ namespace US13.Tilemaps.Behaviours.Objects
 			ServerSetLocalPosition(TransformState.HiddenPos);
 		}
 
+		/// <summary>
+		/// Rebinds continuous rotation hooks when an object's rotation mode changes.
+		/// Most objects only need the cardinal event and should not be visited every frame.
+		/// </summary>
+		public void RefreshMatrixRotationHooks()
+		{
+			var movement = Matrix != null ? Matrix.MatrixMove?.NetworkedMatrixMove : null;
+			if (movement != null && matrixRotationHooks != null && matrixRotationHooks.Length > 0)
+			{
+				movement.OnRotate -= OnRotate;
+			}
+
+			var hooks = GetComponents<IMatrixRotation>();
+			int count = 0;
+			foreach (var hook in hooks)
+			{
+				if (!(hook is IMatrixRotationSettings settings) || settings.RequiresContinuousRotation)
+				{
+					hooks[count++] = hook;
+				}
+			}
+
+			if (count == 0)
+			{
+				matrixRotationHooks = Array.Empty<IMatrixRotation>();
+			}
+			else
+			{
+				if (count != hooks.Length) Array.Resize(ref hooks, count);
+				matrixRotationHooks = hooks;
+			}
+
+			if (movement != null && matrixRotationHooks.Length > 0)
+			{
+				movement.OnRotate += OnRotate;
+				OnRotate();
+			}
+		}
+
 		private void OnRotate()
 		{
 			try
@@ -633,15 +676,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 
 		public void UpdatePositionServer()
 		{
-
-			var prevPosition = LocalPositionServer;
-			ServerSetLocalPosition(transform.localPosition.RoundToInt(), true);
-			if (CustomNetworkManager.IsServer == false) return;
-			if (prevPosition != LocalPositionServer)
-			{
-				OnLocalPositionChangedServer.Invoke(LocalPositionServer);
-				CheckSameMatrixRelationships();
-			}
+			ServerSetLocalPosition(transform.localPosition.RoundToInt());
 		}
 
 		public void UpdatePositionClient()
@@ -733,7 +768,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 					{
 						Loggy.Trace().Format("Switching spatial relationship {0} to cross matrix because" +
 						                     " objects moved to different matrices.", Category.SpatialRelationship,
-							switched);
+						                     switched);
 						RemoveSameMatrixRelationship(switched);
 						AddCrossMatrixRelationship(switched);
 					}
@@ -749,7 +784,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 			}
 
 			Loggy.Trace().Format("Adding same matrix relationship {0} on {1}",
-				Category.SpatialRelationship, toAdd, this);
+			                     Category.SpatialRelationship, toAdd, this);
 			sameMatrixRelationships.Add(toAdd);
 		}
 
@@ -760,12 +795,12 @@ namespace US13.Tilemaps.Behaviours.Objects
 			if (!toAdd.IsLeader(this))
 			{
 				Loggy.Trace().Format("Not adding cross matrix relationship {0} on {1} because {1} is not the leader",
-					Category.SpatialRelationship, toAdd, this);
+				                     Category.SpatialRelationship, toAdd, this);
 				return;
 			}
 
 			Loggy.Trace().Format("Adding cross matrix relationship {0} on {1}",
-				Category.SpatialRelationship, toAdd, this);
+			                     Category.SpatialRelationship, toAdd, this);
 
 			if (crossMatrixRelationships == null)
 			{
@@ -780,7 +815,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 		{
 			if (sameMatrixRelationships == null) return;
 			Loggy.Trace().Format("Removing same matrix relationship {0} from {1}",
-				Category.SpatialRelationship, toRemove, this);
+			                     Category.SpatialRelationship, toRemove, this);
 			sameMatrixRelationships.Remove(toRemove);
 			if (sameMatrixRelationships.Count == 0)
 			{
@@ -792,7 +827,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 		{
 			if (crossMatrixRelationships == null) return;
 			Loggy.Trace().Format("Removing cross matrix relationship {0} from {1}",
-				Category.SpatialRelationship, toRemove, this);
+			                     Category.SpatialRelationship, toRemove, this);
 			crossMatrixRelationships.Remove(toRemove);
 			if (crossMatrixRelationships.Count == 0)
 			{
@@ -854,7 +889,8 @@ namespace US13.Tilemaps.Behaviours.Objects
 					foreach (var switched in toSwitch)
 					{
 						Loggy.Trace().Format("Switching spatial relationship {0} to same matrix because" +
-						                     " objects moved to the same matrix.", Category.SpatialRelationship, switched);
+						                     " objects moved to the same matrix.", Category.SpatialRelationship,
+						                     switched);
 						RemoveCrossMatrixRelationship(switched);
 						AddSameMatrixRelationship(switched);
 					}
@@ -940,6 +976,7 @@ namespace US13.Tilemaps.Behaviours.Objects
 		{
 			if (Manager3D.Is3D) return;
 			if (CurrentsortingGroup == null) return;
+			if (CurrentsortingGroup.sortingOrder == newLayerId) return;
 			CurrentsortingGroup.sortingOrder = newLayerId;
 		}
 
@@ -947,7 +984,10 @@ namespace US13.Tilemaps.Behaviours.Objects
 		{
 			if (Manager3D.Is3D) return;
 			if (CurrentsortingGroup == null) return;
-			CurrentsortingGroup.sortingLayerID = newLayerId;
+			if (CurrentsortingGroup.sortingLayerID != newLayerId)
+			{
+				CurrentsortingGroup.sortingLayerID = newLayerId;
+			}
 			if (BoolReorderSorting)
 			{
 				ReorderSorting();

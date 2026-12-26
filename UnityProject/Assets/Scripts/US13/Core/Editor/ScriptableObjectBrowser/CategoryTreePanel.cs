@@ -16,7 +16,7 @@ namespace US13.Core.Editor.ScriptableObjectBrowser
 		private readonly TypeDiscoveryService discovery;
 		private readonly Action onFilterChanged;
 
-		private TreeViewState treeViewState;
+		private TreeViewState<int> treeViewState;
 		private CategoryTreeView treeView;
 		private bool needsReload;
 
@@ -26,7 +26,7 @@ namespace US13.Core.Editor.ScriptableObjectBrowser
 			this.discovery = discovery;
 			this.onFilterChanged = onFilterChanged;
 
-			treeViewState = new TreeViewState();
+			treeViewState = new TreeViewState<int>();
 			treeView = new CategoryTreeView(treeViewState, discovery);
 			treeView.SelectByFullPath(state.SelectedNamespaceFilter);
 		}

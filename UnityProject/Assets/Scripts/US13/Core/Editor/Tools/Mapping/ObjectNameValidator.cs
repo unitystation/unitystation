@@ -188,15 +188,15 @@ namespace Core.Editor.Tools.Mapping
 
 			if (type == typeof(AirController))
 			{
-				gameObjects = new List<GameObject>(FindObjectsOfType<AirController>().Select(entity => entity.gameObject));
+				gameObjects = new List<GameObject>(FindObjectsByType<AirController>(FindObjectsSortMode.InstanceID).Select(entity => entity.gameObject));
 			}
 			else if (type == typeof(AirVent))
 			{
-				gameObjects = new List<GameObject>(FindObjectsOfType<AirVent>().Select(entity => entity.gameObject));
+				gameObjects = new List<GameObject>(FindObjectsByType<AirVent>(FindObjectsSortMode.InstanceID).Select(entity => entity.gameObject));
 			}
 			else if (type == typeof(Scrubber))
 			{
-				gameObjects = new List<GameObject>(FindObjectsOfType<Scrubber>().Select(entity => entity.gameObject));
+				gameObjects = new List<GameObject>(FindObjectsByType<Scrubber>(FindObjectsSortMode.InstanceID).Select(entity => entity.gameObject));
 			}
 		}
 

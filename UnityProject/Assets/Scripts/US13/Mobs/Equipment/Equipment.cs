@@ -167,7 +167,6 @@ namespace US13.Mobs.Equipment
 		public string GetPlayerNameByEquipment()
 		{
 			string HighestIdentity = "Unknown";
-			bool? isPDA = null;
 
 			var clearanceObjects = ClearanceRestricted.GrabClearanceObject(script.gameObject);
 			foreach (var clearanceObject in clearanceObjects)

@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using Logs;
 using Mirror;
-using Newtonsoft.Json;
 using US13.Managers;
 
 namespace US13.Messages.Server.JoinedViewer
@@ -17,7 +16,7 @@ namespace US13.Messages.Server.JoinedViewer
 		{
 			try
 			{
-				GameConfig config = JsonConvert.DeserializeObject<GameConfig>(msg.GameConfigSeralized);
+				GameConfig config = GameConfig.FromJson(msg.GameConfigSeralized);
 				GameConfigManager.Instance.SetGameConfig(config);
 				Loggy.Info("Server updated gameConfig recently, and new config has been set.");
 			}

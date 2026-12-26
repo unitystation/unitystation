@@ -12,11 +12,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c576ac449c2d45d99890dcfa21598645, type: 3}
   m_Name: AlienPlating
   m_EditorClassIdentifier: 
+  _PreviewSprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: a940531a085a1c6408d483cf41bb7c67, type: 3}
+  Sprites: []
+  spriteSheet:
+    Texture: {fileID: 0}
+    Sprites: []
+    EquippedData: {fileID: 0}
+  spriteSheets: []
+  connectCategory: 4
+  connectType: 0
+  texturePath: 
+  Blacklist: []
+  WhiteList: []
+  AnimationSpeed: 1
+  AnimationStartTime: 0
+  randomizeStartTime: 0
+  TileAnimationFlags: 0
   <ForeverID>k__BackingField: bf00030d5d48846b7b2b0069a248f022
   displayName: plating
   description: 
   LayerType: 4
   TileType: 7
+  tileTraits:
+  - {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557, type: 2}
   RequiredTiles: []
   Mass: 1
   floorTileSounds: {fileID: 11400000, guid: b6656d824eea91648b8ada5f88db78ca, type: 2}
@@ -28,7 +47,7 @@ MonoBehaviour:
   mineable: 0
   miningTime: 5
   miningHardness: 1
-  constructable: 0
+  constructable: 1
   RadiationPassability: 1
   ThermalConductivity: 0.05
   HeatCapacity: 10000
@@ -77,6 +96,5 @@ MonoBehaviour:
       m_SubObjectType: 
       m_EditorAssetChanged: 0
   SoundOnDestroy: []
-  sprite: {fileID: 21300000, guid: a940531a085a1c6408d483cf41bb7c67, type: 3}
   CanBeHighlightedThroughScanners: 0
   HighlightObject: {fileID: 0}

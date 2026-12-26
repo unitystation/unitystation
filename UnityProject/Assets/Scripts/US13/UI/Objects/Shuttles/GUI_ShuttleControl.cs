@@ -140,7 +140,7 @@ namespace US13.UI.Objects.Shuttles
 
 
 
-			if (matrixMove.NetworkedMatrixMove.RCSModeActive)
+			if (matrixMove.NetworkedMatrixMove.RCSModeActive && !matrixMove.NetworkedMatrixMove.AutopilotControlsStep)
 			{
 				if (Validations.CanApply(matrixMove.NetworkedMatrixMove.playerControllingRcs, Provider, NetworkSide.Server) == false)
 				{
@@ -200,7 +200,7 @@ namespace US13.UI.Objects.Shuttles
 		/// todo: move, make it an util method
 		public static List<GameObject> GetObjectsOf<T>(Func<T, bool> condition = null) where T : Behaviour
 		{
-			var foundBehaviours = FindObjectsOfType<T>();
+			var foundBehaviours = FindObjectsByType<T>(FindObjectsSortMode.InstanceID);
 			var foundObjects = new List<GameObject>();
 			foreach (var foundBehaviour in foundBehaviours)
 			{
@@ -270,7 +270,7 @@ namespace US13.UI.Objects.Shuttles
 		public void ToggleEngine(bool engineState)
 		{
 			shuttleConsole.EngineOn = engineState;
-			if (engineState && shuttleConsole.shuttleConsoleState != ShuttleConsoleState.Off && matrixMove.NetworkedMatrixMove.RCSModeActive == false)
+			if (shuttleConsole.CanDriveEngines && matrixMove.NetworkedMatrixMove.RCSModeActive == false)
 			{
 				SetSpeed(EngineSlider.Element.value);
 				SetLeftAndRightThrusters(Wheel.degrees);

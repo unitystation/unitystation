@@ -80,7 +80,7 @@ namespace US13.Items.Others
 
 		public GameObject FindDisc()
 		{
-			var NukeDisks = FindObjectsOfType<NukeDiskScript>();
+			var NukeDisks = FindObjectsByType<NukeDiskScript>(FindObjectsSortMode.InstanceID);
 
 			foreach (var nukeDisk in NukeDisks)
 			{

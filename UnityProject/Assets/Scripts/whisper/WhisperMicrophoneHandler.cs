@@ -97,7 +97,7 @@ namespace whisper
 
 			if (ChatUI.Instance.Showing)
 			{
-				ChatUI.Instance.InputFieldChat.text += text;
+				ChatUI.Instance.AppendSpeech(text);
 				return;
 			}
 

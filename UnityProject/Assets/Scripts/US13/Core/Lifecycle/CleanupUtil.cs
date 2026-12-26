@@ -364,19 +364,19 @@ namespace US13.Core.Lifecycle
 			ChatBubbleManager.Instance.Clear();
 			MindManager.Instance?.minds?.Clear();
 
-			foreach (var a in GameObject.FindObjectsOfType<AdminPlayerEntry>(true))
+			foreach (var a in UnityEngine.Object.FindObjectsByType<AdminPlayerEntry>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
 			{
 				a.pendingMsgNotification = null;
 			}
 
-			foreach (var a in GameObject.FindObjectsOfType<UI_ItemSlot>(true))
+			foreach (var a in UnityEngine.Object.FindObjectsByType<UI_ItemSlot>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
 			{
 				a.Image?.ClearAll(null,true);
 			}
 
 			UI_ItemImage.UI_ItemImages.Clear();
 
-			foreach (var a in GameObject.FindObjectsOfType<UI_SlotManager>(true))
+			foreach (var a in UnityEngine.Object.FindObjectsByType<UI_SlotManager>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
 			{
 				a.OpenSlots.Clear();
 			}
@@ -410,7 +410,7 @@ namespace US13.Core.Lifecycle
 		/// </summary>
 		public static void RoundStartCleanup()
 		{
-			foreach (var a in UnityEngine.GameObject.FindObjectsOfType<UIAction>(true))
+			foreach (var a in UnityEngine.Object.FindObjectsByType<UIAction>(FindObjectsInactive.Include, FindObjectsSortMode.InstanceID))
 			{
 				if ((a.iAction is global::US13.Actions.ItemActionButton) && (a.iAction as global::US13.Actions.ItemActionButton == null || (a.iAction as global::US13.Actions.ItemActionButton).CurrentlyOn == null))
 				{

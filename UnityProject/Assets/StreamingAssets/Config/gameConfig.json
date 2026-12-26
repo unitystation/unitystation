@@ -14,9 +14,11 @@
     "ShuttleDepartTime": 180,
     "GibbingAllowed": true,
     "ShuttleGibbingAllowed": true,
-    "ExplosionStepTimeInSeconds": 0.14
+    "ExplosionStepTimeInSeconds": 0.14,
+    "PowerGeneratorFluctuationAllowed": true
   },
   "Gameplay.Shuttles": {
+    "AllowShuttleAutopilotFreeMovementFallback": true,
     "MinimumThrustStrengthToKnockdownPlayers": 0.85,
     "MaximumKnockDownTimeFromThrusters": 5.0,
     "ThrusterKnockdownImmunityCooldown": 5.0

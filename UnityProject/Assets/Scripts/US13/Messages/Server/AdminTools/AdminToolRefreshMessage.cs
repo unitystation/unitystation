@@ -34,7 +34,7 @@ namespace US13.Messages.Server.AdminTools
 			LoadNetworkObject(msg.Recipient);
 			var adminPageData = JsonConvert.DeserializeObject<AdminPageRefreshData>(msg.JsonData);
 
-			var pages = GameObject.FindObjectsOfType<AdminPage>();
+			var pages = UnityEngine.Object.FindObjectsByType<AdminPage>(FindObjectsSortMode.InstanceID);
 			foreach (var g in pages)
 			{
 				g.GetComponent<AdminPage>().OnPageRefresh(adminPageData);

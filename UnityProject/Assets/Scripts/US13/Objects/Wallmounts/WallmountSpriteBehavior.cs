@@ -28,6 +28,9 @@ namespace US13.Objects.Wallmounts
 		private static LightingSystem lightingSystem;
 		private int lastVisibilityFrame = -1;
 
+		private LightingSystem LightingSystemRef;
+		private Camera2DFollow camera2DFollowRef;
+
 		private static LightingSystem GetLightingSystem()
 		{
 			if (lightingLookupFrame == Time.frameCount) return lightingSystem;
@@ -61,24 +64,36 @@ namespace US13.Objects.Wallmounts
 				return;
 			}
 
-			var currentLightingSystem = GetLightingSystem();
 			// Cameras can be absent or replaced while scenes and the local player are being initialized.
-			if (currentLightingSystem == null) return;
+			if (!LightingSystemRef)
+			{
+				LightingSystemRef = GetLightingSystem();
+				if (LightingSystemRef == null) return;
+			}
 
 			bool visible;
 			// If the lighting system is disabled, we're probably a ghost or have the dev spawner open.
-			if (!currentLightingSystem.enabled)
+			if (LightingSystemRef.enabled == false)
 			{
 				visible = true;
 			}
 			else
 			{
-				// recalculate if it is facing the player
-				var followControl = Camera2DFollow.followControl;
-				if (followControl == null || followControl.target == null) return;
+				if (CamRecalculateIfFacingThePlayer() == false) return;
 				visible = wallmountBehavior.IsFacingPosition(Camera2DFollow.followControl.transform.position);
 			}
-			SetAlpha(visible ?1 : 0f);
+			SetAlpha(visible ? 1 : 0f);
+		}
+
+		private bool CamRecalculateIfFacingThePlayer()
+		{
+			if (camera2DFollowRef)
+			{
+				return camera2DFollowRef.target != null;
+			}
+
+			camera2DFollowRef = Camera2DFollow.followControl;
+			return camera2DFollowRef != null && camera2DFollowRef.target != null;
 		}
 
 		protected virtual void SetAlpha(float alpha)

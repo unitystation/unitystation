@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 using US13.Objects;
 using US13.Tilemaps.Behaviours.Layers;
 using US13.Tilemaps.Behaviours.Objects;
@@ -14,9 +15,6 @@ namespace US13.Tilemaps.Utils
 		private readonly ChunkedTileMap<List<RegisterTile>> objects = new ChunkedTileMap<List<RegisterTile>>();
 
 		private static readonly List<RegisterTile> EmptyList = new List<RegisterTile>();
-
-		//permanent list to avoid the usage of ienumerators
-		private readonly List<RegisterTile> tempRegisterTiles = new List<RegisterTile>();
 
 		//20x20 = 400 tiles in chunk
 		private const int ChunkSize = 20;
@@ -121,14 +119,15 @@ namespace US13.Tilemaps.Utils
 
 		public void InvokeOnObjects(IRegisterTileAction action, Vector3Int localPosition)
 		{
-			tempRegisterTiles.Clear();
-			tempRegisterTiles.AddRange(Get(localPosition));
+			//Own list per call, a shared field gets overwritten if an action calls this method again
+			using var pool = ListPool<RegisterTile>.Get(out var registerTiles);
+			registerTiles.AddRange(Get(localPosition));
 
-			for (int i = tempRegisterTiles.Count - 1; i >= 0; i--)
+			for (int i = registerTiles.Count - 1; i >= 0; i--)
 			{
-				if (tempRegisterTiles[i] != null) //explosions can delete many objects in this tile!
+				if (registerTiles[i] != null) //explosions can delete many objects in this tile!
 				{
-					action.Invoke(tempRegisterTiles[i]);
+					action.Invoke(registerTiles[i]);
 				}
 			}
 		}

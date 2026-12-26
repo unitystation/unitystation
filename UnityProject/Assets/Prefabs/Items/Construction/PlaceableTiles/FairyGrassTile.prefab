@@ -24,6 +24,12 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 11400000, guid: 60d003740ca847241ba7371b4c983219,
         type: 2}
+    - target: {fileID: 2008855533471951948, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialPresentSpriteSet
+      value: 
+      objectReference: {fileID: 11400000, guid: 60d003740ca847241ba7371b4c983219,
+        type: 2}
     - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: waysToPlace.Array.size
@@ -47,9 +53,36 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
+      propertyPath: waysToPlace.Array.data[0].timeToPlace
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
       propertyPath: waysToPlace.Array.data[0].placeableOnlyOnTile
       value: 
-      objectReference: {fileID: 11400000, guid: 83855008e43a2674d8d6a006ce94326f,
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557,
+        type: 2}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.data[1]'
+      value: 
+      objectReference: {fileID: 11400000, guid: 006726278985403b9c6432779ce61539,
+        type: 2}
+    - target: {fileID: 3004788566835106784, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.data[2]'
+      value: 
+      objectReference: {fileID: 11400000, guid: c2ad87d1b0a72cec0a5fefb570c3d364,
         type: 2}
     - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
@@ -61,6 +94,18 @@ PrefabInstance:
       propertyPath: initialDescription
       value: A patch of odd, glowing blue grass.
       objectReference: {fileID: 0}
+    - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteLeftHand
+      value: 
+      objectReference: {fileID: 11400000, guid: 53373788be0f6f74fb8d06542a982028,
+        type: 2}
+    - target: {fileID: 5209370598559660201, guid: a435d5d64bc4b48baa27fecfcab9e111,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteRightHand
+      value: 
+      objectReference: {fileID: 11400000, guid: e49b3a2dd1dcc324cbd8eb24dad3455a,
+        type: 2}
     - target: {fileID: 5500876317600244887, guid: a435d5d64bc4b48baa27fecfcab9e111,
         type: 3}
       propertyPath: m_Sprite

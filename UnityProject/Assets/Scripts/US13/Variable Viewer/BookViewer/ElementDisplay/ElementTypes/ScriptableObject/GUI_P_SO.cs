@@ -207,8 +207,9 @@ namespace US13.Variable_Viewer.BookViewer.ElementDisplay.ElementTypes.Scriptable
 		{
 			try
 			{
-				foreach (var SO in SOListTracker.Instance.SOTrackers)
+				foreach (var reference in SOListTracker.Instance.SOTrackers)
 				{
+					var SO = reference.asset;
 					if (SO == null) continue;
 					var Type = ((object) SO).GetType();
 

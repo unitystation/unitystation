@@ -18,13 +18,14 @@ MonoBehaviour:
   recipeIconOverride: {fileID: 0}
   recipeDescription: 
   requiredIngredients:
-  - requiredAmount: 15
+  - requiredAmount: 1
     requiredItem: {fileID: 2663802320431471963, guid: 9ae38f6aa43b5cd4ba608cd31b462b24,
       type: 3}
   requiredReagents: []
-  requiredToolTraits: []
+  requiredToolTraits:
+  - {fileID: 11400000, guid: 5beae98557a654ea6acad86c309950af, type: 2}
   result:
   - {fileID: 7781396554342910705, guid: 6ec2cf5e4acf23543ba1612545d2fca4, type: 3}
   resultHandlers: []
-  isSimple: 0
+  isSimple: 1
   indexInSingleton: 0

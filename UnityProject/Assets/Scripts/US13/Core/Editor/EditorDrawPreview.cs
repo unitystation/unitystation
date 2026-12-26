@@ -27,17 +27,28 @@ public class MyObjectEditor : Editor
 		{
 			EditorApplication.projectWindowItemOnGUI -= DrawProjectItem;
 			EditorApplication.projectWindowItemOnGUI += DrawProjectItem;
+			Selection.selectionChanged += UpdateSelectedSprite;
+			EditorApplication.delayCall += UpdateSelectedSprite;
+			EditorApplication.projectChanged += ClearPreviewCache;
+			EditorApplication.playModeStateChanged += _ => ClearPreviewCache();
+			AssemblyReloadEvents.beforeAssemblyReload += ReleasePreviewResources;
+			EditorApplication.quitting += ReleasePreviewResources;
 		}
 	}
 
 
 	private static readonly Dictionary<string, SpriteDataSO> guidToSpriteDataSO = new();
+	private const int PreviewCacheCapacity = 32;
+	private static readonly Queue<string> previewCacheOrder = new();
+	private static string selectedSpriteGuid;
 
 	public static HashSet<string> guidIsSprite = new();
 	public static HashSet<string> guidIsProcessed = new();
 
 	private static void DrawProjectItem(string guid, Rect selectionRect)
 	{
+		// Only the selected asset has an animated overlay. Do not load other visible assets.
+		if (Event.current.type != EventType.Repaint || guid != selectedSpriteGuid) return;
 
 		if (TryGetSpriteData(guid, out var spriteData) == false) return;
 
@@ -52,21 +63,6 @@ public class MyObjectEditor : Editor
 						  "Read/Write in the texture's import settings.", Category.Editor);
 			return;
 		}
-
-		bool canDrawPreview = false;
-		var assetPath = AssetDatabase.GUIDToAssetPath(guid);
-		var asset = AssetDatabase.LoadMainAssetAtPath(assetPath);
-
-		var prefabStage = UnityEditor.SceneManagement.PrefabStageUtility.GetCurrentPrefabStage();
-		if (prefabStage != null && prefabStage.prefabContentsRoot == asset)
-		{
-			canDrawPreview = true;
-		}
-		if (Selection.activeObject == asset)
-		{
-			canDrawPreview = true;
-		}
-		if (!canDrawPreview) return;
 
 		selectionRect.height = selectionRect.width; // Exclude text description
 		var spriteRect = sprite.rect;
@@ -85,63 +81,67 @@ public class MyObjectEditor : Editor
 	}
 
 	/// <summary>
-	/// Tries to get the sprite data entry for a GUID. Returns false if the GUID is not of a SpriteDataSO type. In the
-	/// event that the sprite data could not be loaded, this will still return true but with an empty entry where the
-	/// sprite data is null.
+	/// Gets animation state for a selected sprite asset, retaining at most PreviewCacheCapacity assets.
 	/// </summary>
 	private static bool TryGetSpriteData(string guid, out SpriteDataEntry entry)
 	{
 		entry = null;
-		if (guidIsSprite.Contains(guid) == false)
+		if (!guidToSpriteDataSO.TryGetValue(guid, out var data) || data == null)
 		{
-			if (RNG.GetRandomNumber(1, 100) > 2) return false;
-			if (guidIsProcessed.Contains(guid)) return false;
-
 			var assetPath = AssetDatabase.GUIDToAssetPath(guid);
-			var assetType = AssetDatabase.GetMainAssetTypeAtPath(assetPath);
-
-			if (assetType != typeof(SpriteDataSO))
-			{
-				guidIsProcessed.Add(guid);
-				return false;
-			}
-
-			var data = AssetDatabase.LoadAssetAtPath<SpriteDataSO>(assetPath);
+			data = AssetDatabase.LoadAssetAtPath<SpriteDataSO>(assetPath);
 
 			if (data == null)
 			{
-				// An empty entry will be added so we don't get spammed with the same message.
 				entry = SpriteDataEntry.Empty;
 				Loggy.Warning($"Could not load {nameof(SpriteDataSO)} at \"{assetPath}\". " +
 								 "Unable to render the sprite in the asset viewer.", Category.Editor);
+				return false;
 			}
-
-			if (data.SpriteDataEntry == null)
+			if (!guidToSpriteDataSO.ContainsKey(guid))
 			{
-				data.SpriteDataEntry = new MyObjectEditor.SpriteDataEntry(data);
+				while (guidToSpriteDataSO.Count >= PreviewCacheCapacity)
+				{
+					var oldest = previewCacheOrder.Dequeue();
+					guidToSpriteDataSO.Remove(oldest);
+					guidIsSprite.Remove(oldest);
+				}
+				previewCacheOrder.Enqueue(guid);
 			}
 			guidIsSprite.Add(guid);
-			guidToSpriteDataSO.Add(guid, data);
-			entry = (SpriteDataEntry) data.SpriteDataEntry;
-			return true;
-		}
-		if (guidToSpriteDataSO.TryGetValue(guid, out var dataEntry))
-		{
-			entry = (SpriteDataEntry) dataEntry.SpriteDataEntry;
-			return true;
+			guidToSpriteDataSO[guid] = data;
 		}
 
-		return false;
+		if (data.SpriteDataEntry == null) data.SpriteDataEntry = new SpriteDataEntry(data);
+		entry = (SpriteDataEntry)data.SpriteDataEntry;
+		return true;
+	}
+
+	private static void ClearPreviewCache()
+	{
+		guidToSpriteDataSO.Clear();
+		previewCacheOrder.Clear();
+		guidIsSprite.Clear();
+		guidIsProcessed.Clear();
+	}
+
+	private static void UpdateSelectedSprite()
+	{
+		selectedSpriteGuid = Selection.activeObject is SpriteDataSO selected
+			? AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(selected))
+			: null;
+	}
+
+	private static void ReleasePreviewResources()
+	{
+		ClearPreviewCache();
+		if (blankTexture != null) DestroyImmediate(blankTexture);
+		blankTexture = null;
 	}
 
 	public override Texture2D RenderStaticPreview(string assetPath, Object[] subAssets, int width, int height)
 	{
-		// Get the GUID of the target asset
-		string guid = AssetDatabase.AssetPathToGUID(assetPath);
-		guidIsSprite.Add(guid);
-
 		var so = (SpriteDataSO) target;
-		guidToSpriteDataSO[guid] = so;
 
 		if (so.SpriteDataEntry == null)
 		{
@@ -244,10 +244,6 @@ public class MyObjectEditor : Editor
 		{
 			so.SpriteDataEntry = new SpriteDataEntry(so);
 		}
-		string guid = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(target));
-		guidIsSprite.Add(guid);
-		guidToSpriteDataSO[guid] = so;
-
 		var spriteData = (SpriteDataEntry) so.SpriteDataEntry;
 		var sprite = spriteData.CurrentSprite;
 

@@ -33,7 +33,7 @@ namespace US13.Messages.Server
 			if (MatrixManager.IsInitialized == false) return;
 			if (PlayerManager.LocalPlayerObject == null) return;
 
-			if (NetworkClient.prefabs.TryGetValue(msg.prefabAssetID, out var prefab) == false)
+			if (CustomNetworkManager.Instance.TryGetNetworkPrefab(msg.prefabAssetID, out var prefab) == false)
 			{
 				Loggy.Error(
 						$"Couldn't spawn {nameof(ElectricalArc)}; client doesn't know about this {nameof(msg.prefabAssetID)}: {msg.prefabAssetID}.",

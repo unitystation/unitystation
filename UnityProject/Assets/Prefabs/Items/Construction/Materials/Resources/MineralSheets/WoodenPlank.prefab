@@ -224,5 +224,51 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5937237277765483991, guid: 8a023982b9ee4fd40b87f69c23492dd6,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5448660529808037011}
   m_SourcePrefab: {fileID: 100100000, guid: 8a023982b9ee4fd40b87f69c23492dd6, type: 3}
+--- !u!1 &2663802320431471963 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5937237277765483991, guid: 8a023982b9ee4fd40b87f69c23492dd6,
+    type: 3}
+  m_PrefabInstance: {fileID: 8544163848109088908}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5448660529808037011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2663802320431471963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d95e80c8fc844f38a2d4a6f11bee3c6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assets::US13.Items.PlaceableTile
+  waysToPlace:
+  - layerTile: {fileID: 11400000, guid: 8cccf662e3a574563b886a47e04843cc, type: 2}
+    placeableOn: 4
+    placeableOnlyOnTile: {fileID: 0}
+    placeableOnTilesWithTraits:
+    - {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557, type: 2}
+    - {fileID: 11400000, guid: 006726278985403b9c6432779ce61539, type: 2}
+    - {fileID: 11400000, guid: c2ad87d1b0a72cec0a5fefb570c3d364, type: 2}
+    itemCost: 10
+    timeToPlace: 8
+  - layerTile: {fileID: 11400000, guid: 8cccf662e3a574563b886a47e04843cc, type: 2}
+    placeableOn: 3
+    placeableOnlyOnTile: {fileID: 0}
+    placeableOnTilesWithTraits: []
+    itemCost: 10
+    timeToPlace: 8
+  placeSound:
+    AssetAddress: 
+    AssetReference:
+      m_AssetGUID: 
+      m_SubObjectName: 
+      m_SubObjectGUID: 
+      m_SubObjectType: 
+      m_EditorAssetChanged: 0

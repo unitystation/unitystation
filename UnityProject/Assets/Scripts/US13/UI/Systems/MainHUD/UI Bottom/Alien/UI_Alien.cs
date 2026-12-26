@@ -139,7 +139,7 @@ namespace US13.UI.Systems.MainHUD.UI_Bottom.Alien
 		private void QueenCheck()
 		{
 			var queens =
-				FindObjectsOfType<AlienPlayer>().Where(x =>
+				FindObjectsByType<AlienPlayer>(FindObjectsSortMode.InstanceID).Where(x =>
 					x.IsDead == false && x.CurrentAlienType == AlienPlayer.AlienTypes.Queen
 					&& x.gameObject != alienPlayer.gameObject).ToArray();
 

@@ -6,6 +6,7 @@ using Logs;
 using UnityEditor;
 using UnityEngine;
 using US13.Core.Chat;
+using US13.Core.GameGizmos;
 using US13.Core.Lifecycle;
 using US13.Health.Objects;
 using US13.HealthV2;
@@ -29,11 +30,14 @@ using US13.Systems.Lobby;
 using US13.Systems.Occupations;
 using US13.Systems.Score;
 using US13.Systems.StatusesAndEffects;
+using US13.Tilemaps;
+using US13.Tilemaps.Tiles;
 using US13.Tilemaps.Behaviours.Meta.Atmospherics;
 using US13.Tilemaps.Behaviours.Meta.Atmospherics.Data;
 using US13.UI.Systems;
 using Util;
 using Random = UnityEngine.Random;
+using Matrix = US13.Tilemaps.Behaviours.Layers.Matrix;
 using UniversalObjectPhysics = US13.Core.Physics.UniversalObjectPhysics;
 
 namespace IngameDebugConsole.Scripts
@@ -926,5 +930,449 @@ namespace IngameDebugConsole.Scripts
 				stationObject.UnlockAll();
 			}
 		}
+
+		#region Shuttle testing
+
+		private static          GameGizmomanager                               pathOwner;
+		private static          Coroutine                                      pathRoutine;
+		private static readonly List<GameGizmoLine>                            pathLines = new();
+		private static          Coroutine                                      shuttleTestRoutine;
+		private static          MatrixManager                                  shuttleTestOwner;
+		private static readonly Dictionary<NetworkedMatrixMove, ShuttleCourse> shuttleCourses = new();
+
+		private static bool ShuttleDebugReady()
+		{
+			if (CustomNetworkManager.IsServer && MatrixManager.Instance != null &&
+			    MatrixManager.IsInitialized && MatrixManager.Instance.spaceMatrix != null) return true;
+
+			Loggy.Info("Run this command on the server after the map has loaded.", Category.DebugConsole);
+			return false;
+		}
+
+		[ConsoleMethod("shuttle-obstacles", "Server only. Spawn a 5x5 plating matrix ahead of each moving autopilot. Example: shuttle-obstacles 100")]
+		public static void SpawnShuttleObstacles(int distance)
+		{
+			if (!ShuttleDebugReady()) return;
+			if (distance <= 0)
+			{
+				Loggy.Info("Enter a positive distance in tiles, for example shuttle-obstacles 100.", Category.DebugConsole);
+				return;
+			}
+
+			var plating = TileManager.GetTile("Plating");
+			if (plating == null) return;
+
+			// Spawning registers new matrices immediately. Finish enumeration first.
+			var sites = new List<Vector3Int>();
+			var manager = MatrixManager.Instance;
+			const int radius = 2;
+			foreach (var info in manager.ActiveMatrices.Values)
+			{
+				if (info.MatrixMove == null) continue;
+				var move = info.MatrixMove.NetworkedMatrixMove;
+				if (move == null || !move.HasMoveToTarget || move.IgnorePotentialCollisions) continue;
+				Vector2 velocity = move.WorldCurrentVelocity;
+				if (velocity.sqrMagnitude < 0.0001f) continue;
+
+				Vector2 start = move.CentreOfAIMovementWorld;
+				Vector2 direction = velocity.normalized;
+				Vector2 leg = (Vector2)move.TravelToWorldPOS - start;
+				if (Vector2.Dot(leg, direction) <= distance) continue;
+
+				Vector3Int site = ((Vector3)(start + direction * distance)).RoundToInt();
+				// Leave room for the hull at the waypoint as well as at its current position.
+				BetterBounds hull = info.WorldMatrixCollisionBounds ?? info.WorldBounds;
+				var arrival = new BetterBounds(hull.min + (Vector3)leg, hull.max + (Vector3)leg);
+				if (OverlapsSite(site, arrival, radius) || !SiteIsClear(site, sites, radius)) continue;
+				sites.Add(site);
+			}
+
+			foreach (Vector3Int site in sites)
+			{
+				var obstacle = MatrixManager.MakeNewMatrix("Shuttle avoidance test");
+				obstacle.MatrixMove.NetworkedMatrixMove.SetTransformPosition(site);
+				obstacle.AIShuttleShouldAvoid = true;
+				for (int x = -radius; x <= radius; x++)
+				for (int y = -radius; y <= radius; y++)
+					obstacle.MetaTileMap.SetTile(new Vector3Int(x, y, 0), plating);
+				Loggy.Info($"Placed shuttle obstacle at {site}.", Category.DebugConsole);
+			}
+
+			if (sites.Count == 0)
+			{
+				Loggy.Info("No clear site on a moving autopilot's current leg. Try another distance.",
+				           Category.DebugConsole);
+			}
+		}
+
+		private static bool SiteIsClear(Vector3Int site, List<Vector3Int> sites, int radius)
+		{
+			var manager = MatrixManager.Instance;
+			foreach (var info in manager.ActiveMatrices.Values)
+			{
+				if (info == manager.spaceMatrix.MatrixInfo) continue;
+				if (OverlapsSite(site, info.WorldMatrixCollisionBounds ?? info.WorldBounds, radius)) return false;
+			}
+
+			foreach (Vector3Int other in sites)
+			{
+				if (Mathf.Abs(other.x - site.x) <= 2 * radius + 1 &&
+				    Mathf.Abs(other.y - site.y) <= 2 * radius + 1) return false;
+			}
+			return true;
+		}
+
+		private static bool OverlapsSite(Vector3Int site, BetterBounds bounds, int radius)
+		{
+			float extent = radius + 0.5f;
+			return site.x + extent >= bounds.xMin && site.x - extent <= bounds.xMax &&
+			       site.y + extent >= bounds.yMin && site.y - extent <= bounds.yMax;
+		}
+
+		[ConsoleMethod("shuttle-test", "Server only. Update autopilot obstacles every 3 seconds. Use obstacles, maze, both or stop.")]
+		public static void ShuttleTest(string mode)
+		{
+			mode = mode.ToLowerInvariant();
+			if (mode == "stop")
+			{
+				StopShuttleTest();
+				Loggy.Info("Shuttle test stopped and temporary matrices cleared.", Category.DebugConsole);
+				return;
+			}
+			if (mode != "obstacles" && mode != "maze" && mode != "both")
+			{
+				Loggy.Info("Usage: shuttle-test obstacles | maze | both | stop", Category.DebugConsole);
+				return;
+			}
+			if (!ShuttleDebugReady()) return;
+			var plating = TileManager.GetTile("Plating");
+			if (plating == null) return;
+
+			StopShuttleTest();
+			shuttleTestOwner = MatrixManager.Instance;
+			EventManager.AddHandler(US13.Managers.Event.RoundEnded, StopShuttleTest);
+			shuttleTestRoutine = shuttleTestOwner.StartCoroutine(RunShuttleTest(mode, plating));
+			Loggy.Info($"Shuttle test ({mode}) running every 3 seconds. Use shuttle-test stop to clear it.", Category.DebugConsole);
+		}
+
+		private static void StopShuttleTest()
+		{
+			EventManager.RemoveHandler(US13.Managers.Event.RoundEnded, StopShuttleTest);
+			if (shuttleTestOwner != null && shuttleTestRoutine != null)
+				shuttleTestOwner.StopCoroutine(shuttleTestRoutine);
+			shuttleTestRoutine = null;
+			shuttleTestOwner = null;
+			foreach (var course in shuttleCourses.Values) course.Clear();
+			shuttleCourses.Clear();
+		}
+
+		private static IEnumerator RunShuttleTest(string mode, LayerTile plating)
+		{
+			var interval = new WaitForSeconds(3);
+			var active = new List<NetworkedMatrixMove>();
+			var finished = new List<NetworkedMatrixMove>();
+			while (CustomNetworkManager.IsServer && shuttleTestOwner != null && shuttleTestOwner == MatrixManager.Instance)
+			{
+				// Take a snapshot before spawning or removing any matrices.
+				active.Clear();
+				foreach (var info in shuttleTestOwner.ActiveMatrices.Values)
+				{
+					if (info.MatrixMove == null) continue;
+					var move = info.MatrixMove.NetworkedMatrixMove;
+					if (move != null && move.HasMoveToTarget && !move.IgnorePotentialCollisions) active.Add(move);
+				}
+
+				finished.Clear();
+				foreach (var pair in shuttleCourses)
+				{
+					if (pair.Key != null && active.Contains(pair.Key)) continue;
+					pair.Value.Clear();
+					finished.Add(pair.Key);
+				}
+				foreach (var move in finished) shuttleCourses.Remove(move);
+
+				foreach (var move in active)
+				{
+					if (!shuttleCourses.TryGetValue(move, out var course))
+						shuttleCourses.Add(move, course = new ShuttleCourse());
+					course.Update(move, plating, mode != "obstacles", mode != "maze");
+				}
+				yield return interval;
+			}
+			shuttleTestRoutine = null;
+			StopShuttleTest();
+		}
+
+		private sealed class ShuttleCourse
+		{
+			private Matrix maze;
+			private readonly Matrix[] obstacles = new Matrix[3];
+			private int nextObstacle;
+			private Vector3Int center;
+			private int radius;
+			private int phase;
+			private readonly HashSet<Vector3Int> walls = new();
+			private readonly HashSet<Vector3Int> layout = new();
+			private readonly List<BetterBounds> occupied = new();
+
+			public void Update(NetworkedMatrixMove move, LayerTile plating, bool buildMaze, bool placeObstacle)
+			{
+				var info = move.MetaTileMap.matrix.MatrixInfo;
+				BetterBounds hull = info.WorldMatrixCollisionBounds ?? info.WorldBounds;
+				foreach (var part in move.TheReusingSet)
+				{
+					if (part == null || part == move) continue;
+					var other = part.MetaTileMap.matrix.MatrixInfo;
+					hull = hull.Combine(other.WorldMatrixCollisionBounds ?? other.WorldBounds);
+				}
+
+				Vector2 start = move.CentreOfAIMovementWorld;
+				Vector2 goal = move.TravelToWorldPOSMatrixTraversall;
+				var arrival = new BetterBounds(hull.min + (Vector3)(goal - start), hull.max + (Vector3)(goal - start));
+				if (buildMaze) UpdateMaze(move, hull, arrival, plating);
+				if (!placeObstacle) return;
+
+				// Rotate through a bounded set so old blockers expire even when stuck.
+				ref Matrix obstacle = ref obstacles[nextObstacle];
+				nextObstacle = (nextObstacle + 1) % obstacles.Length;
+				Vector2 velocity = move.WorldCurrentVelocity;
+				Vector2 heading = velocity.normalized;
+				Vector2 waypoint = move.TravelToWorldPOS;
+				if (move.AutopilotUsingFallback && move.Autopilot is MatrixMovementAutopilot pilot)
+					waypoint = pilot.CardinalWaypoint ?? waypoint;
+				float remaining = Vector2.Dot(waypoint - start, heading);
+				float distance = Mathf.Min(remaining * 0.5f, Mathf.Clamp(velocity.magnitude * 1.5f, 16, 100));
+				Vector3Int site = ((Vector3)(start + heading * distance)).RoundToInt();
+				var legEnd = new BetterBounds(hull.min + (Vector3)(waypoint - start), hull.max + (Vector3)(waypoint - start));
+				if (distance <= 3 || OverlapsSite(site, legEnd, 2) || OverlapsSite(site, arrival, 2) ||
+				    !ClearObstacleSite(site, obstacle))
+				{
+					Remove(ref obstacle);
+					return;
+				}
+
+				if (obstacle == null)
+				{
+					obstacle = Create("Shuttle test obstacle", site);
+					for (int x = -2; x <= 2; x++)
+					for (int y = -2; y <= 2; y++)
+						obstacle.MetaTileMap.SetTile(new Vector3Int(x, y, 0), plating);
+				}
+				else obstacle.MatrixMove.NetworkedMatrixMove.SetTransformPosition(site);
+			}
+
+			private bool ClearObstacleSite(Vector3Int site, Matrix existing)
+			{
+				// The maze bounds include its empty corridors. Check the actual walls there.
+				if (maze != null)
+				{
+					Vector3Int local = site - center;
+					for (int x = -2; x <= 2; x++)
+					for (int y = -2; y <= 2; y++)
+						if (walls.Contains(local + new Vector3Int(x, y, 0))) return false;
+				}
+				var manager = MatrixManager.Instance;
+				foreach (var info in manager.ActiveMatrices.Values)
+				{
+					if (info.Matrix == manager.spaceMatrix || info.Matrix == existing || info.Matrix == maze) continue;
+					if (OverlapsSite(site, info.WorldMatrixCollisionBounds ?? info.WorldBounds, 2)) return false;
+				}
+				return true;
+			}
+
+			private void UpdateMaze(NetworkedMatrixMove move, BetterBounds hull, BetterBounds arrival, LayerTile plating)
+			{
+				// Both gates and the corridor between the rings must fit the whole hull.
+				if (maze == null || !OverlapsSite(center, hull, radius * 3))
+				{
+					var site = hull.center.RoundToInt();
+					int inner = Mathf.CeilToInt(Mathf.Max(hull.size.x, hull.size.y) / 2) + 3;
+					if (inner > 64 || OverlapsSite(site, arrival, inner * 3) ||
+					    !ClearSite(site, inner * 3, maze, move))
+					{
+						Remove(ref maze);
+						walls.Clear();
+						return;
+					}
+					center = site;
+					radius = inner;
+					phase = 0;
+					if (maze == null)
+					{
+						walls.Clear();
+						maze = Create("Shuttle test maze", center);
+					}
+					else maze.MatrixMove.NetworkedMatrixMove.SetTransformPosition(center);
+				}
+
+				// Seal for one interval, then rotate staggered openings even if
+				// the enclosed autopilot has stopped moving entirely.
+				layout.Clear();
+				AddRing(radius, phase == 0 ? -1 : phase - 1);
+				AddRing(radius * 3, phase == 0 ? -1 : (phase + 1) % 4);
+				phase = (phase + 1) % 5;
+
+				foreach (var cell in walls)
+				{
+					if (!layout.Contains(cell)) maze.MetaTileMap.RemoveTileWithlayer(cell, plating.LayerType, DropItems: false);
+				}
+				walls.IntersectWith(layout);
+				// Snapshot nearby hulls once so closing a gate can't build through a passing ship.
+				occupied.Clear();
+				occupied.Add(hull);
+				occupied.Add(arrival);
+				var manager = MatrixManager.Instance;
+				foreach (var info in manager.ActiveMatrices.Values)
+				{
+					if (info.Matrix == manager.spaceMatrix || info.Matrix == maze) continue;
+					var bounds = info.WorldMatrixCollisionBounds ?? info.WorldBounds;
+					if (OverlapsSite(center, bounds, radius * 3)) occupied.Add(bounds);
+				}
+				foreach (var cell in layout)
+				{
+					if (walls.Contains(cell) || IsOccupied(center + cell)) continue;
+					maze.MetaTileMap.SetTile(cell, plating);
+					walls.Add(cell);
+				}
+			}
+
+			private bool IsOccupied(Vector3Int site)
+			{
+				foreach (var bounds in occupied)
+					if (OverlapsSite(site, bounds, 0)) return true;
+				return false;
+			}
+
+			private void AddRing(int extent, int gate)
+			{
+				for (int i = -extent; i <= extent; i++)
+				{
+					bool edge = Mathf.Abs(i) >= radius;
+					if (gate != 0 || edge) layout.Add(new Vector3Int(i, extent, 0));
+					if (gate != 1 || edge) layout.Add(new Vector3Int(extent, i, 0));
+					if (gate != 2 || edge) layout.Add(new Vector3Int(i, -extent, 0));
+					if (gate != 3 || edge) layout.Add(new Vector3Int(-extent, i, 0));
+				}
+			}
+
+			private static bool ClearSite(Vector3Int site, int extent, Matrix existing, NetworkedMatrixMove enclosed)
+			{
+				var manager = MatrixManager.Instance;
+				foreach (var info in manager.ActiveMatrices.Values)
+				{
+					if (info.Matrix == manager.spaceMatrix || info.Matrix == existing) continue;
+					if (enclosed != null && info.MatrixMove != null &&
+					    (info.MatrixMove.NetworkedMatrixMove == enclosed || enclosed.TheReusingSet.Contains(info.MatrixMove.NetworkedMatrixMove))) continue;
+					if (OverlapsSite(site, info.WorldMatrixCollisionBounds ?? info.WorldBounds, extent)) return false;
+				}
+				return true;
+			}
+
+			private static Matrix Create(string name, Vector3Int site)
+			{
+				var matrix = MatrixManager.MakeNewMatrix(name);
+				matrix.NetworkedMatrix.MatrixSync.IsSpecial = true;
+				matrix.MatrixMove.NetworkedMatrixMove.SetTransformPosition(site);
+				matrix.AIShuttleShouldAvoid = true;
+				return matrix;
+			}
+
+			public void Clear()
+			{
+				for (int i = 0; i < obstacles.Length; i++) Remove(ref obstacles[i]);
+				Remove(ref maze);
+			}
+
+			private static void Remove(ref Matrix matrix)
+			{
+				if (matrix == null) return;
+				var frame = matrix.NetworkedMatrix;
+				if (Mirror.NetworkServer.active && frame.MatrixSync != null)
+					Mirror.NetworkServer.Destroy(frame.MatrixSync.gameObject);
+				Destroy(frame.gameObject);
+				matrix = null;
+			}
+		}
+
+		[ConsoleMethod("shuttle-paths", "Toggle live autopilot paths on the host. Green is active, cyan is planned, yellow is evasion, red is blocked.")]
+		public static void ToggleShuttlePaths()
+		{
+			if (pathOwner != null && pathRoutine != null)
+			{
+				pathOwner.StopCoroutine(pathRoutine);
+				ClearPathLines(0);
+				pathRoutine = null;
+				Loggy.Info("Shuttle paths off.", Category.DebugConsole);
+				return;
+			}
+
+			if (!ShuttleDebugReady()) return;
+			pathOwner = GameGizmomanager.Instance;
+			if (pathOwner == null)
+			{
+				Loggy.Info("The in-game gizmo renderer is unavailable.", Category.DebugConsole);
+				return;
+			}
+
+			pathRoutine = pathOwner.StartCoroutine(ShowShuttlePaths());
+			Loggy.Info("Shuttle paths on. Green = active, cyan = planned, yellow = evasion, red = blocked.", Category.DebugConsole);
+		}
+
+		private static IEnumerator ShowShuttlePaths()
+		{
+			while (CustomNetworkManager.IsServer && MatrixManager.Instance != null)
+			{
+				int used = 0;
+				foreach (var info in MatrixManager.Instance.ActiveMatrices.Values)
+				{
+					if (info.MatrixMove == null) continue;
+					var move = info.MatrixMove.NetworkedMatrixMove;
+					if (move == null || !move.HasMoveToTarget) continue;
+
+					Vector2 start = move.CentreOfAIMovementWorld;
+					var pilot = move.Autopilot as MatrixMovementAutopilot;
+					if (pilot?.EvasionTarget is Vector2 escape)
+					{
+						DrawPathLine(used++, start, escape, Color.yellow);
+						continue;
+					}
+
+					Vector2 next = move.TravelToWorldPOS;
+					DrawPathLine(used++, start, next, move.AutopilotBlocked ? Color.red : Color.green);
+					var route = pilot?.RemainingRoute;
+					if (move.AutopilotBlocked || !move.travelToWorldPOSOverride.HasValue || route == null) continue;
+					// The planner stores the destination first and the current turn last.
+					for (int i = route.Count - 2; i >= 0; i--)
+					{
+						DrawPathLine(used++, next, route[i], Color.cyan);
+						next = route[i];
+					}
+				}
+				ClearPathLines(used);
+				yield return null;
+			}
+			ClearPathLines(0);
+			pathRoutine = null;
+		}
+
+		private static void DrawPathLine(int index, Vector2 from, Vector2 to, Color color)
+		{
+			if (index == pathLines.Count) pathLines.Add(null);
+			if (pathLines[index] == null)
+				pathLines[index] = GameGizmomanager.AddNewLineStaticClient(null, from, null, to, color, 0.2f);
+			else
+				pathLines[index].SetUp(null, from, null, to, color, 0.2f);
+		}
+
+		private static void ClearPathLines(int used)
+		{
+			for (int i = pathLines.Count - 1; i >= used; i--)
+			{
+				if (pathLines[i] != null) pathLines[i].Remove();
+				pathLines.RemoveAt(i);
+			}
+		}
+
+		#endregion
 	}
 }

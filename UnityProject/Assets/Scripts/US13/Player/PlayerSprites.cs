@@ -320,7 +320,7 @@ namespace US13.Player
 
 				var newone = new IntName();
 				newone.Int =
-					CustomNetworkManager.Instance.IndexLookupSpawnablePrefabs[ToInstantiateSpriteCustomisation.gameObject];
+					CustomNetworkManager.Instance.allSpawnablePrefabs.IndexOf(ToInstantiateSpriteCustomisation.gameObject);
 
 				newone.Name = Customisation.CustomisationGroup.ThisType.ToString();
 				ToClient.Add(newone);

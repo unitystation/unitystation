@@ -26,7 +26,7 @@ namespace US13.UI.Systems.MainHUD.UI_Bottom.Alien
 
 		public void Refresh()
 		{
-			var aliens = FindObjectsOfType<AlienPlayer>().Where(x => x.IsDead == false).OrderByDescending(x => x.AlienType.AlienType).ToArray();
+			var aliens = FindObjectsByType<AlienPlayer>(FindObjectsSortMode.InstanceID).Where(x => x.IsDead == false).OrderByDescending(x => x.AlienType.AlienType).ToArray();
 
 			hiveMembersText.text = $"There {(aliens.Length == 1 ? "is" : "are")} {aliens.Length} hive sister{(aliens.Length > 1 ? "s" : "")}";
 

@@ -126,11 +126,30 @@ namespace US13.Systems.Antagonists
 			{
 				objSB.Append($"</i><size={ChatTemplates.VeryLargeText}><color=red>You have objectives!</color></size>\n");
 			}
+			AppendObjectiveDetails(objSB);
+			// Adding back italic tag so rich text doesn't break
+			objSB.AppendLine("<i>");
+			return objSB.ToString();
+		}
+
+		/// <summary>
+		/// Returns the antagonist briefing as a styled UI Toolkit chat card.
+		/// </summary>
+		public string GetObjectivesChatCardForPlayer()
+		{
+			var objectives = new StringBuilder(200);
+			AppendObjectiveDetails(objectives);
+			string title = Antagonist != null ? $"You are a {Antagonist.AntagName}!" : "You have objectives!";
+			return string.Format(ChatTemplates.AntagonistObjectives, title, objectives);
+		}
+
+		private void AppendObjectiveDetails(StringBuilder objSB)
+		{
 			var objectiveList = Objectives.ToList();
 			objSB.AppendLine("Your objectives are:");
 			for (int i = 0; i < objectiveList.Count; i++)
 			{
-				if (IsAntagCanSeeObjectivesStatus == true)
+				if (IsAntagCanSeeObjectivesStatus)
 				{
 					objSB.AppendLine($"{i + 1}. {objectiveList[i].GetDescription()}:");
 					objSB.AppendLine(objectiveList[i].GetStatusText(true));
@@ -153,9 +172,6 @@ namespace US13.Systems.Antagonists
 					objSB.AppendLine($"{i + 1}. {obj.GetDescription()}");
 				}
 			}
-			// Adding back italic tag so rich text doesn't break
-			objSB.AppendLine("<i>");
-			return objSB.ToString();
 		}
 
 		public string GetObjectiveSummary()

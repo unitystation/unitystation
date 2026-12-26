@@ -109,7 +109,7 @@ namespace US13.MapSaver
 		[NaughtyAttributes.Button()]
 		public void SaveALLMap()
 		{
-			MapMatrices =  FindObjectsOfType<MetaTileMap>().ToList();
+			MapMatrices =  FindObjectsByType<MetaTileMap>(FindObjectsSortMode.InstanceID).ToList();
 			MapMatrices.Reverse();
 			SaveMap();
 		}

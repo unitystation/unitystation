@@ -189,7 +189,7 @@ namespace US13.Shuttles
 						break;
 					}
 
-					var Prefab = EnumerableExt.PickRandom(CustomNetworkManager.Instance.allSpawnablePrefabs);
+					var Prefab = CustomNetworkManager.Instance.allSpawnablePrefabs.PickRandom();
 
 					if (Prefab.GetComponent<UniversalObjectPhysics>() == null)
 					{

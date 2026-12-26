@@ -261,7 +261,7 @@ namespace US13.UI.Systems.AdminTools.DevTools
 				Folders = AccessFile.DirectoriesOrFilesIn("", FolderType.Maps, files: false, userPersistent:UsePersistent.isOn ).ToList();
 				Maps = AccessFile.DirectoriesOrFilesIn("", FolderType.Maps, files: true, userPersistent:UsePersistent.isOn ).ToList();
 			}
-			catch (Exception e)
+			catch
 			{
 				maps.options = Options;
 			}

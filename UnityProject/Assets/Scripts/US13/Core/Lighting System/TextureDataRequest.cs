@@ -12,12 +12,14 @@ public class TextureDataRequest : IDisposable
 
 	public void StoreData(AsyncGPUReadbackRequest request)
 	{
-		if (colors.Length > 0)
+		var data = request.GetData<Color32>();
+		if (!colors.IsCreated || colors.Length != data.Length)
 		{
-			colors.Dispose();
+			if (colors.IsCreated) colors.Dispose();
+			colors = new NativeArray<Color32>(data.Length, Allocator.Persistent, NativeArrayOptions.UninitializedMemory);
 		}
+		colors.CopyFrom(data);
 		requestLoaded = true;
-		colors = new NativeArray<Color32>(request.GetData<Color32>(), Allocator.Persistent);
 		height = request.height;
 		width = request.width;
 	}
@@ -34,8 +36,8 @@ public class TextureDataRequest : IDisposable
 		color = default;
 
 		if (requestLoaded == false ||
-		    x < 0 || x > width ||
-		    y < 0 || y > height)
+		    x < 0 || x >= width ||
+		    y < 0 || y >= height)
 		{
 			return false;
 		}
@@ -47,9 +49,10 @@ public class TextureDataRequest : IDisposable
 
 	public void Dispose()
 	{
-		if (colors.Length > 0)
+		if (colors.IsCreated)
 		{
 			colors.Dispose();
 		}
+		requestLoaded = false;
 	}
 }

@@ -156,7 +156,7 @@ namespace US13.Managers
 			UIManager.Instance.OrNull()?.panelHudBottomController.OrNull()?.ClickOnSelfUI.OrNull()?.gameObject.OrNull()?.SetActive(true);
 
 
-			var Tiles = FindObjectsOfType<RegisterTile>();
+			var Tiles = FindObjectsByType<RegisterTile>(FindObjectsSortMode.InstanceID);
 
 			foreach (var Tile in Tiles)
 			{
@@ -166,14 +166,14 @@ namespace US13.Managers
 				}
 			}
 
-			var To3D = FindObjectsOfType<ConvertTo3D>();
+			var To3D = FindObjectsByType<ConvertTo3D>(FindObjectsSortMode.InstanceID);
 
 			foreach (var I3D in To3D)
 			{
 				I3D.DoConvertTo3D();
 			}
 
-			var maps = FindObjectsOfType<MetaTileMap>();
+			var maps = FindObjectsByType<MetaTileMap>(FindObjectsSortMode.InstanceID);
 
 
 			foreach (var map in maps)
@@ -259,7 +259,7 @@ namespace US13.Managers
 				}
 			}
 
-			var ParallaxControllers = FindObjectsOfType<ParallaxController>();
+			var ParallaxControllers = FindObjectsByType<ParallaxController>(FindObjectsSortMode.InstanceID);
 
 			foreach (var ParallaxController in ParallaxControllers)
 			{

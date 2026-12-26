@@ -6,8 +6,8 @@
 		                                              "\n __________________________________\n\n{0}";
 
 		public static readonly string InitialUpdate = $"<color=white><size={ChatTemplates.LargeText}><b>{{0}}</b></size></color>\n\n"
-		                                              + "<color=#FF151F>A summary has been copied and" +
-		                                              " printed to all communications consoles</color>";
+		                                              + "<chat-footer><color=#FF151F>A summary has been copied and" +
+		                                              " printed to all communications consoles</color></chat-footer>";
 
 		public static readonly string ExtendedInitial = "Thanks to the tireless efforts of our security and intelligence" +
 		                                                " divisions, there are currently no credible threats to the station. " +

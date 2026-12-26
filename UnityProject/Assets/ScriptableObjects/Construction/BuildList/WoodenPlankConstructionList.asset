@@ -21,7 +21,7 @@ MonoBehaviour:
     spawnAmount: 1
     onePerTile: 1
     facePlayerDirectionOnConstruction: 0
-  - name: Wood floor tiles
+  - name: Wood Floor Tiles (x4)
     prefab: {fileID: 7602444472548548205, guid: b72fa05149b4449b79ffe7363b7dd252,
       type: 3}
     cost: 1
@@ -39,8 +39,8 @@ MonoBehaviour:
   - name: Wood Door
     prefab: {fileID: 8406608262543337592, guid: 93dbd338c6220214c926ec72a2c9c6b2,
       type: 3}
-    cost: 10
-    buildTime: 2
+    cost: 8
+    buildTime: 5
     spawnAmount: 1
     onePerTile: 1
     facePlayerDirectionOnConstruction: 0
@@ -55,15 +55,15 @@ MonoBehaviour:
   - name: Loom
     prefab: {fileID: 7895689148789113393, guid: c55c5c61d4350f947afe9a811de8c5c2,
       type: 3}
-    cost: 10
-    buildTime: 15
+    cost: 8
+    buildTime: 10
     spawnAmount: 1
     onePerTile: 1
     facePlayerDirectionOnConstruction: 0
   - name: Ore Box
     prefab: {fileID: 8309667075700373638, guid: f5de2b6011113f0469b27cd8289f2d8b,
       type: 3}
-    cost: 4
+    cost: 8
     buildTime: 5
     spawnAmount: 1
     onePerTile: 1
@@ -71,7 +71,15 @@ MonoBehaviour:
   - name: Wooden Crate
     prefab: {fileID: 6829341300379324721, guid: 6ecb8b1a0d8d9184fa74bdd3c7ded42d,
       type: 3}
-    cost: 6
+    cost: 5
+    buildTime: 4
+    spawnAmount: 1
+    onePerTile: 1
+    facePlayerDirectionOnConstruction: 0
+  - name: Large Wooden Crate
+    prefab: {fileID: 6264972350131591085, guid: dde361d656542f048bdeebf4e87dd7d3,
+      type: 3}
+    cost: 8
     buildTime: 5
     spawnAmount: 1
     onePerTile: 1
@@ -87,15 +95,15 @@ MonoBehaviour:
   - name: Wooden Barrel
     prefab: {fileID: 6397717525953366826, guid: e62bcbf4baf2c694e84ce98a7ee0ac16,
       type: 3}
-    cost: 8
-    buildTime: 5
+    cost: 6
+    buildTime: 3
     spawnAmount: 1
     onePerTile: 1
     facePlayerDirectionOnConstruction: 0
   - name: Wooden Airlock Assembly
     prefab: {fileID: 8253473784596383832, guid: 00e4cb42a21df154c8608a588271cf86,
       type: 3}
-    cost: 4
+    cost: 8
     buildTime: 5
     spawnAmount: 1
     onePerTile: 1
@@ -124,3 +132,11 @@ MonoBehaviour:
     spawnAmount: 1
     onePerTile: 1
     facePlayerDirectionOnConstruction: 1
+  - name: Wooden Podium
+    prefab: {fileID: 1808398835721462974, guid: fff4be697c28f15eba72fd24618f8476,
+      type: 3}
+    cost: 6
+    buildTime: 5
+    spawnAmount: 1
+    onePerTile: 1
+    facePlayerDirectionOnConstruction: 0

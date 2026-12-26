@@ -32,6 +32,7 @@ namespace US13.Tilemaps.Behaviours.Layers
 		/// Contains the IDs of all networked matrices which have already initialized.
 		/// </summary>
 		private static readonly Dictionary<uint, NetworkedMatrix> InitializedMatrices = new Dictionary<uint, NetworkedMatrix>();
+		private uint registeredNetId;
 
 		[HideInInspector]
 		public MatrixSync MatrixSync;
@@ -104,6 +105,8 @@ namespace US13.Tilemaps.Behaviours.Layers
 
 		private void FireInitEvents()
 		{
+			// The sync child may already be gone by the time this frame is destroyed.
+			registeredNetId = MatrixSync.netId;
 			//fire once and remove all hooks / the event
 			NetInitActions.TryGetValue(MatrixSync.netId, out var unityEvent);
 			if (unityEvent == null) return;
@@ -176,6 +179,10 @@ namespace US13.Tilemaps.Behaviours.Layers
 		{
 			if (Initialized)
 			{
+				if (InitializedMatrices.TryGetValue(registeredNetId, out var registered) && registered == this)
+				{
+					InitializedMatrices.Remove(registeredNetId);
+				}
 				MatrixManager.Instance?.UnRegister(matrix);
 			}
 		}

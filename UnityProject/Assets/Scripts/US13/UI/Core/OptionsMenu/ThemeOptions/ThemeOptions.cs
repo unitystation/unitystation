@@ -112,7 +112,7 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 			HighlightToggle.isOn = Highlight.HighlightEnabled;
 			chatHighlightToggle.isOn = ThemeManager.ChatHighlight;
 			mentionSoundToggle.isOn = ThemeManager.MentionSound;
-			chatEntryBackgroundToggle.isOn = SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1;
+			chatEntryBackgroundToggle.isOn = bool.TryParse(SecureStuff.PlayerPreferences.GetString(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED), out var entryBackground) ? entryBackground : SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, 0) == 1;
 
 			chatBubbleSizeSlider.value = DisplaySettings.Instance.ChatBubbleSize;
 			chatBubbleInstantToggle.isOn = DisplaySettings.Instance.ChatBubbleInstant;
@@ -143,7 +143,7 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 
 
 
-				var value = SecureStuff.PlayerPreferences.GetString("fontPref", "LiberationSans SDF");
+				var value = SecureStuff.PlayerPreferences.GetString("ChatFontTheme", SecureStuff.PlayerPreferences.GetString("fontPref", "LiberationSans SDF"));
 				fontDropdown.SetValueByName(value);
 			}
 			catch (Exception e)
@@ -319,7 +319,8 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 
 		public void OnFontPreferenceChange()
 		{
-			//ChatUI.Instance.FontIndexToUse = fontDropdown.value;
+			global::US13.Core.Chat.ChatUI.SetFont(fontDropdown.GetValueName());
+			SecureStuff.PlayerPreferences.SetString("ChatFontTheme", fontDropdown.GetValueName());
 			SecureStuff.PlayerPreferences.SetString("fontPref", fontDropdown.GetValueName());
 		}
 
@@ -357,7 +358,8 @@ namespace US13.UI.Core.OptionsMenu.ThemeOptions
 
 		public void OnChatEntryBackgroundToggle()
 		{
-			SecureStuff.PlayerPreferences.SetInt(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, chatEntryBackgroundToggle.isOn ? 1 : 0);
+			SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED, chatEntryBackgroundToggle.isOn.ToString());
+			global::US13.Core.Chat.ChatUI.SetEntryBackground(chatEntryBackgroundToggle.isOn);
 			SecureStuff.PlayerPreferences.Save();
 		}
 	}

@@ -1,6 +1,4 @@
 ﻿using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 /// <summary>
 /// A pixel perfect render texture, designed so that we can have post processing effects which don't require
@@ -177,15 +175,7 @@ public class PixelPerfectRT
 	{
 		iCamera.targetTexture = null; // the request supplies the destination
 
-		var request = new UniversalRenderPipeline.SingleCameraRequest
-		{
-			destination = renderTexture
-		};
-
-		if (RenderPipeline.SupportsRenderRequest(iCamera, request))
-			RenderPipeline.SubmitRenderRequest(iCamera, request);
-		else
-			Debug.LogWarning($"Camera {iCamera.name} can't take a render request (is it an Overlay camera?)");
+		US13.Core.Lighting_System.LightingSystem.RenderToTexture(iCamera, renderTexture);
 
 		renderPosition = iCamera.transform.position;
 	}

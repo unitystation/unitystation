@@ -43,7 +43,7 @@ namespace US13.Core.Sprite_Handler
 
 			if (SpriteCatalogue.HasGenCatalogue == false)
 			{
-				new Task(SpriteCatalogue.Instance.GenerateResistantCatalogue).Start();
+				SpriteCatalogue.Instance.GenerateResistantCatalogue();
 			}
 		}
 		public int Clean()

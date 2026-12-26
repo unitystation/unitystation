@@ -270,6 +270,7 @@ namespace US13.Tilemaps.Behaviours.Layers
 					lock (PresentTiles)
 					{
 						PresentTiles[(int) layer.LayerType] = ToInsertDictionary;
+						if (layer.LayerType == LayerType.Base) navigationRects = null;
 					}
 				}
 
@@ -1065,6 +1066,7 @@ namespace US13.Tilemaps.Behaviours.Layers
 						lock (PresentTiles)
 						{
 							PresentTiles[(int) layer.LayerType][position] = tileLocation;
+							if (layer.LayerType == LayerType.Base) navigationRects = null;
 						}
 					}
 				}
@@ -1205,6 +1207,11 @@ namespace US13.Tilemaps.Behaviours.Layers
 				{
 					Bounds.ExpandToPoint2D(tileLocation.LocalPosition);
 					BoundLocations[(int) Type] = Bounds;
+					// Base tiles can extend the hull inside another layer's existing bounds.
+					if (Type == LayerType.Base)
+					{
+						lock (matrix) GlobalCachedCollisionBounds = null;
+					}
 				}
 			}
 		}
@@ -2361,6 +2368,7 @@ namespace US13.Tilemaps.Behaviours.Layers
 					{
 						PresentTiles[(int) layer.LayerType].TryGetValue(position, out tileLocation);
 						PresentTiles[(int) layer.LayerType][position] = null;
+						if (layer.LayerType == LayerType.Base) navigationRects = null;
 					}
 				}
 
@@ -2446,6 +2454,7 @@ namespace US13.Tilemaps.Behaviours.Layers
 					{
 						PresentTiles[(int) layer.LayerType].TryGetValue(position, out tileLocation);
 						PresentTiles[(int) layer.LayerType][position] = null;
+						if (layer.LayerType == LayerType.Base) navigationRects = null;
 					}
 				}
 
@@ -2485,6 +2494,26 @@ namespace US13.Tilemaps.Behaviours.Layers
 		public Vector3 LocalToWorld(Vector3 localPos) => LayersValues[0].LocalToWorld(localPos);
 		public Vector3 CellToWorld(Vector3Int cellPos) => LayersValues[0].CellToWorld(cellPos);
 		public Vector3 WorldToLocal(Vector3 worldPos) => LayersValues[0].WorldToLocal(worldPos);
+
+		private List<Rect> navigationRects;
+
+		// Local space keeps the cached shape valid as the matrix moves.
+		internal IReadOnlyList<Rect> GetNavigationRects()
+		{
+			lock (PresentTiles)
+			{
+				if (navigationRects != null) return navigationRects;
+
+				var cells = new List<Vector2Int>();
+				foreach (var tile in PresentTiles[(int)LayerType.Base])
+				{
+					if (tile != null) cells.Add((Vector2Int)tile.LocalPosition);
+				}
+
+				navigationRects = ShuttleRoutePlanner.MergeTiles(cells);
+				return navigationRects;
+			}
+		}
 
 		public BetterBoundsInt? GetLocalCollisionBounds()
 		{

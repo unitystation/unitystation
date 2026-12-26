@@ -54,7 +54,7 @@ namespace US13.UI.Objects.Chemistry.ReactionsGuide
 
 		private void Awake()
 		{
-			if (GameConfigManager.GameConfig.EnableReactionsGuide == false)
+			if (GameConfigManager.Get(GameConfigKeys.EnableReactionsGuide) == false)
 			{
 				this.SetActive(false);
 				return;
@@ -78,7 +78,7 @@ namespace US13.UI.Objects.Chemistry.ReactionsGuide
 		private void OnEnable()
 		{
 			// can be disabled by an admin mid-game.
-			if (GameConfigManager.GameConfig.EnableReactionsGuide == false)
+			if (GameConfigManager.Get(GameConfigKeys.EnableReactionsGuide) == false)
 			{
 				this.SetActive(false);
 			}

@@ -27,6 +27,7 @@ namespace US13.Shuttles
 		[SyncVar(hook = nameof(SyncIsSpaceMatrix))] public bool IsSpaceMatrix;
 
 		[SyncVar] public bool IsMainStationMatrix;
+		[SyncVar] public bool IsSpecial;
 
 		public static int matrixIDcounter;
 
@@ -81,6 +82,13 @@ namespace US13.Shuttles
 			matrixIDcounter++;
 
 			networkedMatrix.OnStartServer();
+		}
+
+		public override void OnStopClient()
+		{
+			// Mirror despawns the sync child. Its locally created frame owns the tiles.
+			if (IsSpecial && !isServer && networkedMatrix != null) Destroy(networkedMatrix.gameObject);
+			base.OnStopClient();
 		}
 
 		#region MatrixMove Hooks

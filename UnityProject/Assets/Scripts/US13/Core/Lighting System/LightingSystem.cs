@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Runtime.CompilerServices;
 using Logs;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -59,6 +60,9 @@ namespace US13.Core.Lighting_System
 		private float mMatrixRotationModeBlend;
 		//used for FOV checking if async readback is supported
 		private TextureDataRequest mTextureDataRequest;
+		private Action<AsyncGPUReadbackRequest> mAsyncReadCallback;
+		// Render requests execute synchronously. Reuse one per camera without retaining destroyed cameras.
+		private static readonly ConditionalWeakTable<Camera, UniversalRenderPipeline.SingleCameraRequest> RenderRequests = new();
 		//used for FOV checking is async readback is NOT supported
 		private Texture2D mTex2DWallFloorOcclusionMask;
 		private OperationParameters mOperationParameters;
@@ -469,7 +473,8 @@ namespace US13.Core.Lighting_System
 		/// </summary>
 		public static void RenderToTexture(Camera cam, RenderTexture rt)
 		{
-			var request = new UniversalRenderPipeline.SingleCameraRequest { destination = rt };
+			var request = RenderRequests.GetOrCreateValue(cam);
+			request.destination = rt;
 
 			if (RenderPipeline.SupportsRenderRequest(cam, request))
 			{
@@ -563,7 +568,8 @@ namespace US13.Core.Lighting_System
 				{
 					// Request asynchronous callback for access to texture data.
 					// Used for sampling point visibility from mask.
-					AsyncGPUReadback.Request(wallFloorOcclusionMask.renderTexture, 0, AsyncReadCallback);
+					mAsyncReadCallback ??= AsyncReadCallback;
+					AsyncGPUReadback.Request(wallFloorOcclusionMask.renderTexture, 0, mAsyncReadCallback);
 				}
 				else
 				{

@@ -139,7 +139,7 @@ namespace US13.HealthV2.Living.BodyParts
 
 			ClientData.Name = name + "_" + newSprite.GetInstanceID(); //is Fine because name is being Networked
 			newSprite.SetName(ClientData.Name);
-			ClientData.Int = CustomNetworkManager.Instance.IndexLookupSpawnablePrefabs[SpritePrefab.gameObject];
+			ClientData.Int = CustomNetworkManager.Instance.allSpawnablePrefabs.IndexOf(SpritePrefab.gameObject);
 			ClientData.Data = JsonConvert.SerializeObject(newOrder);
 			ClientData.ClothingHide = ClothingHide;
 

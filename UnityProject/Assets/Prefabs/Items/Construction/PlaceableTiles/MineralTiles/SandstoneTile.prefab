@@ -1,0 +1,162 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &5587075175193238649
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 426401372556771189, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: foreverID
+      value: b14a4c4b9947a41868249d070ef487bd
+      objectReference: {fileID: 0}
+    - target: {fileID: 582731376763406495, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: spriteRenderer
+      value: 
+      objectReference: {fileID: 1308554042019503165}
+    - target: {fileID: 582731376763406495, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: InitialPresentSpriteSet
+      value: 
+      objectReference: {fileID: 11400000, guid: a36db01d189c2de389a1ec26686fdd46,
+        type: 2}
+    - target: {fileID: 4198906432554661683, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: waysToPlace.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4198906432554661683, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].itemCost
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4198906432554661683, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].layerTile
+      value: 
+      objectReference: {fileID: 11400000, guid: a90268fa2eacee54ebd6b3f5cf0e9738,
+        type: 2}
+    - target: {fileID: 4198906432554661683, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].placeableOn
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4198906432554661683, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].placeableOnlyOnTile
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 4198906432554661683, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4198906432554661683, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: 'waysToPlace.Array.data[0].placeableOnTilesWithTraits.Array.data[0]'
+      value: 
+      objectReference: {fileID: 11400000, guid: d89f7f213f6d24ebfabb4be8d5264557,
+        type: 2}
+    - target: {fileID: 6610653795340409978, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: initialName
+      value: sandstone floor tile
+      objectReference: {fileID: 0}
+    - target: {fileID: 6610653795340409978, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: initialDescription
+      value: A tile made out of sandstone. Rough.
+      objectReference: {fileID: 0}
+    - target: {fileID: 6610653795340409978, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteLeftHand
+      value: 
+      objectReference: {fileID: 11400000, guid: ec1bfc23d5dc0c24bbfea8829a91c0e3,
+        type: 2}
+    - target: {fileID: 6610653795340409978, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: InitialitemSprites.SpriteRightHand
+      value: 
+      objectReference: {fileID: 11400000, guid: d9c08961fae93734eb696cdcc59e1f22,
+        type: 2}
+    - target: {fileID: 6684588376263855788, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: _assetId
+      value: 2940732778
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6720454823616171628, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6723971198869811992, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_Name
+      value: SandstoneTile
+      objectReference: {fileID: 0}
+    - target: {fileID: 6890979888983081028, guid: b122d05362087574ca3b106604026dd9,
+        type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 14f29472962f9a91c96330c501e8b824,
+        type: 3}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b122d05362087574ca3b106604026dd9, type: 3}
+--- !u!212 &1308554042019503165 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 6890979888983081028, guid: b122d05362087574ca3b106604026dd9,
+    type: 3}
+  m_PrefabInstance: {fileID: 5587075175193238649}
+  m_PrefabAsset: {fileID: 0}

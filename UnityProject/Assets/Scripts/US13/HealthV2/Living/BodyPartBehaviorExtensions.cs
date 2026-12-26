@@ -9,10 +9,15 @@ namespace US13.HealthV2.Living
 		public static T GetBodyPartBehavior<T>(this GameObject gameObject) where T : class
 		{
 			if (gameObject == null) return null;
-			var host = gameObject.GetComponent<BodyPartBehaviors>();
-			if (host == null) return null;
+			if (!gameObject.TryGetComponent<BodyPartBehaviors>(out var host)) return null;
 			if (gameObject.scene.IsValid()) host.Initialize();
-			return host.Behaviors.OfType<T>().FirstOrDefault();
+			// This lookup also runs from possession queries during rendering.
+			// Iterate the list directly so a successful host lookup does not allocate a LINQ iterator.
+			foreach (var behavior in host.Behaviors)
+			{
+				if (behavior is T match) return match;
+			}
+			return null;
 		}
 
 		public static T GetBodyPartBehavior<T>(this IBodyPartBehavior behavior) where T : class
@@ -84,7 +89,7 @@ namespace US13.HealthV2.Living
 		{
 			return typeof(IBodyPartBehavior).IsAssignableFrom(typeof(T))
 				? gameObject.GetBodyPartBehavior<T>()
-				: gameObject.GetComponent<T>() ?? gameObject.GetBodyPartBehavior<T>();
+				: gameObject.TryGetComponent<T>(out var component) ? component : gameObject.GetBodyPartBehavior<T>();
 		}
 
 		public static T GetComponentOrBodyPartBehavior<T>(this Component component) where T : class

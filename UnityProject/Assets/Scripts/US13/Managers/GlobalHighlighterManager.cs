@@ -22,7 +22,7 @@ namespace US13.Managers
 		private IEnumerator Search(string searchName)
 		{
 			var index = -1;
-			foreach (var possibleTarget in FindObjectsOfType<GameObject>())
+			foreach (var possibleTarget in FindObjectsByType<GameObject>(FindObjectsSortMode.InstanceID))
 			{
 				index++;
 				if (index > maximumSearchIndexesPerFrame)

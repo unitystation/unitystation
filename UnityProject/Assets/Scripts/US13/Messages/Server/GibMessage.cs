@@ -10,7 +10,7 @@ namespace US13.Messages.Server
 
 		public override void Process(NetMessage msg)
 		{
-			foreach (LivingHealthBehaviour living in Object.FindObjectsOfType<LivingHealthBehaviour>())
+			foreach (LivingHealthBehaviour living in Object.FindObjectsByType<LivingHealthBehaviour>(FindObjectsSortMode.InstanceID))
 			{
 				living.Death();
 			}

@@ -1,5 +1,6 @@
 using System.Linq;
 using UnityEngine;
+using UnityEngine.Serialization;
 using US13.Core.Physics;
 using US13.Core.Transform;
 using US13.Managers;
@@ -14,11 +15,35 @@ namespace US13.Objects
 	/// Client side component. Keeps object's sprites upright no matter the orientation of their parent matrix.
 	/// Allows defining what should happen to the sprites during a matrix rotation,
 	/// </summary>
-	public class UprightSprites : MonoBehaviour, IMatrixRotation, IMatrixRotation90
+	public class UprightSprites : MonoBehaviour, IMatrixRotation, IMatrixRotation90, IMatrixRotationSettings
 	{
 		[Tooltip("Defines how this object's sprites should behave during a matrix rotation")]
-		public SpriteMatrixRotationBehavior spriteMatrixRotationBehavior =
+		[SerializeField, FormerlySerializedAs("spriteMatrixRotationBehavior")]
+		[NaughtyAttributes.OnValueChanged(nameof(RefreshRotationHooks))]
+		private SpriteMatrixRotationBehavior matrixRotationBehavior =
 			SpriteMatrixRotationBehavior.RotateUprightAtEndOfMatrixRotation;
+
+		public SpriteMatrixRotationBehavior spriteMatrixRotationBehavior
+		{
+			get => matrixRotationBehavior;
+			set
+			{
+				if (matrixRotationBehavior == value) return;
+				matrixRotationBehavior = value;
+				RefreshRotationHooks();
+			}
+		}
+
+		private void RefreshRotationHooks()
+		{
+			if (registerTile == null) registerTile = GetComponent<RegisterTile>();
+			if (registerTile == null) return;
+			registerTile.RefreshMatrixRotationHooks();
+			if (registerTile.Matrix != null) OnMatrixRotate();
+		}
+
+		public bool RequiresContinuousRotation =>
+			matrixRotationBehavior == SpriteMatrixRotationBehavior.RemainUpright;
 
 
 		[Tooltip("Ignore additional rotation (for example, when object is knocked down)")]
@@ -77,7 +102,12 @@ namespace US13.Objects
 			if (CustomNetworkManager.IsHeadless) return;
 			if (spriteMatrixRotationBehavior == SpriteMatrixRotationBehavior.RotateUprightAtEndOfMatrixRotation)
 			{
-				var up = new Vector3(0, 1, 0).DirectionLocalToWorld(registerTile.Matrix).ToOrientationEnum();
+				// Rotation events run before MetaTileMap refreshes its cached transform.
+				// Use the live layer transform so a cardinal event is sufficient to update the sprite.
+				var matrix = registerTile.Matrix;
+				var up = matrix != null
+					? matrix.MetaTileMap.ObjectLayer.transform.localToWorldMatrix.MultiplyVector(Vector3.up).ToOrientationEnum()
+					: OrientationEnum.Up_By0;
 
 				var zSet = 0f;
 				switch (up)
@@ -97,9 +127,11 @@ namespace US13.Objects
 				}
 
 
-				var elu = transform.localRotation.eulerAngles;
+				var currentRotation = transform.localRotation;
+				var elu = currentRotation.eulerAngles;
 				elu.z = zSet;
-				transform.localRotation = Quaternion.Euler(elu);
+				var rotation = Quaternion.Euler(elu);
+				if (currentRotation != rotation) transform.localRotation = rotation;
 				return;
 			}
 			else

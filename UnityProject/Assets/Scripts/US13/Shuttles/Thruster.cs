@@ -26,6 +26,7 @@ namespace US13.Shuttles
 
 		public float MaxMolesUseda = 1;
 		private float TargetMolesUsed = 0;
+		private NetworkedMatrixMove autopilotOwner;
 
 
 		public float PrefabThrusterMultiplier = 1;
@@ -95,8 +96,32 @@ namespace US13.Shuttles
 		}
 
 
+		internal bool TryAutopilotThrottle(NetworkedMatrixMove owner, float throttle)
+		{
+			float target = MaxMolesUseda * throttle;
+			// TickUpdate maintains fuel consumption and output between throttle changes.
+			if (autopilotOwner == owner && Mathf.Approximately(target, TargetMolesUsed) && ThrustPower > 0)
+				return true;
+
+			SetTargetMolesUsed(target);
+			if (ThrustPower <= 0)
+			{
+				SetTargetMolesUsed(0);
+				return false;
+			}
+
+			autopilotOwner = owner;
+			return true;
+		}
+
+		internal void ReleaseAutopilot(NetworkedMatrixMove owner)
+		{
+			if (autopilotOwner == owner) SetTargetMolesUsed(0);
+		}
+
 		public void SetTargetMolesUsed(float NewTarget)
 		{
+			autopilotOwner = null;
 			TargetMolesUsed = NewTarget;
 			if (TargetMolesUsed == 0)
 			{

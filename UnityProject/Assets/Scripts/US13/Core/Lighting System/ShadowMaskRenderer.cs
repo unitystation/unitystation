@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 namespace US13.Core.Lighting_System
@@ -8,8 +9,19 @@ namespace US13.Core.Lighting_System
 		public Camera mTableMaskCamera;
 		public Camera mWallMaskCamera; //It is because the other one is pixel perfect for some reason
 		public Camera mShadowCamera;
-		private Vector3 mPreviousCameraPosition;
-		private Vector2 mPreviousFilteredPosition;
+
+		[Tooltip("Dedicated 2D renderer containing ShadowMaskFeature, with its normal sprite layer mask empty.")]
+		public int maskRendererIndex = 2;
+
+		internal RTHandle      tableMaskHandle;
+		internal RTHandle      wallMaskHandle;
+		internal RenderTexture tableMaskTexture => m_tableRT;
+		internal int           itemLayers;
+		internal bool          renderingMasks;
+		internal bool          masksRendered;
+		private  bool          sharedMaskFeatureMissing;
+		private  Vector3       mPreviousCameraPosition;
+		private  Vector2       mPreviousFilteredPosition;
 
 		private RenderTexture m_pingRT;
 		private RenderTexture m_pongRT;
@@ -17,8 +29,7 @@ namespace US13.Core.Lighting_System
 		private RenderTexture m_WallRT;
 		private RenderTexture m_itemRT;
 
-		[Header("Debug")]
-		[Tooltip("Draws the intermediate render textures in the top-left corner of the Game view.")]
+		[Header("Debug")] [Tooltip("Draws the intermediate render textures in the top-left corner of the Game view.")]
 		public bool debugDrawTextures;
 
 		public RenderTexture _WallRT
@@ -53,15 +64,18 @@ namespace US13.Core.Lighting_System
 
 		[Header("Shadow — Shaders")]
 		[Tooltip("ShadowSilhouette.shader — renders casters as flat black into the shadow RT.")]
-		public Shader   silhouetteShader;
+		public Shader silhouetteShader;
+
 		[Tooltip("Material using ShadowBlur.shader — separable Gaussian blur + classification pass.")]
 		public Material blurMaterial;
 
-		public int   blurPasses = 2;
+		public int blurPasses = 2;
 
 		public static float shadowAlpha = 0.4f;
 
-		public static float blurSpread = 10f;
+		public static           float blurSpread            = 10f;
+		private static readonly int   wallFloorOcclusionTex = Shader.PropertyToID("_WallFloorOcclusionTex");
+		private static readonly int   tableOcclusionTex     = Shader.PropertyToID("_TableOcclusionTex");
 
 		/// <summary>
 		/// Releases AND destroys the old texture. Release() alone only frees GPU memory and leaks the object.
@@ -79,15 +93,18 @@ namespace US13.Core.Lighting_System
 
 		private void OnDestroy()
 		{
+			tableMaskHandle?.Release();
+			wallMaskHandle?.Release();
 			_tableRT = null;
-			_ItemRT = null;
-			_pongRT = null;
-			_pingRT = null;
-			_WallRT = null;
+			_ItemRT  = null;
+			_pongRT  = null;
+			_pingRT  = null;
+			_WallRT  = null;
 		}
 
 		public void SetUp(GameObject iRoot)
 		{
+			sharedMaskFeatureMissing = false;
 			// Setup camera based on main camera.
 			SetUpCameraObject(mTableMaskCamera);
 			SetUpCameraObject(mShadowCamera);
@@ -97,31 +114,36 @@ namespace US13.Core.Lighting_System
 		private static RenderTexture CreateRT(string iName, int iWidth, int iHeight, RenderTextureFormat iFormat)
 		{
 			var _rt = new RenderTexture(iWidth, iHeight, 24, iFormat);
-			_rt.name = iName;
+			_rt.name             = iName;
 			_rt.autoGenerateMips = false;
-			_rt.useMipMap = false;
-			_rt.filterMode = FilterMode.Point;
+			_rt.useMipMap        = false;
+			_rt.filterMode       = FilterMode.Point;
 			return _rt;
 		}
 
 		public void ResetRenderingTextures(OperationParameters iParameters)
 		{
+			tableMaskHandle?.Release();
+			wallMaskHandle?.Release();
 			// Prepare and assign RenderTexture. (All have a 24-bit depth buffer, required for camera output in URP.)
-			int _textureWidth = iParameters.screenSize.x;
+			int _textureWidth  = iParameters.screenSize.x;
 			int _textureHeight = iParameters.screenSize.y;
 
-			_tableRT = CreateRT("Table Mask", _textureWidth, _textureHeight, RenderTextureFormat.Default);
-			_ItemRT = CreateRT("Item", _textureWidth, _textureHeight, RenderTextureFormat.ARGB32);
-			_pongRT = CreateRT("pong", _textureWidth, _textureHeight, RenderTextureFormat.Default);
-			_pingRT = CreateRT("ping", _textureWidth, _textureHeight, RenderTextureFormat.Default);
-			_WallRT = CreateRT("_WallRT", _textureWidth, _textureHeight, RenderTextureFormat.Default);
+			_tableRT        = CreateRT("Table Mask", _textureWidth, _textureHeight, RenderTextureFormat.Default);
+			_ItemRT         = CreateRT("Item", _textureWidth, _textureHeight, RenderTextureFormat.ARGB32);
+			_pongRT         = CreateRT("pong", _textureWidth, _textureHeight, RenderTextureFormat.Default);
+			_pingRT         = CreateRT("ping", _textureWidth, _textureHeight, RenderTextureFormat.Default);
+			_WallRT         = CreateRT("_WallRT", _textureWidth, _textureHeight, RenderTextureFormat.Default);
+			// Import color views explicitly: these camera targets also contain a depth buffer.
+			tableMaskHandle = RTHandles.Alloc(new RenderTargetIdentifier(_tableRT));
+			wallMaskHandle  = RTHandles.Alloc(new RenderTargetIdentifier(_WallRT));
 
-			mShadowCamera.rect = iParameters.Rect;
-			mTableMaskCamera.rect = iParameters.Rect;
-			mWallMaskCamera.rect = iParameters.Rect;
+			mShadowCamera.rect                = iParameters.Rect;
+			mTableMaskCamera.rect             = iParameters.Rect;
+			mWallMaskCamera.rect              = iParameters.Rect;
 			mTableMaskCamera.orthographicSize = iParameters.cameraOrthographicSize;
-			mShadowCamera.orthographicSize = iParameters.cameraOrthographicSize;
-			mWallMaskCamera.orthographicSize = iParameters.cameraOrthographicSize;
+			mShadowCamera.orthographicSize    = iParameters.cameraOrthographicSize;
+			mWallMaskCamera.orthographicSize  = iParameters.cameraOrthographicSize;
 		}
 
 		/// <summary>
@@ -133,19 +155,46 @@ namespace US13.Core.Lighting_System
 			PrepareCamera(mTableMaskCamera, iCameraToMatch);
 			PrepareCamera(mWallMaskCamera, iCameraToMatch);
 
-			RenderCamera(mShadowCamera, _ItemRT);
-			RenderCamera(mTableMaskCamera, _tableRT);
-			RenderCamera(mWallMaskCamera, _WallRT);
+			// All three masks have the same projection. Cull their combined layers once,
+			// then let ShadowMaskFeature draw each layer set into its own target.
+			itemLayers    = mShadowCamera.cullingMask;
+			masksRendered = false;
+			var cameraData = mShadowCamera.GetUniversalAdditionalCameraData();
+			if (!sharedMaskFeatureMissing)
+			{
+				renderingMasks = true;
+				cameraData.SetRenderer(maskRendererIndex);
+				try
+				{
+					mShadowCamera.cullingMask = itemLayers | mTableMaskCamera.cullingMask | mWallMaskCamera.cullingMask;
+					RenderCamera(mShadowCamera, _ItemRT);
+				}
+				finally
+				{
+					mShadowCamera.cullingMask = itemLayers;
+					renderingMasks            = false;
+				}
 
-			blurMaterial.SetTexture("_WallFloorOcclusionTex", _WallRT);
-			blurMaterial.SetTexture("_TableOcclusionTex",     _tableRT);
+				sharedMaskFeatureMissing = !masksRendered;
+			}
+
+			if (!masksRendered)
+			{
+				cameraData.SetRenderer(-1);
+				RenderCamera(mShadowCamera, _ItemRT);
+				RenderCamera(mTableMaskCamera, _tableRT);
+				RenderCamera(mWallMaskCamera, _WallRT);
+			}
+
+			blurMaterial.SetTexture(wallFloorOcclusionTex, _WallRT);
+			blurMaterial.SetTexture(tableOcclusionTex, _tableRT);
 
 			Graphics.Blit(_ItemRT, _pongRT, blurMaterial, 1);
 
 			for (int i = 0; i < blurPasses; i++)
 			{
 				blurMaterial.SetVector("_Direction", new Vector4(1, 0, 0, 0));
-				blurMaterial.SetFloat ("_Spread",    blurSpread /iCameraToMatch.orthographicSize );
+				blurMaterial.SetFloat("_Spread", blurSpread / iCameraToMatch.orthographicSize);
 				Graphics.Blit(_pongRT, _pingRT, blurMaterial, 0);
 
 				blurMaterial.SetVector("_Direction", new Vector4(0, 1, 0, 0));
@@ -155,10 +204,10 @@ namespace US13.Core.Lighting_System
 
 		private static void PrepareCamera(Camera iCamera, Camera iCameraToMatch)
 		{
-			iCamera.rect = iCameraToMatch.rect;
-			iCamera.enabled = false;
+			iCamera.rect            = iCameraToMatch.rect;
+			iCamera.enabled         = false;
 			iCamera.backgroundColor = new Color(0, 0, 0, 0);
-			iCamera.aspect = iCameraToMatch.aspect;
+			iCamera.aspect          = iCameraToMatch.aspect;
 		}
 
 		private static void RenderCamera(Camera iCamera, RenderTexture iTarget)
@@ -170,25 +219,25 @@ namespace US13.Core.Lighting_System
 
 		private void SetUpCameraObject(Camera iSetupCamera)
 		{
-			iSetupCamera.transform.localPosition = Vector3.zero;
-			iSetupCamera.transform.localScale = Vector3.one;
+			iSetupCamera.transform.localPosition    = Vector3.zero;
+			iSetupCamera.transform.localScale       = Vector3.one;
 			iSetupCamera.transform.localEulerAngles = Vector3.zero;
 
-			iSetupCamera.orthographic = true;
-			iSetupCamera.clearFlags = CameraClearFlags.Color;
+			iSetupCamera.orthographic    = true;
+			iSetupCamera.clearFlags      = CameraClearFlags.Color;
 			iSetupCamera.backgroundColor = Color.clear;
-			iSetupCamera.depth = 9;
-			iSetupCamera.allowHDR = false;
-			iSetupCamera.allowMSAA = false;
+			iSetupCamera.depth           = 9;
+			iSetupCamera.allowHDR        = false;
+			iSetupCamera.allowMSAA       = false;
 
 			iSetupCamera.nearClipPlane = -3f;
-			iSetupCamera.farClipPlane = 3f;
+			iSetupCamera.farClipPlane  = 3f;
 
 			// Render requests only work on Base cameras. Skip anything these masks don't need.
 			var _data = iSetupCamera.GetUniversalAdditionalCameraData();
-			_data.renderType = CameraRenderType.Base;
+			_data.renderType           = CameraRenderType.Base;
 			_data.renderPostProcessing = false;
-			_data.renderShadows = false;
+			_data.renderShadows        = false;
 		}
 
 		private void OnGUI()

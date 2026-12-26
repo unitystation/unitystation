@@ -18,9 +18,26 @@ namespace US13.Strings
 			$"\n<color=white><size={ExtremelyLargeText}><b>Captain Announces</b></size></color>\n\n"
 			+ "<color=#FF151F><b>{0}</b></color>\n\n";
 
-		public static readonly string CentcomAnnounce =
-			$"\n<color=white><size={ExtremelyLargeText}><b>Central Command Update</b></size></color>\n\n"
-			+ "<color=#FF151F><b>{0}</b></color>\n\n";
+		/// <summary>
+		/// Use a style name with a matching .chat-entry--name rule in ChatUI.uss.
+		/// </summary>
+		public static string StyledEntry(string style, string content)
+		{
+			if (string.IsNullOrEmpty(style) || !System.Text.RegularExpressions.Regex.IsMatch(style, @"^[a-z][a-z0-9-]{0,63}$"))
+			{
+				throw new System.ArgumentException("Chat entry styles must be lowercase CSS identifiers.", nameof(style));
+			}
+			return $"<chat-entry={style}>{content}</chat-entry>";
+		}
+
+		public const string ExamineHeader = "<chat-header>This is a {0} <b>{1}</b>.</chat-header>\n";
+
+		public static readonly string AntagonistObjectives = StyledEntry("antag",
+			$"<chat-header><size={VeryLargeText}><b>{{0}}</b></size></chat-header>\n{{1}}");
+
+		public static readonly string CentcomAnnounce = StyledEntry("centcom",
+			"<chat-header><b>Central Command Update</b></chat-header>\n"
+			+ "{0}");
 
 		public static readonly string PriorityAnnouncement =
 			$"\n<color=white><size={ExtremelyLargeText}><b>Priority Announcement</b></size></color>\n\n"

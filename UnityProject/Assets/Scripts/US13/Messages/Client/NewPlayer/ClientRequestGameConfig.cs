@@ -1,5 +1,4 @@
 ﻿using Mirror;
-using Newtonsoft.Json;
 using US13.Managers;
 using US13.Messages.Server.JoinedViewer;
 
@@ -14,7 +13,7 @@ namespace US13.Messages.Client.NewPlayer
 
 		public override void Process(NetMessage msg)
 		{
-			string currentConfig = JsonConvert.SerializeObject(GameConfigManager.GameConfig);
+			string currentConfig = GameConfigManager.GameConfig.ToJson();
 			UpdateServerGameConfigForAll.SendTo(currentConfig, msg.whoAsked);
 		}
 	}

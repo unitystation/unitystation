@@ -44,7 +44,7 @@ namespace US13.Managers
 			// Primary escape shuttle lookup
 			if (PrimaryEscapeShuttle == null)
 			{
-				var shuttles = FindObjectsOfType<EscapeShuttle>();
+				var shuttles = FindObjectsByType<EscapeShuttle>(FindObjectsSortMode.InstanceID);
 				if (shuttles.Length < 1)
 				{
 					Loggy.Warning("Primary escape shuttle is missing from GameManager!", Category.Round);

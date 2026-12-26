@@ -68,12 +68,14 @@ namespace US13.Shuttles
 		/// Travel to a world position instead of a guidance buoy.
 		/// Server only.
 		/// </summary>
-		public void MoveToPosition(Vector3 worldPosition, bool ignoreCollisions = true)
+		public void MoveToPosition(Vector3 worldPosition, bool ignoreCollisions = false)
 		{
 			if (CustomNetworkManager.IsServer == false) return;
 			ShuttlesMainConnector?.Disconnect();
 
 			//Drop any buoy chain state so Reached() / MoveToTargetBuoy don't interfere
+			if (CurrentTarget != null)
+				mm.NetworkedMatrixMove.DepartureMatrix = CurrentTarget.metaTileMap.matrix.MatrixInfo;
 			PreviouslyReached = null;
 			CurrentTarget = null;
 			StartOfChain = null;
@@ -87,6 +89,7 @@ namespace US13.Shuttles
 			mm.NetworkedMatrixMove.HasMoveToTarget = true;
 			mm.NetworkedMatrixMove.CentreObjectOverride = null;
 			mm.NetworkedMatrixMove.TargetFaceDirectionOverride = OrientationEnum.Default;
+			mm.NetworkedMatrixMove.IgnoreMatrixs.Clear();
 			mm.NetworkedMatrixMove.IgnorePotentialCollisions = ignoreCollisions;
 
 			mm.NetworkedMatrixMove.SetAITravelToPosition(rounded, null);
@@ -97,7 +100,6 @@ namespace US13.Shuttles
 			MatrixSystemManager = GetComponentInParent<MatrixSystemManager>();
 			MatrixSystemManager.Register(this);
 			mm = this.GetComponentInParent<MatrixMove>();
-			mm.NetworkedMatrixMove.RCSRequiresThrusters = false;
 			mm.NetworkedMatrixMove.SpinneyThreshold = 9999;
 			mm.NetworkedMatrixMove.rotationSpeed = 90;
 			mm.NetworkedMatrixMove.ShuttleNonSpinneyModeRounding = 90;
@@ -117,19 +119,15 @@ namespace US13.Shuttles
 		public void InItAsIfDockedTo(GuidanceBuoy Buoy)
 		{
 			if (CustomNetworkManager.IsServer == false) return;
+			PreviouslyReached = null;
+			MovedToAfterFinishingChain = null;
+			HasPositionTarget = false;
 			StartOfChain = Buoy;
 			CurrentTarget = Buoy;
 			while (CurrentTarget.In.NextInLine != null)
 			{
 				CurrentTarget = CurrentTarget.In.NextInLine;
 			}
-
-			if (mm.NetworkedMatrixMove.IgnoreMatrixs.Contains(CurrentTarget.metaTileMap.matrix.MatrixInfo) == false)
-			{
-				mm.NetworkedMatrixMove.IgnoreMatrixs.Add(CurrentTarget.metaTileMap.matrix.MatrixInfo);
-			}
-
-
 			MoveToInternal(CurrentTarget);
 		}
 
@@ -137,18 +135,31 @@ namespace US13.Shuttles
 		public void MoveToTargetBuoy(GuidanceBuoy Buoy)
 		{
 			if (CustomNetworkManager.IsServer == false) return;
-			PreviouslyReached = null;
+			HasPositionTarget = false;
 			StartOfChain = Buoy;
 			if (CurrentTarget != null)
 			{
-				MovedToAfterFinishingChain = Buoy;
-				MoveDirectionIn = false;
+				BeginDeparture(Buoy);
 			}
 			else
 			{
+				PreviouslyReached = null;
+				MoveDirectionIn = true;
 				MoveToInternal(Buoy);
 			}
+		}
 
+		protected void BeginDeparture(GuidanceBuoy destination)
+		{
+			if (CurrentTarget == null) return;
+			bool docked = PreviouslyReached == CurrentTarget && !mm.NetworkedMatrixMove.HasMoveToTarget;
+			MovedToAfterFinishingChain = destination;
+			MoveDirectionIn = false;
+			PreviouslyReached = null;
+
+			// A docked shuttle may be moving with its host or have shifted during
+			// tile alignment. Its arrival was already confirmed on the inbound leg.
+			if (docked) Reached(CurrentTarget);
 		}
 
 		protected void MoveToInternal(GuidanceBuoy pos)
@@ -156,65 +167,28 @@ namespace US13.Shuttles
 			if (CustomNetworkManager.IsServer == false) return;
 			ShuttlesMainConnector?.Disconnect();
 			CurrentTarget = pos;
-			mm.NetworkedMatrixMove.HasMoveToTarget = true;
-			//mm.NetworkedMatrixMove.IgnoreMatrix = pos.RegisterTile.Matrix.MatrixInfo;
-			if (MoveDirectionIn)
+			var movement = mm.NetworkedMatrixMove;
+			movement.IgnorePotentialCollisions = false;
+			movement.IgnoreMatrixs.Clear();
+			bool approaching = MoveDirectionIn && pos == StartOfChain && pos.In.ConnectTo == null;
+			if (!approaching)
 			{
-				if (CurrentTarget.In.UseConnectorAsCentreOfShuttle)
-				{
-					mm.NetworkedMatrixMove.CentreObjectOverride = ShuttlesMainConnector?.gameObject;
-				}
-				else
-				{
-					mm.NetworkedMatrixMove.CentreObjectOverride = null;
-				}
-
-				if (CurrentTarget.In.DesiredFaceDirection == OrientationEnum.Default)
-				{
-					mm.NetworkedMatrixMove.TargetFaceDirectionOverride = OrientationEnum.Default;
-				}
-				else
-				{
-					if (DirectionOverride == OrientationEnum.Default)
-					{
-						mm.NetworkedMatrixMove.TargetFaceDirectionOverride = CurrentTarget.MatrixMove.NetworkedMatrixMove.CurrentOrientation.AddDirectionsTogether(CurrentTarget.In.DesiredFaceDirection);
-					}
-					else
-					{
-						mm.NetworkedMatrixMove.TargetFaceDirectionOverride =  CurrentTarget.MatrixMove.NetworkedMatrixMove.CurrentOrientation.AddDirectionsTogether(DirectionOverride);
-					}
-				}
-			}
-			else
-			{
-				if (CurrentTarget.Out.UseConnectorAsCentreOfShuttle)
-				{
-					mm.NetworkedMatrixMove.CentreObjectOverride = ShuttlesMainConnector?.gameObject;
-				}
-				else
-				{
-					mm.NetworkedMatrixMove.CentreObjectOverride = null;
-				}
-
-				if (CurrentTarget.Out.DesiredFaceDirection == OrientationEnum.Default)
-				{
-					mm.NetworkedMatrixMove.TargetFaceDirectionOverride = OrientationEnum.Default;
-				}
-				else
-				{
-					if (DirectionOverride == OrientationEnum.Default)
-					{
-						mm.NetworkedMatrixMove.TargetFaceDirectionOverride = CurrentTarget.MatrixMove.NetworkedMatrixMove.CurrentOrientation.AddDirectionsTogether( CurrentTarget.Out.DesiredFaceDirection);
-					}
-					else
-					{
-						mm.NetworkedMatrixMove.TargetFaceDirectionOverride =  CurrentTarget.MatrixMove.NetworkedMatrixMove.CurrentOrientation.AddDirectionsTogether(DirectionOverride);
-					}
-				}
+				movement.DepartureMatrix = null;
+				movement.IgnoreMatrixs.Add(pos.metaTileMap.matrix.MatrixInfo);
 			}
 
-			mm.NetworkedMatrixMove.HasMoveToTarget = true;
-			mm.NetworkedMatrixMove.SetAITravelToPosition(pos.transform.position.RoundToInt(), pos.gameObject);
+			GuidanceBuoyMoveStep step = MoveDirectionIn ? pos.In : pos.Out;
+			movement.CentreObjectOverride = step.UseConnectorAsCentreOfShuttle ? ShuttlesMainConnector?.gameObject : null;
+			movement.TargetFaceDirectionOverride = OrientationEnum.Default;
+			if (step.DesiredFaceDirection != OrientationEnum.Default)
+			{
+				var direction = DirectionOverride == OrientationEnum.Default ? step.DesiredFaceDirection : DirectionOverride;
+				movement.TargetFaceDirectionOverride = pos.MatrixMove.NetworkedMatrixMove.CurrentOrientation.AddDirectionsTogether(direction);
+			}
+
+			movement.HasMoveToTarget = true;
+			movement.SetAITravelToPosition(pos.transform.position.RoundToInt(), pos.gameObject);
+			if (approaching) movement.ApproachMatrix = pos.metaTileMap.matrix.MatrixInfo;
 		}
 
 		protected void Reached(GuidanceBuoy pos)
@@ -225,18 +199,17 @@ namespace US13.Shuttles
 				{
 					if (PreviouslyReached == pos) return;
 					PreviouslyReached = pos;
-					if (CurrentTarget.In.ConnectTo != null && ShuttlesMainConnector.ConnectedToConnector == null)
+					if (CurrentTarget.In.ConnectTo != null && ShuttlesMainConnector != null &&
+					    ShuttlesMainConnector.ConnectedToConnector == null)
 					{
 						ShuttlesMainConnector.TryConnectAdjacent();
 					}
 					mm.NetworkedMatrixMove.IgnoreMatrixs.Clear();
-					mm.NetworkedMatrixMove.IgnorePotentialCollisions = true;
+					mm.NetworkedMatrixMove.HasMoveToTarget = false;
 					ReachedEndOfInBuoyChain(CurrentTarget, StartOfChain);
 				}
 				else
 				{
-					mm.NetworkedMatrixMove.IgnoreMatrixs.Clear();
-					mm.NetworkedMatrixMove.IgnorePotentialCollisions = true;
 					PreviouslyReached = pos;
 					MoveToInternal(CurrentTarget.In.NextInLine);
 				}
@@ -250,20 +223,18 @@ namespace US13.Shuttles
 					PreviouslyReached = pos;
 
 					var Backup = CurrentTarget;
+					mm.NetworkedMatrixMove.DepartureMatrix = Backup.metaTileMap.matrix.MatrixInfo;
 					CurrentTarget = null;
 					mm.NetworkedMatrixMove.TargetFaceDirectionOverride = OrientationEnum.Default;
 					DirectionOverride = OrientationEnum.Default;
 					mm.NetworkedMatrixMove.HasMoveToTarget = false;
 					MoveDirectionIn = true;
 					mm.NetworkedMatrixMove.IgnorePotentialCollisions = false;
-
-					mm.NetworkedMatrixMove.ClosestCashed = null;
-
 					mm.NetworkedMatrixMove.IgnoreMatrixs.Clear();
-					if (MovedToAfterFinishingChain != null)
-					{
-						MoveToInternal(MovedToAfterFinishingChain);
-					}
+					var destination = MovedToAfterFinishingChain;
+					MovedToAfterFinishingChain = null;
+					PreviouslyReached = null;
+					if (destination != null) MoveToInternal(destination);
 
 					ReachedEndOfOutBuoyChain(Backup);
 
@@ -271,7 +242,6 @@ namespace US13.Shuttles
 				else
 				{
 					PreviouslyReached = pos;
-					mm.NetworkedMatrixMove.IgnorePotentialCollisions = true;
 					MoveToInternal(CurrentTarget.Out.NextInLine);
 				}
 			}
@@ -282,7 +252,6 @@ namespace US13.Shuttles
 			HasPositionTarget = false;
 			mm.NetworkedMatrixMove.HasMoveToTarget = false;
 			mm.NetworkedMatrixMove.IgnorePotentialCollisions = false;
-			mm.NetworkedMatrixMove.ClosestCashed = null;
 			mm.NetworkedMatrixMove.IgnoreMatrixs.Clear();
 
 			ReachedEndOfPositionTravel(CurrentTargetPosition);
@@ -305,27 +274,14 @@ namespace US13.Shuttles
 		public virtual void UpdateMe()
 		{
 			if (!CanUpdate) return;
-			if (mm.NetworkedMatrixMove.IsMoving == false)
-			{
-				if (HasPositionTarget)
-				{
-					var PositionDifference = (mm.NetworkedMatrixMove.CentreOfAIMovementWorld.RoundToInt() - CurrentTargetPosition).magnitude;
+			var movement = mm.NetworkedMatrixMove;
+			if (!movement.HasMoveToTarget || movement.IsMoving || movement.AutopilotBlocked ||
+			    movement.travelToWorldPOSOverride.HasValue) return;
+			if (!HasPositionTarget && CurrentTarget == null) return;
 
-					if (PositionDifference < 0.5f)
-					{
-						ReachedPosition();
-					}
-					return;
-				}
-
-				if (CurrentTarget == null) return;
-				var Difference = (mm.NetworkedMatrixMove.CentreOfAIMovementWorld.RoundToInt() - CurrentTarget.transform.position).magnitude;
-
-				if (Difference < 0.5f)
-				{
-					Reached(CurrentTarget);
-				}
-			}
+			if (!movement.AtAutopilotDestination) return;
+			if (HasPositionTarget) ReachedPosition();
+			else Reached(CurrentTarget);
 		}
 	}
 }
