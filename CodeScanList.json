@@ -7119,7 +7119,9 @@
                     "void WriteByte(byte)",
                     "void Write<>(!!0)"
                 ],
-                "Fields": null,
+                "Fields": [
+					"int Position"
+				],
                 "NestedTypes": null
             },
             "NetworkWriterExtensions": {
@@ -7136,7 +7138,9 @@
                     "!!0 Read<>()",
                     "byte ReadByte()}"
                 ],
-                "Fields": null,
+                "Fields": [
+					"int Position"
+				],
                 "NestedTypes": null
             },
             "NetworkReaderExtensions": {

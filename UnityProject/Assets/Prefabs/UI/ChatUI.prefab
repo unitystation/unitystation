@@ -49,7 +49,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ab77ead11ef54e028144b8d2bcfc775a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  duplicateLookbackDepth: 1
+  duplicateLookbackDepth: 2
 --- !u!114 &8616099336857514012
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -64,5 +64,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_PanelSettings: {fileID: 11400000, guid: afd87183b96f4f88b69063c371c56d5e, type: 2}
   m_ParentUI: {fileID: 0}
-  sourceAsset: {fileID: 9197481963319205126, guid: 2bed1486cb1446368850ad291bf38307, type: 3}
+  sourceAsset: {fileID: 9197481963319205126, guid: 2bed1486cb1446368850ad291bf38307,
+    type: 3}
   m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
