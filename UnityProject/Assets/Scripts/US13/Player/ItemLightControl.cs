@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Light2D;
 using Logs;
+using Mirror;
 using NaughtyAttributes;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -27,17 +28,23 @@ namespace US13.Player
 		[Tooltip("Controls the light the object emits while out of a player's or other object's inventory.")]
 		public GameObject objectLightEmission;
 
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
+
+		public override ObjectData NetworkedData
+		{
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (NetworkState) value;
+		}
+
 		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("IsOn")] private bool _networkIsOn = true;
+
+
+		public NetworkState CurrentNetworkState;
+
 		public bool IsOn
 		{
-			get => _networkIsOn;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<bool>.Default.Equals(_networkIsOn, value)) return;
-				var previous = _networkIsOn;
-				_networkIsOn = value;
-				if (isClient) SyncState(previous, value);
-			}
+			get => CurrentNetworkState.IsOn;
 		}
 
 		[FormerlySerializedAs("Colour")] [SerializeField] private Color colour = default;
@@ -94,6 +101,9 @@ namespace US13.Player
 				return;
 			}
 
+			CurrentNetworkState.IsOn = _networkIsOn;
+			Owner.MarkDirty(this);
+
 			lightID = Guid.NewGuid().GetHashCode();
 			playerLightData = new LightData()
 			{
@@ -108,6 +118,7 @@ namespace US13.Player
 			commonComponents.RegisterTile.OnAppearClient.AddListener(StateHiddenChange);
 			commonComponents.RegisterTile.OnDisappearClient.AddListener(StateHiddenChange);
 			commonComponents.UniversalObjectPhysics.OnVisibilityChange += StateHiddenChange;
+
 		}
 
 		private void LightConsistency()
@@ -156,7 +167,11 @@ namespace US13.Player
 		{
 			if (IsOn == on) return;
 
-			IsOn = on; // Will trigger SyncState.
+			if (CurrentNetworkState.IsOn != on)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.IsOn = on; // Will trigger SyncState.
 			UpdateLights();
 		}
 
@@ -193,7 +208,11 @@ namespace US13.Player
 
 		private void SyncState(bool oldState, bool newState)
 		{
-			_networkIsOn = newState;
+			if (CurrentNetworkState.IsOn != newState)
+			{
+				Owner.MarkDirty(this);
+			}
+			CurrentNetworkState.IsOn = newState;
 			// Only update object light if not held by a player
 			if (CurrentlyOn == null)
 			{
@@ -233,20 +252,24 @@ namespace US13.Player
 			}
 		}
 		[System.Serializable]
-		private sealed class BehaviorNetworkState
+		public class NetworkState : ObjectData
 		{
 			public bool IsOn;
+
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteBool(IsOn);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				IsOn = reader.ReadBool();
+			}
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new BehaviorNetworkState
+		public override void ApplyNetworkState(ObjectData OldData)
 		{
-			IsOn = this.IsOn,
-		});
-
-		public override void ApplyNetworkState(string json)
-		{
-			var state = JsonUtility.FromJson<BehaviorNetworkState>(json);
-			IsOn = state.IsOn;
+			UpdateLights();
 		}
 
 	}

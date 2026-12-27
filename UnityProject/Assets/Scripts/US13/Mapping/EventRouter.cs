@@ -7,6 +7,8 @@ using SecureStuff;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Events;
+using US13.Managers;
+using US13.Messages.Server;
 
 namespace US13.Mapping
 {
@@ -26,7 +28,7 @@ namespace US13.Mapping
 		{
 			foreach (var eventLink in EventLinks)
 			{
-				AllowedReflection.PopulateEventRouter(eventLink);
+				AllowedReflection.PopulateEventRouter(eventLink, true);
 			}
 		}
 
@@ -46,6 +48,45 @@ namespace US13.Mapping
 				TargetComponent = targetComponent,
 				TargetFunction = targetFunction
 			});
+		}
+
+		public void  SendCurrentStateTo(PlayerInfo PlayerInfo, int LinkerIndex)
+		{
+
+			int count = this.EventLinks.Count;
+
+			// -1 = nothing selected, out of range = stale index; both get a blank reply
+			if (LinkerIndex < 0 || LinkerIndex >= count)
+			{
+				EventUpdateRouterLinkerInfoMessage.SendTo(PlayerInfo, gameObject, count, -1,
+					null, Enumerable.Empty<string>(), "None", Enumerable.Empty<string>(), "None",
+					null, Enumerable.Empty<string>(), "None", Enumerable.Empty<string>(), "None");
+				return;
+			}
+
+			var link = EventLinks[LinkerIndex];
+			var source = BuildSide(link.SourceComponent, link.SourceEvent, AllowedReflection.GetEvents);
+			var target = BuildSide(link.TargetComponent, link.TargetFunction, AllowedReflection.GetFunctions);
+
+			EventUpdateRouterLinkerInfoMessage.SendTo(PlayerInfo, gameObject, count, LinkerIndex,
+				source.go, source.classes, source.selectedClass, source.members, source.selectedMember,
+				target.go, target.classes, target.selectedClass, target.members, target.selectedMember);
+		}
+
+		private static (GameObject go, IEnumerable<string> classes, string selectedClass,
+			IEnumerable<string> members, string selectedMember)
+			BuildSide(MonoBehaviour component, string selected, Func<MonoBehaviour, List<string>> getMembers)
+		{
+			if (component == null)
+			{
+				return (null, Enumerable.Empty<string>(), "None", Enumerable.Empty<string>(), "None");
+			}
+
+			var members = getMembers(component);
+			var classes = component.GetComponents<MonoBehaviour>().Where(x => x != null).Select(x => x.GetType().Name);
+
+			return (component.gameObject, classes, component.GetType().Name, members,
+				members.Contains(selected) ? selected : "None");
 		}
 	}
 

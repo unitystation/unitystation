@@ -6,6 +6,7 @@ using US13.UI.Systems.AdminTools;
 using US13.UI.Systems.AdminTools.DevTools;
 using US13.UI.Systems.AdminTools.DevTools.DeviceRotator;
 using US13.UI.Systems.AdminTools.DevTools.InGameDeviceLinker;
+using US13.UI.Systems.AdminTools.DevTools.InGameEventRouterLinker;
 using US13.UI.Systems.AdminTools.DevTools.InventoryOpener;
 using US13.Variable_Viewer.BookViewer;
 
@@ -108,6 +109,11 @@ namespace US13.UI.Systems
 		public void BtnOpenPollMaker()
 		{
 			AdminVoteUI.Instance.gameObject.SetActive(true);
+		}
+
+		public void BtnOpenEventEventRouterLinker()
+		{
+			AdminEventRouterLinker.Instance.gameObject.SetActive(true);
 		}
 	}
 }

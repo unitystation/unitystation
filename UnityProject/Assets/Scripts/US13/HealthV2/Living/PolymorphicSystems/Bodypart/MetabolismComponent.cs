@@ -1,3 +1,4 @@
+using Mirror;
 using US13.HealthV2.Living;
 using UnityEngine;
 
@@ -9,15 +10,21 @@ namespace US13.HealthV2.Living.PolymorphicSystems.Bodypart
 		[Tooltip("How many metabolic reactions can happen inside of this body part Per tick per 1u of blood flow ")]
 		public float ReagentMetabolism = 0.2f;
 
+		public NetworkState CurrentNetworkState;
+
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
+		public override ObjectData NetworkedData
+		{
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (NetworkState)value;
+		}
 		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("componentImmuneResponse")] private ImmuneResponse _networkComponentImmuneResponse = new ImmuneResponse();
+
+
 		public ImmuneResponse componentImmuneResponse
 		{
-			get => _networkComponentImmuneResponse;
-			set
-			{
-				if (System.Collections.Generic.EqualityComparer<ImmuneResponse>.Default.Equals(_networkComponentImmuneResponse, value)) return;
-				_networkComponentImmuneResponse = value;
-			}
+			get => CurrentNetworkState.componentImmuneResponse;
 		}
 
 		[HideInInspector]
@@ -62,22 +69,37 @@ namespace US13.HealthV2.Living.PolymorphicSystems.Bodypart
 			base.OnInitialize();
 			reagentCirculatedComponent = GetBodyPartBehavior<ReagentCirculatedComponent>();
 			saturationComponent = GetBodyPartBehavior<SaturationComponent>();
+			CurrentNetworkState.componentImmuneResponse = _networkComponentImmuneResponse;
+			Owner.MarkDirty(this);
 		}
 		[System.Serializable]
-		private sealed class BehaviorNetworkState
+		public class NetworkState : ObjectData
 		{
 			public ImmuneResponse componentImmuneResponse;
+
+
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteFloat(componentImmuneResponse.ImmuneResponseChancePercent);
+				writer.WriteFloat(componentImmuneResponse.ImmuneResponseBaseRate);
+				writer.WriteFloat(componentImmuneResponse.ImmuneResponseRelativeRate);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				componentImmuneResponse = new ImmuneResponse
+				{
+					ImmuneResponseChancePercent = reader.ReadFloat(),
+					ImmuneResponseBaseRate = reader.ReadFloat(),
+					ImmuneResponseRelativeRate = reader.ReadFloat()
+				};
+			}
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new BehaviorNetworkState
-		{
-			componentImmuneResponse = this.componentImmuneResponse,
-		});
 
-		public override void ApplyNetworkState(string json)
+		public override void ApplyNetworkState(ObjectData olddata)
 		{
-			var state = JsonUtility.FromJson<BehaviorNetworkState>(json);
-			componentImmuneResponse = state.componentImmuneResponse;
+
 		}
 
 	}

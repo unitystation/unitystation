@@ -45217,7 +45217,7 @@
             "Key": "X69Y31",
             "Value": [
               {
-                "Tel": "chapel_1"
+                "Tel": "dark"
               },
               {
                 "Tel": "Plating"
@@ -46907,7 +46907,8 @@
                 "Tel": "Plating"
               },
               {
-                "Tel": "NS-Low_Voltage_Cable"
+                "Tel": "NS-Low_Voltage_Cable",
+                "Z": 1
               },
               {
                 "Tel": "FluidStraightPipe",
@@ -46939,7 +46940,7 @@
             "Key": "X70Y31",
             "Value": [
               {
-                "Tel": "chapel_2"
+                "Tel": "dark"
               },
               {
                 "Tel": "Plating"
@@ -48480,6 +48481,10 @@
               },
               {
                 "Tel": "Plating"
+              },
+              {
+                "Tel": "DisposalPipeTerminal-N",
+                "Z": 1
               }
             ]
           },
@@ -48494,6 +48499,10 @@
               },
               {
                 "Tel": "Plating"
+              },
+              {
+                "Tel": "DisposalPipeStraight-NS",
+                "Z": 1
               }
             ]
           },
@@ -48507,7 +48516,7 @@
                 "Tel": "Plating"
               },
               {
-                "Tel": "DisposalPipeTerminal-W",
+                "Tel": "DisposalPipeBent-SW",
                 "Z": 1
               }
             ]
@@ -49796,9 +49805,6 @@
             "Key": "X72Y31",
             "Value": [
               {
-                "Tel": "chapel_2"
-              },
-              {
                 "Tel": "Plating"
               }
             ]
@@ -50924,9 +50930,6 @@
             "Key": "X73Y31",
             "Value": [
               {
-                "Tel": "chapel_1"
-              },
-              {
                 "Tel": "Plating"
               }
             ]
@@ -51991,9 +51994,6 @@
           {
             "Key": "X74Y31",
             "Value": [
-              {
-                "Tel": "chapel_2"
-              },
               {
                 "Tel": "Plating"
               }
@@ -53090,9 +53090,6 @@
           {
             "Key": "X75Y31",
             "Value": [
-              {
-                "Tel": "dark"
-              },
               {
                 "Tel": "Plating"
               }
@@ -98373,6 +98370,12 @@
         "CommonPrefabs": [],
         "PrefabData": [
           {
+            "GitID": "MaintenanceLootGenerator_-1.01┼-0.01┼0┼",
+            "PrefabID": "MaintenanceLootGenerator",
+            "Name": "MaintenanceLootGenerator (1)",
+            "LocalPRS": "-1.01┼-0.01┼0┼"
+          },
+          {
             "GitID": "69ffc1053dc39a24fb870b2248780be4_-1┼78┼0┼",
             "PrefabID": "69ffc1053dc39a24fb870b2248780be4",
             "Name": "Buoy - Cargo Dock (2)",
@@ -130437,6 +130440,22 @@
             }
           },
           {
+            "GitID": "250d15c9500411c4fb12c3f650b2d2fc_69┼29┼0┼",
+            "PrefabID": "250d15c9500411c4fb12c3f650b2d2fc",
+            "Name": "PewLeftEnd (1)",
+            "LocalPRS": "69┼29┼0┼",
+            "Object": {
+              "ClassDatas": [],
+              "Children": [
+                {
+                  "ID": "0,1",
+                  "Active": false,
+                  "ClassDatas": []
+                }
+              ]
+            }
+          },
+          {
             "GitID": "250d15c9500411c4fb12c3f650b2d2fc_69┼30┼0┼",
             "PrefabID": "250d15c9500411c4fb12c3f650b2d2fc",
             "NameMatches": true,
@@ -130771,8 +130790,7 @@
           {
             "GitID": "fbd124bf6338aaf4c80061def5cac102_70┼29┼0┼",
             "PrefabID": "fbd124bf6338aaf4c80061def5cac102",
-            "NameMatches": true,
-            "Name": "PewRightEnd",
+            "Name": "PewRightEnd (1)",
             "LocalPRS": "70┼29┼0┼",
             "Object": {
               "ClassDatas": [],
@@ -131712,7 +131730,7 @@
             "GitID": "c73942e301ad48a4c87343bc6f8b20f7_71┼29┼0┼",
             "PrefabID": "c73942e301ad48a4c87343bc6f8b20f7",
             "Name": "New Disposal Bin",
-            "LocalPRS": "71┼29┼0┼0ø0ø313.9ø"
+            "LocalPRS": "71┼29┼0┼"
           },
           {
             "GitID": "fde32c02abddc814f9366ff1fb21f234_71┼29┼0┼",
@@ -153595,6 +153613,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -156755,6 +156782,15 @@
                     {
                       "Name": "CurrentDirection",
                       "Data": "Up_By0"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
                     }
                   ]
                 },
@@ -161206,6 +161242,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -165548,6 +165593,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -167038,6 +167092,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -167075,6 +167138,15 @@
                   ]
                 },
                 {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
+                },
+                {
                   "ClassID": "AirController@0",
                   "Data": [
                     {
@@ -167108,6 +167180,15 @@
                     {
                       "Name": "CurrentDirection",
                       "Data": "Left_By90"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
                     }
                   ]
                 },

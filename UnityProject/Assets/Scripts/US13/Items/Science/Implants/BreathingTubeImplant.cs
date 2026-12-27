@@ -1,3 +1,4 @@
+using Mirror;
 using NaughtyAttributes;
 using UnityEngine;
 using US13.HealthV2.Living;
@@ -8,14 +9,28 @@ namespace US13.Items.Science.Implants
 	[System.Serializable]
 	public class BreathingTubeImplant : BodyPartBehavior
 	{
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("isEMPed")] private bool _networkIsEMPed = false;
+		public override ObjectData NetworkedData
+		{
+			get => (ObjectData) CurrentNetworkState;
+			set => CurrentNetworkState = (NetworkState) value;
+		}
+
+		public override void ReadState(NetworkReader reader) => CurrentNetworkState.Read(reader);
+		public override void WriteState(NetworkWriter writer) => CurrentNetworkState.Write(writer);
+
+		public NetworkState CurrentNetworkState;
+
 		public bool isEMPed
 		{
-			get => _networkIsEMPed;
+			get => CurrentNetworkState.isEMPed;
 			private set
 			{
-				if (System.Collections.Generic.EqualityComparer<bool>.Default.Equals(_networkIsEMPed, value)) return;
-				_networkIsEMPed = value;
+				if (CurrentNetworkState.isEMPed != value)
+				{
+					Owner.MarkDirty(this);
+				}
+
+				CurrentNetworkState.isEMPed = value;
 			}
 		}
 
@@ -38,27 +53,32 @@ namespace US13.Items.Science.Implants
 		{
 			if (isEMPVunerable == false) return;
 
-			if (EMPResistance == 0 || DMMath.Prob(100 / EMPResistance))
+			if (EMPResistance == 0 || DMMath.Prob(100f / EMPResistance))
 			{
 				isEMPed = true;
 			}
 		}
 
 		[System.Serializable]
-		private sealed class BehaviorNetworkState
+		public class NetworkState : ObjectData
 		{
 			public bool isEMPed;
+
+			public override void Write(NetworkWriter writer)
+			{
+				writer.WriteBool(isEMPed);
+			}
+
+			public override void Read(NetworkReader reader)
+			{
+				isEMPed = reader.ReadBool();
+			}
 		}
 
-		public override string CaptureNetworkState() => JsonUtility.ToJson(new BehaviorNetworkState
-		{
-			isEMPed = this.isEMPed,
-		});
 
-		public override void ApplyNetworkState(string json)
+		public override void ApplyNetworkState(ObjectData olddData)
 		{
-			var state = JsonUtility.FromJson<BehaviorNetworkState>(json);
-			isEMPed = state.isEMPed;
+
 		}
 
 	}

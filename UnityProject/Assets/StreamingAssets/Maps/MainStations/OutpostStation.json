@@ -211954,6 +211954,12 @@
             }
           },
           {
+            "GitID": "MaintenanceLootGenerator_-1.97┼-0.03┼0┼",
+            "PrefabID": "MaintenanceLootGenerator",
+            "Name": "MaintenanceLootGenerator (1)",
+            "LocalPRS": "-1.97┼-0.03┼0┼"
+          },
+          {
             "GitID": "8f5ccb83cc0733748a9137c50f7049c7_-1.27┼23.23┼0┼",
             "PrefabID": "8f5ccb83cc0733748a9137c50f7049c7",
             "NameMatches": true,
@@ -212544,12 +212550,6 @@
                 }
               ]
             }
-          },
-          {
-            "GitID": "MaintenanceLootGenerator_-0.99┼-0.01┼0┼",
-            "PrefabID": "MaintenanceLootGenerator",
-            "Name": "MaintenanceLootGenerator (1)",
-            "LocalPRS": "-0.99┼-0.01┼0┼"
           },
           {
             "GitID": "8fb9b82aab871a54fb9bdb7e4a985821_-0.95┼23┼0┼",
@@ -221294,6 +221294,25 @@
             }
           },
           {
+            "GitID": "faf5221e3b4b94a4f926ef17e295d14a_13┼46┼0┼",
+            "PrefabID": "faf5221e3b4b94a4f926ef17e295d14a",
+            "Name": "ShadyCigsDeluxe (1)",
+            "LocalPRS": "13┼46┼0┼",
+            "Object": {
+              "ClassDatas": [
+                {
+                  "ClassID": "APCPoweredDevice@0",
+                  "Data": [
+                    {
+                      "Name": "RelatedAPC",
+                      "Data": "cd57203a8d3f54f478446e9b0ced6cf9_18┼47┼0┼@0@APC@0"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
             "GitID": "9c3a6c9c953a49941aa32b5ad9400d89_13┼50┼0┼",
             "PrefabID": "9c3a6c9c953a49941aa32b5ad9400d89",
             "Name": "DepartmentBattery",
@@ -226171,6 +226190,10 @@
                 {
                   "ClassID": "APC@0",
                   "Data": [
+                    {
+                      "Name": "connectedDevices#9",
+                      "Data": "faf5221e3b4b94a4f926ef17e295d14a_13┼46┼0┼@0@APCPoweredDevice@0"
+                    },
                     {
                       "Name": "connectedDevices#8",
                       "Data": "a50474d976314462a79602e20a762520_20┼51┼0┼@0@APCPoweredDevice@0"
@@ -341570,6 +341593,15 @@
                       "Data": "cd57203a8d3f54f478446e9b0ced6cf9_105┼58┼0┼@0@APC@0"
                     }
                   ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
                 }
               ]
             }
@@ -345043,6 +345075,15 @@
                       "Data": "cd57203a8d3f54f478446e9b0ced6cf9_105┼58┼0┼@0@APC@0"
                     }
                   ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
                 }
               ]
             }
@@ -346157,6 +346198,15 @@
                       "Data": "cd57203a8d3f54f478446e9b0ced6cf9_105┼58┼0┼@0@APC@0"
                     }
                   ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
                 }
               ]
             }
@@ -347105,6 +347155,15 @@
                       "Data": "Left_By90"
                     }
                   ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
                 }
               ]
             }
@@ -347132,6 +347191,15 @@
                     {
                       "Name": "CurrentDirection",
                       "Data": "Left_By90"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
                     }
                   ]
                 }
@@ -347163,6 +347231,15 @@
                       "Data": "Left_By90"
                     }
                   ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
+                    }
+                  ]
                 }
               ]
             }
@@ -347190,6 +347267,15 @@
                     {
                       "Name": "CurrentDirection",
                       "Data": "Left_By90"
+                    }
+                  ]
+                },
+                {
+                  "ClassID": "ClearanceRestricted@0",
+                  "Data": [
+                    {
+                      "Name": "requiredClearance#0",
+                      "Data": "#removed#"
                     }
                   ]
                 }

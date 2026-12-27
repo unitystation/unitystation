@@ -46,7 +46,7 @@ namespace US13.Items
 		/// <summary>
 		/// Current name
 		/// </summary>
-		public string ArticleName => articleName; //Shoulld already be translated
+		public string ArticleName => TS.T(articleName); //Needs to be translated as well since, it could be synchronised from the server
 
 		public string InitialName => TS.T( initialName);
 

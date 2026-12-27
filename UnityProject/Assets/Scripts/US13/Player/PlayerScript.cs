@@ -333,9 +333,18 @@ namespace US13.Player
 					// stop the crit notification and change overlay to ghost mode
 					SoundManager.ClientStop("Critstate", true);
 					// show ghosts
-					var mask = Camera2DFollow.followControl.cam.cullingMask;
+					var mask = Camera2DFollow.followControl.lightingSystem.renderSettings.LightingDisabledMainCameraLayers;
+					mask |= 1 << LayerMask.NameToLayer("Ghosts");
+					Camera2DFollow.followControl.lightingSystem.renderSettings.LightingDisabledMainCameraLayers = mask;
+
+					mask = Camera2DFollow.followControl.lightingSystem.renderSettings.LightingEnabledMainCameraLayers;
+					mask |= 1 << LayerMask.NameToLayer("Ghosts");
+					Camera2DFollow.followControl.lightingSystem.renderSettings.LightingEnabledMainCameraLayers = mask;
+
+					mask = Camera2DFollow.followControl.cam.cullingMask;
 					mask |= 1 << LayerMask.NameToLayer("Ghosts");
 					Camera2DFollow.followControl.cam.cullingMask = mask;
+
 					UIManager.Display.RejoinedEvent();
 					RequestAvailableGhostRolesMessage.SendMessage();
 				}
@@ -343,9 +352,18 @@ namespace US13.Player
 				else if (IsPlayerSemiGhost == false)
 				{
 
+					var mask = Camera2DFollow.followControl.lightingSystem.renderSettings.LightingDisabledMainCameraLayers;
+					mask &= ~(1 << LayerMask.NameToLayer("Ghosts"));
+					Camera2DFollow.followControl.lightingSystem.renderSettings.LightingDisabledMainCameraLayers = mask;
+
+					mask = Camera2DFollow.followControl.lightingSystem.renderSettings.LightingEnabledMainCameraLayers;
+					mask &= ~(1 << LayerMask.NameToLayer("Ghosts"));
+					Camera2DFollow.followControl.lightingSystem.renderSettings.LightingEnabledMainCameraLayers = mask;
+
+
 					UIManager.LinkUISlots(ItemStorageLinkOrigin.localPlayer);
 					// Hide ghosts
-					var mask = Camera2DFollow.followControl.cam.cullingMask;
+					mask = Camera2DFollow.followControl.cam.cullingMask;
 					mask &= ~(1 << LayerMask.NameToLayer("Ghosts"));
 					Camera2DFollow.followControl.cam.cullingMask = mask;
 					UIManager.Display.RejoinedEvent();
@@ -355,10 +373,19 @@ namespace US13.Player
 				//Players like blob or Ai
 				else
 				{
+
+					var mask = Camera2DFollow.followControl.lightingSystem.renderSettings.LightingDisabledMainCameraLayers;
+					mask &= ~(1 << LayerMask.NameToLayer("Ghosts"));
+					Camera2DFollow.followControl.lightingSystem.renderSettings.LightingDisabledMainCameraLayers = mask;
+
+					mask = Camera2DFollow.followControl.lightingSystem.renderSettings.LightingEnabledMainCameraLayers;
+					mask &= ~(1 << LayerMask.NameToLayer("Ghosts"));
+					Camera2DFollow.followControl.lightingSystem.renderSettings.LightingEnabledMainCameraLayers = mask;
+
 					// stop the crit notification and change overlay to ghost mode
 					SoundManager.ClientStop("Critstate", true);
 					// hide ghosts
-					var mask = Camera2DFollow.followControl.cam.cullingMask;
+					mask = Camera2DFollow.followControl.cam.cullingMask;
 					mask &= ~(1 << LayerMask.NameToLayer("Ghosts"));
 					Camera2DFollow.followControl.cam.cullingMask = mask;
 					UIManager.Display.RejoinedEvent();

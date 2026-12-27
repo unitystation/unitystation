@@ -47,6 +47,15 @@ namespace US13.Core.GameGizmos
 			foreach (var ActiveSelection in ActiveSelection) ActiveSelection.UpdateGizmos();
 		}
 
+		public static GameGizmoLine AddNewArrowStaticClient(GameObject TrackingFrom, Vector3 From, GameObject TrackingTo,
+			Vector3 To, Color color, ArrowSides Sides = ArrowSides.End, float ArrowHeadLength = 0.3f,
+			float ArrowHeadWidth = 0.2f, float LineThickness = 0.03125f, float time = -1)
+		{
+			var line = Instance.AddNewLine(TrackingFrom, From, TrackingTo, To, color, LineThickness, time);
+			line.SetArrow(Sides, ArrowHeadLength, ArrowHeadWidth);
+			return line;
+		}
+
 		public static GameGizmoLine AddNewLineStaticClient(GameObject TrackingFrom, Vector3 From, GameObject TrackingTo,
 			Vector3 To, Color color, float LineThickness = 0.03125f, float time = -1)
 		{
