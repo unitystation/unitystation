@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Logs;
+using SecureStuff;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Util;
@@ -55,7 +56,15 @@ namespace US13.Tilemaps.Tiles
 		};
 
 
-		protected Sprite[] _sprites;
+		[NaughtyAttributes.Button]
+		public void ReloadData()
+		{
+			_sprites = null;
+			spriteSheet.setSprites();
+		}
+
+
+		[PlayModeOnly, Tooltip("Empty if it's having issues")] public Sprite[] _sprites;
 
 		public ConnectCategory connectCategory = ConnectCategory.None;
 		public ConnectType connectType = ConnectType.ToAll;

@@ -1,8 +1,12 @@
 ﻿using System.Linq;
+using Logs;
+using UnityEditor;
 using UnityEngine;
+using US13.Core.Addressables;
 using US13.Core.Input_System;
 using US13.Core.Lifecycle;
 using US13.Core.Lighting_System;
+using US13.Managers;
 using US13.Managers.NetworkManagement;
 using US13.Managers.UpdateManager;
 using US13.Messages.Client.DevSpawner;
@@ -63,6 +67,13 @@ namespace US13.UI.Systems.AdminTools.DevTools
 					DevDestroyMessage.Send(target);
 				}
 			}
+		}
+
+		public void Close()
+		{
+			_ = SoundManager.Play(CommonSounds.Instance.Click01);
+			Loggy.Info("Closing dev spawner menu", Category.NetUI);
+			gameObject.SetActive(false);
 		}
 	}
 }

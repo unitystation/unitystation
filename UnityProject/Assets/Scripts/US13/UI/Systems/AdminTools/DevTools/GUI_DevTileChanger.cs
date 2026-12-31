@@ -6,6 +6,7 @@ using Standard_Assets.HSVPicker.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Tilemaps;
 using UnityEngine.UI;
 using US13.Core.Chat;
 using US13.Core.Input_System;
@@ -17,6 +18,7 @@ using US13.ScriptableObjects;
 using US13.Tilemaps.Behaviours.Layers;
 using US13.Tilemaps.Utils;
 using Util;
+using US13.Core.GameGizmos;
 
 namespace US13.UI.Systems.AdminTools.DevTools
 {
@@ -54,6 +56,9 @@ namespace US13.UI.Systems.AdminTools.DevTools
 		[SerializeField]
 		private ColorPicker colourPicker = null;
 
+		[SerializeField]
+		private TMP_Text selectedTileText = null;
+
 		private bool isFocused;
 		private LayerType categoryType;
 		private int categoryIndex = 0;
@@ -68,10 +73,14 @@ namespace US13.UI.Systems.AdminTools.DevTools
 		private ActionType currentAction = ActionType.None;
 
 		private Vector3Int dragStartPos;
+		private Vector3Int dragEndPos;
+		private GameGizmoSquare dragGizmo;
 
 		private List<Button> activeButtons = new List<Button>();
 
 		private bool FirstTimeOpen = false;
+
+		private const float UnselectedMatrixAlpha = 0.3f;
 
 		private void Awake()
 		{
@@ -83,7 +92,7 @@ namespace US13.UI.Systems.AdminTools.DevTools
 		{
 
 			SetUpMatrix();
-
+			HighlightSelectedMatrix();
 			SetUpCategories();
 
 			modeText.text = currentAction.ToString();
@@ -92,6 +101,8 @@ namespace US13.UI.Systems.AdminTools.DevTools
 
 		private void OnDisable()
 		{
+			ClearDragGizmo();
+			ClearMatrixHighlight();
 			Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
 			//Clean up
 			foreach (Transform child in categoryContentPanel.transform)
@@ -122,6 +133,12 @@ namespace US13.UI.Systems.AdminTools.DevTools
 		/// </summary>
 		void LateUpdate()
 		{
+			//Clear any leftover box, but keep it on the release frame so OnDrag can check it
+			if (CommonInput.GetMouseButton(0) == false && CommonInput.GetMouseButtonUp(0) == false)
+			{
+				ClearDragGizmo();
+			}
+
 			CaptureTile();
 			if (tileSearchBox.isFocused && isFocused == false)
 			{
@@ -135,15 +152,11 @@ namespace US13.UI.Systems.AdminTools.DevTools
 			//Right click to stop placing
 			if (CommonInput.GetMouseButtonDown(1))
 			{
+				ClearDragGizmo();
 				OnActionButtonClick((int)ActionType.None);
 				return;
 			}
 
-			//Ignore click if pointer is hovering over GUI
-			if (EventSystem.current.IsPointerOverGameObject())
-			{
-				return;
-			}
 
 			//Single click
 			if(OnClick()) return;
@@ -151,11 +164,25 @@ namespace US13.UI.Systems.AdminTools.DevTools
 			OnDrag();
 		}
 
+
+
 		private void InputFocus()
 		{
 			//disable keyboard commands while input is focused
 			isFocused = true;
 			UIManager.IsInputFocus = true;
+		}
+
+		private void UpdateSelectedTileText()
+		{
+			if (tileIndex == -1)
+			{
+				selectedTileText.text = "Selected tile: None";
+				return;
+			}
+
+			var tile = TileCategorySO.Instance.TileCategories[categoryIndex].CombinedTileList[tileIndex];
+			selectedTileText.text = $"Selected tile: {tile.name}";
 		}
 
 		private void InputUnfocus()
@@ -189,6 +216,7 @@ namespace US13.UI.Systems.AdminTools.DevTools
 
 		private void OnClickCategory(int index)
 		{
+
 			//Clean old ones out
 			foreach (Transform child in tileContentPanel.transform)
 			{
@@ -197,6 +225,7 @@ namespace US13.UI.Systems.AdminTools.DevTools
 
 			tileSearchBox.text = "";
 			tileIndex = -1;
+			UpdateSelectedTileText();
 
 			categoryIndex = index;
 			Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
@@ -244,7 +273,6 @@ namespace US13.UI.Systems.AdminTools.DevTools
 				var rect = image.GetComponent<RectTransform>();
 				rect.localRotation = Quaternion.Euler(0, 0, -(rotation-90)); //Orientation angles are starting from the positive x axis going anti-clockwise (Like unit circle), but unity transforms start from positive y and go clockwise.
 
-				newTile.GetComponentInChildren<TMP_Text>().text = tile.name;
 				categoryType = TileCategorySO.Instance.TileCategories[categoryIndex].LayerType;
 			}
 
@@ -255,7 +283,7 @@ namespace US13.UI.Systems.AdminTools.DevTools
 		{
 			categoryIndex = newCategoryIndex;
 			tileIndex = newIndex;
-
+			UpdateSelectedTileText();
 			//remove selection from old button if possible
 			if (selectedButton != null)
 			{
@@ -274,6 +302,45 @@ namespace US13.UI.Systems.AdminTools.DevTools
 		#endregion
 
 		#region Matrix
+
+		private void HighlightSelectedMatrix()
+		{
+			var selectedName = matrixDropdown.options[matrixIndex.Value].text;
+
+			foreach (var matrix in MatrixManager.Instance.ActiveMatrices)
+			{
+				var alpha = matrix.Value.Name == selectedName ? 1f : UnselectedMatrixAlpha;
+				SetMatrixAlpha(matrix.Value, alpha);
+			}
+		}
+
+		private void ClearMatrixHighlight()
+		{
+			foreach (var matrix in MatrixManager.Instance.ActiveMatrices)
+			{
+				SetMatrixAlpha(matrix.Value, 1f);
+			}
+		}
+
+		private void SetMatrixAlpha(MatrixInfo matrix, float alpha)
+		{
+			if (matrix == null || matrix == MatrixInfo.Invalid) return;
+			if (matrix.MetaTileMap == null) return;
+
+			foreach (var layer in matrix.MetaTileMap.Layers)
+			{
+				if (layer.Value == null) continue;
+
+				var tilemap = layer.Value.GetComponent<Tilemap>();
+				if (tilemap != null)
+				{
+					//Keep the existing colour, so matrix check tints survive
+					var colour = tilemap.color;
+					colour.a = alpha;
+					tilemap.color = colour;
+				}
+			}
+		}
 
 		private void SetUpMatrix()
 		{
@@ -305,6 +372,7 @@ namespace US13.UI.Systems.AdminTools.DevTools
 		{
 			//Sorted dictionary so it should be correct to get index from this dropdown directly
 			matrixIndex = matrixDropdown.value;
+			HighlightSelectedMatrix();
 		}
 
 		#endregion
@@ -356,12 +424,20 @@ namespace US13.UI.Systems.AdminTools.DevTools
 
 		private bool OnClick()
 		{
+
+			//Ignore click if pointer is hovering over GUI
+			if (EventSystem.current.IsPointerOverGameObject())
+			{
+				return false;
+			}
+
 			if(currentAction == ActionType.None) return true;
 
 			//Clicking once
 			if (CommonInput.GetMouseButtonDown(0))
 			{
 				dragStartPos = MouseInputController.MouseWorldPosition.RoundToInt();
+				DrawDragGizmo(dragStartPos);
 
 				switch (currentAction)
 				{
@@ -397,14 +473,55 @@ namespace US13.UI.Systems.AdminTools.DevTools
 			return false;
 		}
 
+		private void UpdateDragGizmo()
+		{
+			//Only if the drag started outside of the GUI
+			if (dragGizmo == null) return;
+
+			Vector3Int currentPos = MouseInputController.MouseWorldPosition.RoundToInt();
+			if (currentPos == dragEndPos) return;
+
+			DrawDragGizmo(currentPos);
+		}
+
+		private void DrawDragGizmo(Vector3Int endPos)
+		{
+			ClearDragGizmo();
+			dragEndPos = endPos;
+
+			Vector3 centre = (Vector3)(dragStartPos + endPos) / 2f;
+
+			//+1 so both the start and end tiles are fully inside the box
+			Vector2 size = new Vector2(
+				Mathf.Abs(endPos.x - dragStartPos.x) + 1,
+				Mathf.Abs(endPos.y - dragStartPos.y) + 1);
+
+			dragGizmo = GameGizmomanager.AddNewSquareStaticClient(null, centre, Color.green, BoxSize: size);
+		}
+
+		private void ClearDragGizmo()
+		{
+			dragGizmo.OrNull()?.Remove();
+			dragGizmo = null;
+		}
+
 		private void OnDrag()
 		{
 			if (currentAction == ActionType.None) return;
 
 			//Being held down
-			if (CommonInput.GetMouseButton(0)) return;
+			if (CommonInput.GetMouseButton(0))
+			{
+				UpdateDragGizmo();
+				return;
+			}
 
 			if (CommonInput.GetMouseButtonUp(0) == false) return;
+
+			//No box means the drag didn't start in the world, so dragStartPos is stale
+			if (dragGizmo == null) return;
+
+			ClearDragGizmo();
 
 			if(dragStartPos == MouseInputController.MouseWorldPosition.RoundToInt()) return;
 

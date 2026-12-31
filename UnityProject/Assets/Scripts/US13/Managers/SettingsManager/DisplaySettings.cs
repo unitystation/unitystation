@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using Shared.Managers;
 using UnityEngine;
 using US13.Managers.UpdateManager;
+using US13.Player;
 using US13.PlayerPrefs;
 using US13.UI.Systems;
 using Util;
@@ -255,11 +256,38 @@ namespace US13.Managers.SettingsManager
 
 		private const bool DEFAULT_SCROLLWHEELZOOM = true;
 
+		private const int GHOST_MIN_ZOOMLEVEL = 1;
+
+//Only used while a ghost is zoomed out past the normal limit, never saved
+		private int? ghostZoomLevel;
+
+		private bool IsGhost => PlayerManager.LocalPlayerScript.OrNull()?.IsGhost == true;
+
 		public int ZoomLevel
 		{
-			get { return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CamZoomKey, DEFAULT_ZOOMLEVEL); }
+			get
+			{
+				if (IsGhost && ghostZoomLevel != null) return ghostZoomLevel.Value;
+				return SecureStuff.PlayerPreferences.GetInt(PlayerPrefKeys.CamZoomKey, DEFAULT_ZOOMLEVEL);
+			}
 			set
 			{
+				if (IsGhost && value < MIN_ZOOMLEVEL)
+				{
+					int ghostVal = Mathf.Max(value, GHOST_MIN_ZOOMLEVEL);
+					if (ghostVal == ZoomLevel) return;
+
+					ghostZoomLevel = ghostVal;
+					dsEventArgs.ZoomLevelChanged = true;
+					return;
+				}
+
+				if (ghostZoomLevel != null)
+				{
+					ghostZoomLevel = null;
+					dsEventArgs.ZoomLevelChanged = true;
+				}
+
 				int clampedVal = Mathf.Clamp(value, MIN_ZOOMLEVEL, MAX_ZOOMLEVEL);
 
 				if (SecureStuff.PlayerPreferences.HasKey(PlayerPrefKeys.CamZoomKey))
@@ -277,6 +305,14 @@ namespace US13.Managers.SettingsManager
 					SecureStuff.PlayerPreferences.Save();
 				}
 			}
+		}
+
+		public void ResetGhostZoom()
+		{
+			if (ghostZoomLevel == null) return;
+
+			ghostZoomLevel = null;
+			dsEventArgs.ZoomLevelChanged = true;
 		}
 
 		private const int DEFAULT_ZOOMLEVEL = 32;
