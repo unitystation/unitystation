@@ -4,8 +4,10 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using US13.Core.Camera;
 using US13.Core.Input_System;
+using US13.Core.Lighting_System;
 using US13.Managers.SettingsManager;
 using US13.Managers.UpdateManager;
+using US13.Player;
 using Util;
 
 namespace US13.UI.Core
@@ -14,6 +16,7 @@ namespace US13.UI.Core
 	{
 
 		private PixelPerfectCamera pixelPerfectCamera;
+		private bool lightingDisabledByZoom;
 
 		void OnEnable()
 		{
@@ -89,6 +92,7 @@ namespace US13.UI.Core
 		}
 
 		// Refreshes after setting zoom level.
+
 		public void Refresh()
 		{
 			if (pixelPerfectCamera == null)
@@ -97,12 +101,31 @@ namespace US13.UI.Core
 			}
 
 			pixelPerfectCamera.assetsPPU = DisplaySettings.Instance.ZoomLevel;
+			UpdateLightingForZoom();
 
 			if (Camera2DFollow.followControl != null)
 			{
 				Camera2DFollow.followControl.SetCameraXOffset();
 			}
 			Camera.main.GetComponent<CameraReferences>().UICamera.orthographicSize = Camera.main.orthographicSize;
+		}
+
+		private void UpdateLightingForZoom()
+		{
+			bool tooFarOut = DisplaySettings.Instance.ZoomLevel < 32;
+
+			var lightingSystem = Camera.main.GetComponent<LightingSystem>();
+
+			if (tooFarOut && lightingSystem.enabled)
+			{
+				lightingSystem.enabled = false;
+				lightingDisabledByZoom = true;
+			}
+			else if (tooFarOut == false && lightingDisabledByZoom)
+			{
+				lightingSystem.enabled = true;
+				lightingDisabledByZoom = false;
+			}
 		}
 
 
@@ -119,6 +142,15 @@ namespace US13.UI.Core
 		/// <summary>
 		public void IncreaseZoomLevel()
 		{
+			int current = DisplaySettings.Instance.ZoomLevel;
+
+			//32 is the normal minimum, below it only ghosts can be
+			if (current < 32)
+			{
+				DisplaySettings.Instance.ZoomLevel = current + (current < 8 ? 1 : 4);
+				return;
+			}
+
 			DisplaySettings.Instance.ZoomLevel += zoomIncrement;
 		}
 
@@ -128,9 +160,16 @@ namespace US13.UI.Core
 		/// <summary>
 		public void DecreaseZoomLevel()
 		{
+			int current = DisplaySettings.Instance.ZoomLevel;
+
+			if (current <= 32 && PlayerManager.LocalPlayerScript.OrNull()?.IsGhost == true)
+			{
+				DisplaySettings.Instance.ZoomLevel = current - (current <= 8 ? 1 : 4);
+				return;
+			}
+
 			DisplaySettings.Instance.ZoomLevel -= zoomIncrement;
 		}
-
 		public void SetScrollWheelZoom(bool activeState)
 		{
 			DisplaySettings.Instance.ScrollWheelZoom = activeState;

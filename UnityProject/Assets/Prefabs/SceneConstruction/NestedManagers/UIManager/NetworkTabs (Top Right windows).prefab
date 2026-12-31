@@ -256,7 +256,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -0.000038147, y: 0.000015258789}
+  m_AnchoredPosition: {x: -0.000038147, y: 0}
   m_SizeDelta: {x: 20, y: 20}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &809189060258083451
@@ -514,7 +514,7 @@ GameObject:
   - component: {fileID: 4176553901310918543}
   - component: {fileID: -2018656073468667501}
   m_Layer: 5
-  m_Name: Open Device Mover
+  m_Name: Open Object Mover
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -580,7 +580,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Open Device Mover
+  m_Text: Open Object Mover
 --- !u!114 &8590953194225479850
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3641,7 +3641,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 8880219442591467293}
   m_HandleRect: {fileID: 2133393440550017640}
   m_Direction: 2
-  m_Value: 0.00000022099955
+  m_Value: 0
   m_Size: 0.478888
   m_NumberOfSteps: 0
   m_OnValueChanged:

@@ -126,8 +126,21 @@ namespace US13.UI.Systems.AdminTools.DevTools
 
 			StartPositionWorld = MouseUtils.MouseToWorldPos();
 			ColorUtility.TryParseHtmlString("#1E00FF", out var Colour);
-			CursorLine = GameGizmomanager.AddNewLineStaticClient(null, MouseUtils.MouseToWorldPos(), null,
-				MouseUtils.MouseToWorldPos(), Colour);
+			StartPositionWorld = SnappedMousePos();
+			CursorLine = GameGizmomanager.AddNewLineStaticClient(null, StartPositionWorld, null,
+				StartPositionWorld, Colour);
+		}
+
+		private Vector3 SnappedMousePos()
+		{
+			var world = MouseUtils.MouseToWorldPos();
+			if (RoundToggle.isOn == false) return world;
+
+			var matrix = world.GetMatrixAtWorld();
+			var local = world.ToLocal(matrix);
+			local.x = local.x.RoundToArbitrary(GetRoundingValue());
+			local.y = local.y.RoundToArbitrary(GetRoundingValue());
+			return local.ToWorld(matrix);
 		}
 
 		public void OnMousePositionUpdate()
@@ -159,16 +172,12 @@ namespace US13.UI.Systems.AdminTools.DevTools
 			var ObjectPhysics = PressedObject.GetComponent<UniversalObjectPhysics>();
 			if (ObjectPhysics != null)
 			{
-				if (RoundToggle.isOn)
+
+				if (ObjectPhysics != null)
 				{
-					var WorldPosition = MouseUtils.MouseToWorldPos();
-					var Matrix = WorldPosition.GetMatrixAtWorld();
-					var PosToRound = (WorldPosition.ToLocal(Matrix));
-
-					PosToRound.x = PosToRound.x.RoundToArbitrary(GetRoundingValue());
-					PosToRound.y = PosToRound.y.RoundToArbitrary(GetRoundingValue());
-
-					DeviceMoverMessage.Send(ObjectPhysics.gameObject, PosToRound.ToWorld(Matrix), null, Vector3.zero);
+					var delta = SnappedMousePos() - StartPositionWorld;
+					DeviceMoverMessage.Send(ObjectPhysics.gameObject,
+						ObjectPhysics.transform.position + delta, null, Vector3.zero);
 				}
 				else
 				{

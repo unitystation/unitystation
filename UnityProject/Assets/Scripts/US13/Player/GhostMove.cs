@@ -1,6 +1,7 @@
 using Mirror;
 using UnityEngine;
 using US13.Core.Chat;
+using US13.Core.Input_System;
 using US13.Core.Transform;
 using US13.Managers.MatrixManager;
 using US13.Messages.Client;
@@ -18,6 +19,7 @@ namespace US13.Player
 		public float MoveSpeed = 8;
 
 		public float GhostSpeedMultiplier = 8f;
+		public float SuperMoveSpeed = 200f;
 
 		public bool Moving = false;
 
@@ -31,6 +33,16 @@ namespace US13.Player
 		public Vector3 LocalTargetPosition;
 
 		private bool isFaster = false;
+
+
+		private bool IsSuperSpeed =>
+			CanUseShift && (CommonInput.GetKey(KeyCode.LeftShift) || CommonInput.GetKey(KeyCode.RightShift));
+
+
+		private bool CanUseShift =>
+			isOwned && UIManager.IsInputFocus == false
+			        && PlayerManager.LocalPlayerScript.OrNull()?.IsGhost == true;
+
 
 		//TODO Change to vector move towards
 
@@ -46,13 +58,13 @@ namespace US13.Player
 			Moving = localPos != LocalTargetPosition;
 			if (Moving)
 			{
+				var speed = IsSuperSpeed ? SuperMoveSpeed : MoveSpeed;
 				transform.localPosition = this.MoveTowards(localPos, LocalTargetPosition,
-					MoveSpeed * Time.deltaTime);
+					speed * Time.deltaTime);
 			}
 
-			if (isOwned == false) return;
-			if (UIManager.IsInputFocus || PlayerManager.LocalPlayerScript.OrNull()?.IsGhost == false) return;
-			if (Input.GetKeyDown(KeyCode.LeftShift) == false) return;
+			if (CanUseShift == false) return;
+			if (Input.GetKeyDown(KeyCode.LeftShift) == false && Input.GetKeyDown(KeyCode.RightShift) == false) return;
 			isFaster = !isFaster;
 			MoveSpeed = isFaster ? MoveSpeed + GhostSpeedMultiplier : MoveSpeed - GhostSpeedMultiplier;
 			Chat.AddExamineMsg(gameObject,
