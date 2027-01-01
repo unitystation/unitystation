@@ -328,7 +328,7 @@ namespace US13.UI.Core.OptionsMenu
 				}},
 			{Option.RightClickStyle,
 				new OptionData() {DisplayName = "Right Click Style", OptionType = OptionType.ADropDown, PreferenceKey = "RightClickStyle",
-					Group = "Interaction", Description = "Choose how the menu of actions opens when you right-click an object.",
+					Group = "Interaction", Description = "Choose the type right-click menu that appears when right-clicking something.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { RightClickManager.SetRightClickPreference((string)o); return "";  },
 					Show = () => { return true; },
