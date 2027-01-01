@@ -1,10 +1,8 @@
 using System.Collections.Generic;
 using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
 using Util;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
 	public class OptionItemDropDown : OptionItem
 	{

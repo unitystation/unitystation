@@ -3,7 +3,7 @@ using Logs;
 using TMPro;
 using UnityEngine;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
 	public class OptionItem : MonoBehaviour
 	{

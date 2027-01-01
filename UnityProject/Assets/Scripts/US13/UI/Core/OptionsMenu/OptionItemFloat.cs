@@ -1,7 +1,6 @@
 using TMPro;
-using UnityEngine;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
 	public class OptionItemFloat : OptionItem
 	{

@@ -1,9 +1,7 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using US13.Core.Lifecycle;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
 	public class OptionItemSlider : OptionItem
 	{

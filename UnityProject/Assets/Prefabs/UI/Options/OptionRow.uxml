@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="OptionRow.uss" />
+    <ui:VisualElement class="option-row">
+        <ui:VisualElement class="option-line">
+            <ui:Label name="label" text="Fullscreen" />
+            <ui:VisualElement name="control">
+                <!-- The typed input replaces this preview at runtime. -->
+                <ui:Toggle value="true" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:Label name="validation" />
+    </ui:VisualElement>
+</ui:UXML>

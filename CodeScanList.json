@@ -7120,8 +7120,8 @@
                     "void Write<>(!!0)"
                 ],
                 "Fields": [
-					"int Position"
-				],
+                    "int Position"
+                ],
                 "NestedTypes": null
             },
             "NetworkWriterExtensions": {
@@ -7139,8 +7139,8 @@
                     "byte ReadByte()}"
                 ],
                 "Fields": [
-					"int Position"
-				],
+                    "int Position"
+                ],
                 "NestedTypes": null
             },
             "NetworkReaderExtensions": {
@@ -10745,6 +10745,41 @@
                 "NestedTypes": null
             },
             "Label": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "TemplateContainer": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "BasePopupField`2": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "SliderInt": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "DropdownField": {
+                "All": true,
+                "Inherit": "Default",
+                "Methods": null,
+                "Fields": null,
+                "NestedTypes": null
+            },
+            "FloatField": {
                 "All": true,
                 "Inherit": "Default",
                 "Methods": null,

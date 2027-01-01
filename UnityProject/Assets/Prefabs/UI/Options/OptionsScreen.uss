@@ -1,0 +1,223 @@
+#options {
+    flex-grow: 1;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(19, 19, 19, 0.93);
+    -unity-font-definition: url("../../../Standard Assets/TextMesh Pro/Fonts/LiberationSans.ttf");
+    font-size: 23px;
+    color: white;
+}
+
+#window {
+    width: 89%;
+    max-width: 2048px;
+    height: 88%;
+}
+
+#header, #categories, #body, #footer {
+    flex-direction: row;
+}
+
+#header, #footer {
+    flex-shrink: 0;
+}
+
+#header {
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 22px;
+    border-bottom-width: 2px;
+    border-bottom-color: #4f769c;
+}
+
+#title, #categories Button, .group, #detail-group, #footer Button {
+    -unity-font-definition: url("../../../UI/Fonts/Roboto_Condensed/RobotoCondensed-Bold.ttf");
+}
+
+#title {
+    font-size: 56px;
+    margin: 0 0 10px 24px;
+    padding: 0;
+}
+
+#options Button {
+    background-image: none;
+    background-color: #223b54;
+    border-width: 1px;
+    border-color: #4f769c;
+    border-radius: 2px;
+    color: white;
+    margin: 0;
+    padding: 6px 16px;
+    font-size: 22px;
+}
+
+#options #categories Button {
+    background-color: transparent;
+    border-width: 0;
+    border-bottom-width: 5px;
+    border-bottom-color: transparent;
+    margin-right: 6px;
+    padding: 15px 25px;
+    font-size: 26px;
+}
+
+#options #categories Button.selected {
+    background-color: #223b54;
+    border-bottom-color: white;
+}
+
+#options Button:hover, #options #categories Button:hover, #options Button:focus {
+    background-color: #4f769c;
+}
+
+#options Button:active {
+    background-color: #1d2631;
+}
+
+#body {
+    /* Every tab gets the space between the header and footer, regardless of row count. */
+    flex-basis: 0;
+    flex-grow: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#settings {
+    width: 62%;
+    padding-right: 18px;
+}
+
+#settings.controls {
+    width: 100%;
+    padding-right: 0;
+}
+
+#settings, #details {
+    flex-grow: 0;
+    min-width: 0;
+}
+
+.group, #detail-group {
+    color: #dcedff;
+    font-size: 24px;
+    margin: 0;
+}
+
+.group {
+    padding: 18px 16px 12px;
+    border-bottom-width: 2px;
+    border-bottom-color: #4f769c;
+    margin-right: 14px;
+}
+
+#details {
+    width: 38%;
+    background-color: #151d26;
+    border-left-width: 3px;
+    border-left-color: #4f769c;
+    padding: 36px;
+}
+
+#gallery {
+    flex-shrink: 0;
+    margin-bottom: 24px;
+}
+
+#picture {
+    height: 285px;
+    background-color: #11171f;
+}
+
+#picture-caption, #picture-count {
+    color: #dcedff;
+    font-size: 20px;
+    -unity-text-align: middle-center;
+}
+
+#picture-caption {
+    white-space: normal;
+    margin: 10px 0 0;
+}
+
+#picture-navigation {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+#options #picture-navigation Button {
+    width: 125px;
+    font-size: 19px;
+}
+
+#detail-group {
+    color: #a6c8e9;
+}
+
+#detail-title, #description, #detail-group {
+    white-space: normal;
+    padding: 0;
+}
+
+#detail-title {
+    margin: 12px 0 18px;
+    font-size: 34px;
+    -unity-font-style: bold;
+}
+
+#description {
+    margin: 0;
+    color: #e4e5e6;
+    font-size: 24px;
+}
+
+#footer {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top-width: 1px;
+    border-top-color: #4f769c;
+    justify-content: space-between;
+}
+
+#options #footer Button {
+    min-width: 175px;
+    padding: 12px 28px;
+    font-size: 24px;
+}
+
+#options #reset {
+    background-color: #1d2631;
+}
+
+#options #reset:hover {
+    background-color: #4f769c;
+}
+
+#options .unity-scroller--vertical .unity-base-slider__tracker {
+    background-color: #1d2631;
+    border-width: 0;
+}
+
+#options .unity-scroller--vertical .unity-base-slider__dragger {
+    background-color: #4f769c;
+    border-radius: 1px;
+}
+
+#capture {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(17, 23, 31, 0.97);
+}
+
+#capture-title {
+    font-size: 32px;
+    margin-bottom: 14px;
+}

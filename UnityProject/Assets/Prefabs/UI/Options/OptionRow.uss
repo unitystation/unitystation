@@ -1,0 +1,134 @@
+.option-row {
+    margin: 4px 14px 0 0;
+    padding: 10px 16px 10px 12px;
+    background-color: rgba(255, 255, 255, 0.047);
+    border-left-width: 4px;
+    border-left-color: transparent;
+    color: white;
+    font-size: 22px;
+}
+
+.option-row:hover, .option-row.inspected {
+    background-color: #223b54;
+    border-left-color: #dcedff;
+}
+
+.option-line, #control {
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+}
+
+#label {
+    flex-grow: 1;
+    flex-basis: 0;
+    white-space: normal;
+    margin: 0 12px 0 0;
+}
+
+#control {
+    width: 42%;
+    justify-content: flex-end;
+}
+
+#control .unity-base-field {
+    flex-grow: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 21px;
+    color: white;
+}
+
+#control .unity-toggle__input {
+    justify-content: flex-end;
+}
+
+#control .unity-toggle__checkmark {
+    width: 31px;
+    height: 31px;
+    background-color: #11171f;
+    border-color: #4f769c;
+    border-width: 2px;
+    -unity-background-image-tint-color: white;
+}
+
+#control .unity-toggle:checked .unity-toggle__checkmark {
+    background-color: #4f769c;
+}
+
+#control .unity-base-slider__tracker {
+    height: 8px;
+    margin-top: -4px;
+    background-color: #11171f;
+    border-color: #4f769c;
+}
+
+#control .unity-base-slider__dragger {
+    width: 18px;
+    height: 28px;
+    margin-top: -14px;
+    background-color: #dcedff;
+    border-radius: 2px;
+    border-width: 0;
+}
+
+#control .unity-base-slider__dragger-border {
+    display: none;
+}
+
+#control .value {
+    min-width: 82px;
+    margin-right: 18px;
+    color: #dcedff;
+    -unity-text-align: middle-right;
+}
+
+#control .unity-base-text-field__input, #control .unity-base-popup-field__input {
+    min-height: 38px;
+    padding: 4px 10px;
+    border-color: #4f769c;
+    background-color: #11171f;
+    color: white;
+}
+
+#control .unity-base-text-field__input:focus, #control .unity-base-field:focus .unity-base-field__input {
+    border-color: #dcedff;
+}
+
+#control .dimension {
+    flex-basis: 0;
+}
+
+#control #separator {
+    margin: 0 10px;
+}
+
+#validation {
+    display: none;
+    white-space: normal;
+    color: #ff988b;
+    -unity-text-align: middle-right;
+}
+
+.option-row.bindings #control {
+    width: 62%;
+}
+
+#options #control Button.binding {
+    flex-basis: 0;
+    flex-grow: 1;
+    font-size: 19px;
+    white-space: normal;
+    padding: 6px;
+    min-height: 40px;
+}
+
+#options #control Button.clear {
+    width: 38px;
+    margin-left: 3px;
+    padding: 6px;
+}
+
+#options #control Button.secondary {
+    margin-left: 14px;
+}

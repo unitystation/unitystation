@@ -1,90 +1,63 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using UnityEngine;
+using Logs;
+using SecureStuff;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
+	/// <summary>
+	/// Tracks the visible options in one category without depending on a particular UI.
+	/// </summary>
 	public class OptionCollection
 	{
-		public Dictionary<Option, OptionItem> LivingOptionItems = new Dictionary<Option, OptionItem>();
-		public GameObject Parent;
-		public Dictionary<Option, OptionData> Options = new Dictionary<Option, OptionData>();
+		private readonly OptionCategoryType category;
+		private readonly Action visibilityChanged;
+		private readonly HashSet<Option> visible = new();
 
+		public OptionCollection(OptionCategoryType category, Action visibilityChanged)
+		{
+			this.category = category;
+			this.visibilityChanged = visibilityChanged;
+			foreach (var (key, data) in OptionManager.Options)
+			{
+				if (data.OptionCategoryType == category && IsVisible(key, data)) visible.Add(key);
+			}
+		}
 
+		public IEnumerable<IGrouping<string, Option>> Groups => visible
+			.OrderBy(key => key)
+			.GroupBy(key => OptionManager.Options[key].Group ?? "General");
+
+		// Keep the current controls (including keyboard focus and slider capture) unless the list changes.
 		public void OnValChange()
 		{
-			bool DoOrder = false;
-
-			foreach (var Options in Options)
+			bool changed = false;
+			foreach (var (key, data) in OptionManager.Options)
 			{
-				if (Options.Value.Show.Invoke())
-				{
-					if (LivingOptionItems.ContainsKey(Options.Key) == false)
-					{
-						LivingOptionItems[Options.Key] =
-							OptionManager.Instance.InstantiateOptionItem(Options.Key, Options.Value, Parent, this);
-						DoOrder = true;
-					}
-				}
-				else
-				{
-					if (LivingOptionItems.ContainsKey(Options.Key))
-					{
-						Object.Destroy(LivingOptionItems[Options.Key].gameObject);
-						LivingOptionItems.Remove(Options.Key);
-						DoOrder = true;
-					}
-				}
+				if (data.OptionCategoryType != category || IsVisible(key, data) == visible.Contains(key)) continue;
+				changed = true;
+				if (visible.Contains(key) || data.OptionType == OptionType.AButton) continue;
+
+				// A newly revealed setting may have been skipped at startup, for example the FPS limit.
+				OptionPreferences.ApplySaved(data);
 			}
 
-			if (DoOrder)
-			{
-				Order();
-			}
+			PlayerPreferences.Save();
+			if (changed) visibilityChanged();
 		}
 
-		public void Order()
+		private static bool IsVisible(Option key, OptionData data)
 		{
-			// Sort living items by their enum value (underlying int)
-			List<KeyValuePair<Option, OptionItem>> sorted = LivingOptionItems
-				.OrderBy(kvp => (int) kvp.Key)
-				.ToList();
-
-			// Re-assign sibling indices to match sorted order
-			for (int i = 0; i < sorted.Count; i++)
+			try
 			{
-				sorted[i].Value.transform.SetSiblingIndex(i);
+				return data.Show();
 			}
-		}
-
-
-		public void Destroy()
-		{
-			foreach (var o in LivingOptionItems)
+			catch (Exception e)
 			{
-				Object.Destroy(o.Value.gameObject);
+				Loggy.Error($"Could not evaluate option {key}: {e}");
+				return false;
 			}
-
-			LivingOptionItems = null;
-			Options = null;
-		}
-
-
-		public void ResetToDefault()
-		{
-			foreach (var o in LivingOptionItems)
-			{
-				o.Value.ResetPreference();
-				Object.Destroy(o.Value.gameObject);
-			}
-
-			foreach (var Option in Options)
-			{
-				LivingOptionItems[Option.Key] =
-					OptionManager.Instance.InstantiateOptionItem(Option.Key, Option.Value, Parent, this);
-			}
-
-			Order();
 		}
 	}
 }

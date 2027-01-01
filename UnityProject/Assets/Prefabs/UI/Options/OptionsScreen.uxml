@@ -1,0 +1,48 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:Template name="OptionRow" src="OptionRow.uxml" />
+    <Style src="OptionsScreen.uss" />
+    <ui:VisualElement name="options">
+        <ui:VisualElement name="window">
+            <ui:VisualElement name="header">
+                <ui:VisualElement name="categories">
+                    <ui:Button name="Display" text="DISPLAY" class="selected" />
+                    <ui:Button name="Audio" text="AUDIO" />
+                    <ui:Button name="Theme" text="THEMES" />
+                    <ui:Button name="Gameplay" text="GAMEPLAY" />
+                    <ui:Button name="Controls" text="CONTROLS" />
+                    <ui:Button name="Misc" text="MISC" />
+                </ui:VisualElement>
+                <ui:Label name="title" text="OPTIONS" />
+            </ui:VisualElement>
+            <ui:VisualElement name="body">
+                <ui:ScrollView name="settings" horizontal-scroller-visibility="Hidden">
+                    <!-- UI Builder preview. The selected category supplies groups and rows at runtime. -->
+                    <ui:Label class="group" text="SCREEN" />
+                    <ui:Instance template="OptionRow" />
+                </ui:ScrollView>
+                <ui:ScrollView name="details" horizontal-scroller-visibility="Hidden">
+                    <ui:VisualElement name="gallery">
+                        <ui:Image name="picture" scale-mode="ScaleToFit" />
+                        <ui:Label name="picture-caption" text="Fullscreen preview" />
+                        <ui:VisualElement name="picture-navigation">
+                            <ui:Button name="previous-picture" text="Previous" />
+                            <ui:Label name="picture-count" text="1 / 2" />
+                            <ui:Button name="next-picture" text="Next" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                    <ui:Label name="detail-group" text="DISPLAY  /  SCREEN" />
+                    <ui:Label name="detail-title" text="Fullscreen" />
+                    <ui:Label name="description" text="Fill the display at its native resolution. Turn this off to play in a window." />
+                </ui:ScrollView>
+            </ui:VisualElement>
+            <ui:VisualElement name="footer">
+                <ui:Button name="reset" text="RESET TO DEFAULTS" />
+                <ui:Button name="close" text="CLOSE" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="capture">
+            <ui:Label name="capture-title" text="Press a key combination" />
+            <ui:Label text="Press Esc to cancel" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

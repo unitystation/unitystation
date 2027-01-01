@@ -1,9 +1,8 @@
 using System;
-using UnityEngine;
 using System.Collections.Generic;
 using System.Linq;
-using Logs;
 using Shared.Managers;
+using UnityEngine;
 using UnityEngine.AddressableAssets;
 using US13.Core.Chat;
 using US13.Core.Highlight;
@@ -17,15 +16,12 @@ using US13.Managers;
 using US13.Managers.AddressableManager;
 using US13.Managers.SettingsManager;
 using US13.PlayerPrefs;
-using US13.UI.Core;
-using US13.UI.Core.ChatBubble;
-using US13.UI.Core.OptionsMenu;
 using US13.UI.Core.OptionsMenu.ThemeOptions;
 using US13.UI.Core.RightClick;
 using US13.UI.Systems;
 using US13.UI.Systems.MainHUD.UI_Bottom;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
 	public class OptionManager : SingletonManager<OptionManager>
 	{
@@ -34,6 +30,7 @@ namespace DynamicOptions
 			//=========================================== Display ====================================
 			{Option.Fullscreen,
 				new OptionData() {DisplayName = "Fullscreen", OptionType = OptionType.Abool, PreferenceKey = "Fullscreen",
+					Group = "Screen", Description = "Fill the display at its native resolution. Turn this off to play in a window.",
 					OptionCategoryType = OptionCategoryType.Display,
 					OnChangeAction = o => {DisplaySettings.Instance.SetFullscreen((bool)o); return ""; },
 					Show = () => { return true; },
@@ -41,6 +38,7 @@ namespace DynamicOptions
 				}},
 			{Option.VSync,
 				new OptionData() {DisplayName = "VSync", OptionType = OptionType.Abool, PreferenceKey = "VSync",
+					Group = "Screen", Description = "Synchronize frames with your monitor to reduce screen tearing. Turn this off to set a target frame rate.",
 					OptionCategoryType = OptionCategoryType.Display,
 					OnChangeAction = o => {DisplaySettings.Instance.VSyncEnabled =(bool)o; return ""; },
 					Show = () => { return true; },
@@ -48,6 +46,7 @@ namespace DynamicOptions
 				}},
 			{Option.TargetFPS,
 				new OptionData() {DisplayName = "Target Frame Rate", OptionType = OptionType.Afloat, PreferenceKey = "TargetFPS",
+					Group = "Screen", Description = "Limit how many frames the game tries to draw each second when VSync is off.",
 					OptionCategoryType = OptionCategoryType.Display,
 					OnChangeAction = o => DisplayOptions.OnFrameRateTargetEdit(Mathf.RoundToInt((float)o)),
 					Show = () => { return DisplaySettings.Instance.VSyncEnabled == false; },
@@ -55,6 +54,7 @@ namespace DynamicOptions
 				}},
 			{Option.CameraZoomSize,
 				new OptionData() {DisplayName = "Camera Zoom Size", OptionType = OptionType.Aslider, PreferenceKey = "CameraZoomSize",
+					Group = "Camera", Description = "Adjust how much of the station fits on screen at once.",
 					OptionCategoryType = OptionCategoryType.Display,
 					OnChangeAction = o => { DisplaySettings.Instance.ZoomLevel = Mathf.RoundToInt( (float)o * 8); return ""; },
 					Show = () => { return true;},
@@ -63,13 +63,22 @@ namespace DynamicOptions
 				}},
 			{Option.UIScale,
 				new OptionData() {DisplayName = "UI Scale", OptionType = OptionType.AVector2, PreferenceKey = "UIScale",
+					Group = "Screen", Description = "Set the reference width and height for the HUD. Smaller dimensions make the interface look larger.",
 					OptionCategoryType = OptionCategoryType.Display,
-					OnChangeAction = o => {  UIManager.Instance.Scaler.referenceResolution = (Vector2) o; return ""; },
+					OnChangeAction = o =>
+					{
+						var size = (Vector2)o;
+						if (!float.IsFinite(size.x) || !float.IsFinite(size.y) || size.x <= 0 || size.y <= 0)
+							return "Both dimensions must be positive numbers.";
+						UIManager.Instance.Scaler.referenceResolution = size;
+						return "";
+					},
 					Show = () => { return true; },
 					Default = () => { return DisplaySettings.UISCALE_DEFAULT; }
 				}},
 			{Option.ZoomUsingScrollOption,
 				new OptionData() {DisplayName = "Zoom Using Scroll Wheel", OptionType = OptionType.Abool, PreferenceKey = "ZoomUsingScrollWheel",
+					Group = "Camera", Description = "Use the mouse wheel to zoom the camera in and out.",
 					OptionCategoryType = OptionCategoryType.Display,
 					OnChangeAction = o => {  DisplaySettings.Instance.ScrollWheelZoom = (bool) o; return ""; },
 					Show = () => { return true; },
@@ -77,6 +86,7 @@ namespace DynamicOptions
 				}},
 			{Option.ItemLayerShadows,
 				new OptionData() {DisplayName = "Item Layer Shadows", OptionType = OptionType.Abool, PreferenceKey = "ItemLayerShadows",
+					Group = "Rendering", Description = "Draw shadows beneath items to help them stand out from the floor.",
 					OptionCategoryType = OptionCategoryType.Display,
 					OnChangeAction = o => {  LoadManager.Instance.SetMaterialStatus((bool) o);  return ""; },
 					Show = () => { return true; },
@@ -84,6 +94,7 @@ namespace DynamicOptions
 				}},
 			{Option.ShuttleRadarRotation,
 				new OptionData() {DisplayName = "Shuttle Radar Rotation", OptionType = OptionType.Abool, PreferenceKey = "ShuttleRadarRotation",
+					Group = "Camera", Description = "Rotate the radar view as the shuttle turns.",
 					OptionCategoryType = OptionCategoryType.Display,
 					OnChangeAction = o => {  ShuttleCameraRenderer.RotateCamera = ((bool) o);  return ""; },
 					Show = () => { return true; },
@@ -91,7 +102,8 @@ namespace DynamicOptions
 				}},
 			//=========================================== Audio ====================================
 			{Option.MasterVolume,
-				new OptionData() {DisplayName = "MasterVolume", OptionType = OptionType.Aslider, PreferenceKey = "MasterVolume",
+				new OptionData() {DisplayName = "Master Volume", OptionType = OptionType.Aslider, PreferenceKey = "MasterVolume",
+					Group = "Volume", Description = "Adjust the overall volume of the game, including music and sound effects.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { AudioManager.MasterVolume((float)o); return ""; },
 					Show = () => { return true; },
@@ -100,6 +112,7 @@ namespace DynamicOptions
 				}},
 			{Option.MusicVolume,
 				new OptionData() {DisplayName = "Music Volume", OptionType = OptionType.Aslider, PreferenceKey = "MusicVolume",
+					Group = "Volume", Description = "Adjust music volume without changing other sounds.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => {  AudioManager.MusicVolume((float)o); return ""; },
 					Show = () => { return true; },
@@ -108,6 +121,7 @@ namespace DynamicOptions
 				}},
 			{Option.SoundFXVolume,
 				new OptionData() {DisplayName = "Sound FX Volume", OptionType = OptionType.Aslider, PreferenceKey = "SoundFXVolume",
+					Group = "Volume", Description = "Adjust the volume of sound effects such as tools, doors and impacts.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { AudioManager.SoundFXVolume((float)o); return ""; },
 					Show = () => { return true; },
@@ -116,6 +130,7 @@ namespace DynamicOptions
 				}},
 			{Option.AmbientVolume,
 				new OptionData() {DisplayName = "Ambient Volume", OptionType = OptionType.Aslider, PreferenceKey = "AmbientVolume",
+					Group = "Volume", Description = "Adjust background sounds from your surroundings.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { AudioManager.AmbientVolume((float)o); return ""; },
 					Show = () => { return true; },
@@ -124,6 +139,7 @@ namespace DynamicOptions
 				}},
 			{Option.AudioReflections,
 				new OptionData() {DisplayName = "Audio Reflections", OptionType = OptionType.Abool, PreferenceKey = "AudioReflections",
+					Group = "Environment", Description = "Let sounds reflect off nearby surfaces.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { AudioManager.Instance.EnableAudioReflections = (bool)o; return ""; },
 					Show = () => { return true; },
@@ -131,6 +147,7 @@ namespace DynamicOptions
 				}},
 			{Option.TTSToggle,
 				new OptionData() {DisplayName = "Text to speech", OptionType = OptionType.Abool, PreferenceKey = "TTSToggle",
+					Group = "Text to speech", Description = "Read supported chat messages aloud using a synthesized voice.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { UIManager.ToggleTTS((bool)o); return ""; },
 					Show = () => { return true; },
@@ -138,6 +155,7 @@ namespace DynamicOptions
 				}},
 			{Option.TTSVolume,
 				new OptionData() {DisplayName = "Text to speech Volume", OptionType = OptionType.Aslider, PreferenceKey = "TTSVolume",
+					Group = "Text to speech", Description = "Adjust the volume of synthesized speech.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { AudioManager.TtsVolume((float)o); return ""; },
 					Show = () => { return true; },
@@ -146,6 +164,7 @@ namespace DynamicOptions
 				}},
 			{Option.AudioRadioNotification,
 				new OptionData() {DisplayName = "Radio notification volume", OptionType = OptionType.Aslider, PreferenceKey = "AudioRadioNotification",
+					Group = "Radio", Description = "Set the volume of the notification that plays when radio traffic arrives.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { AudioManager.RadioChatterVolume((float)o); return ""; },
 					Show = () => { return true; },
@@ -154,6 +173,7 @@ namespace DynamicOptions
 				}},
 			{Option.RadioCommonNotificationNoise,
 				new OptionData() {DisplayName = "Enable Radio noise on common", OptionType = OptionType.Abool, PreferenceKey = "RadioCommonNotificationNoise",
+					Group = "Radio", Description = "Play radio notifications for messages on the common channel too.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => { AudioManager.CommonRadioChatter((bool)o); return ""; },
 					Show = () => { return true; },
@@ -161,6 +181,7 @@ namespace DynamicOptions
 				}},
 			{Option.MicVoiceChat,
 				new OptionData() {DisplayName = "Microphone enabled for voice chat", OptionType = OptionType.Abool, PreferenceKey = "MicVoiceChat",
+					Group = "Voice chat", Description = "Allow voice chat to transmit audio from your microphone.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => {VoiceChatManager.ClientEnabled  = (bool)o; return ""; },
 					Show = () => { return true; },
@@ -168,6 +189,7 @@ namespace DynamicOptions
 				}},
 			{Option.MicPushToTalkVoiceChat,
 				new OptionData() {DisplayName = "Microphone Push to Talk", OptionType = OptionType.Abool, PreferenceKey = "MicPushToTalkVoiceChat",
+					Group = "Voice chat", Description = "Transmit your voice only while you hold the push-to-talk key.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => {VoiceChatManager.ClientPushToTalk = (bool)o; return ""; },
 					Show = () => { return true; },
@@ -175,6 +197,7 @@ namespace DynamicOptions
 				}},
 			{Option.AddressableCatalogueClear,
 				new OptionData() {DisplayName = "Clear Addressable Catalogue", OptionType = OptionType.AButton, PreferenceKey = "AddressableCatalogueClear",
+					Group = "Audio resources", Description = "Clear cached bundles and reload the host catalogues. Assets may need to download again.",
 					OptionCategoryType = OptionCategoryType.Audio,
 					OnChangeAction = o => {
 						Addressables.CleanBundleCache();
@@ -187,6 +210,7 @@ namespace DynamicOptions
 			//===================================================== Themes =====================================================
 			{Option.ChatBubbleTheme,
 				new OptionData() {DisplayName = "Chat Bubble Theme", OptionType = OptionType.ADropDown, PreferenceKey = "ChatBubbleTheme",
+					Group = "Chat bubbles", Description = "Choose the visual style of speech bubbles above characters.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ThemeManager.SetPreferredTheme(ThemeType.ChatBubbles, (string) o); return ""; },
 					Show = () => { return true; },
@@ -195,6 +219,7 @@ namespace DynamicOptions
 				}},
 			{Option.ChatBubbleSize,
 				new OptionData() {DisplayName = "Chat Bubble Size", OptionType = OptionType.Aslider, PreferenceKey = "ChatBubbleSize",
+					Group = "Chat bubbles", Description = "Change the size of speech bubbles above characters.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { DisplaySettings.Instance.ChatBubbleSize = (float) o; return ""; },
 					Show = () => { return true; },
@@ -203,6 +228,7 @@ namespace DynamicOptions
 				}},
 			{Option.ChatBubbleCharacterSpeed,
 				new OptionData() {DisplayName = "Chat Bubble Character Pop In Speed", OptionType = OptionType.Aslider, PreferenceKey = "ChatBubbleCharacterSpeed",
+					Group = "Chat bubbles", Description = "Set the delay between characters as speech appears. Shorter delays reveal words faster.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { DisplaySettings.Instance.ChatBubblePopInSpeed = (float) o; return ""; },
 					Show = () => { return true; },
@@ -211,14 +237,16 @@ namespace DynamicOptions
 				}},
 			{Option.ChatBubbleMaxNum,
 				new OptionData() {DisplayName = "Chat Bubble Maximum Number", OptionType = OptionType.Aslider, PreferenceKey = "ChatBubbleMaxNum",
+					Group = "Chat bubbles", Description = "Limit the number of speech bubbles shown together for a speaker.",
 					OptionCategoryType = OptionCategoryType.Theme,
-					OnChangeAction = o => { ChatBubble.SetPreferenceNummberBubbles(Mathf.RoundToInt((float) o)); return ""; },
+					OnChangeAction = o => { ChatBubble.ChatBubble.SetPreferenceNummberBubbles(Mathf.RoundToInt((float) o)); return ""; },
 					Show = () => { return true; },
 					Default = () => { return 2f; },
 					UIParameters = () => { return (new  Vector2(1f, 5f), true); },
 				}},
 			{Option.ChatBubbleAdditionalTime,
-				new OptionData() {DisplayName = "Chat Bubble Apperance Time", OptionType = OptionType.Aslider, PreferenceKey = "ChatBubbleAdditionalTime",
+				new OptionData() {DisplayName = "Chat Bubble Appearance Time", OptionType = OptionType.Aslider, PreferenceKey = "ChatBubbleAdditionalTime",
+					Group = "Chat bubbles", Description = "Add extra reading time before a speech bubble disappears.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => {DisplaySettings.Instance.ChatBubbleAdditionalTime = (float) o; return ""; },
 					Show = () => { return true; },
@@ -227,6 +255,7 @@ namespace DynamicOptions
 				}},
 			{Option.ChatBubbleInstant,
 				new OptionData() {DisplayName = "Instant Chat Bubbles", OptionType = OptionType.Abool, PreferenceKey = "ChatBubbleInstant",
+					Group = "Chat bubbles", Description = "Show the whole message immediately instead of revealing one character at a time.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o =>
 					{
@@ -238,6 +267,7 @@ namespace DynamicOptions
 				}},
 			{Option.ChatBubbleClown,
 				new OptionData() {DisplayName = "Colourful Clown Chat Bubbles", OptionType = OptionType.Abool, PreferenceKey = "ChatBubbleClown",
+					Group = "Chat bubbles", Description = "Use colourful text for the clown's speech bubbles.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o =>
 					{
@@ -256,6 +286,7 @@ namespace DynamicOptions
 				}},
 			{Option.ChatLogSizeOption,
 				new OptionData() {DisplayName = "Chat Log Maximum Size", OptionType = OptionType.Aslider, PreferenceKey = "ChatLogSizeOption",
+					Group = "Chat log", Description = "Set how many messages to keep in the chat history before discarding older entries.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => {ChatUI.SetLogLength((float)o); return ""; },
 					Show = () => { return true; },
@@ -264,6 +295,7 @@ namespace DynamicOptions
 				}},
 			{Option.ChatFontSize,
 				new OptionData() {DisplayName = "Chat Font Size", OptionType = OptionType.Aslider, PreferenceKey = "fontscale",
+					Group = "Chat log", Description = "Change the size of the text in the chat log.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ChatUI.SetFontSize((float)o); return ""; },
 					Show = () => { return true; },
@@ -272,6 +304,7 @@ namespace DynamicOptions
 				}},
 			{Option.HoverDelayOption,
 				new OptionData() {DisplayName = "Hover Tooltip Delay", OptionType = OptionType.Aslider, PreferenceKey = "HoverDelayOption",
+					Group = "Interaction", Description = "Set how long the pointer must rest on an object before its tooltip appears.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o =>
 					{
@@ -286,6 +319,7 @@ namespace DynamicOptions
 				}},
 			{Option.ChatFontTheme,
 				new OptionData() {DisplayName = "Chat Font", OptionType = OptionType.ADropDown, PreferenceKey = "ChatFontTheme",
+					Group = "Chat log", Description = "Select the typeface used for chat messages.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ChatUI.SetFont((string)o); return "";  },
 					Show = () => { return true; },
@@ -294,6 +328,7 @@ namespace DynamicOptions
 				}},
 			{Option.RightClickStyle,
 				new OptionData() {DisplayName = "Right Click Style", OptionType = OptionType.ADropDown, PreferenceKey = "RightClickStyle",
+					Group = "Interaction", Description = "Choose the type right-click menu that appears when right-clicking something.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { RightClickManager.SetRightClickPreference((string)o); return "";  },
 					Show = () => { return true; },
@@ -303,6 +338,7 @@ namespace DynamicOptions
 
 			{Option.EnableChatBackground,
 				new OptionData() {DisplayName = "Chat Entries Always Have a Background", OptionType = OptionType.Abool, PreferenceKey = PlayerPrefKeys.CHAT_BACKGROUND_ALLWAYS_ENABLED,
+					Group = "Chat log", Description = "Keep a background behind each message to make chat easier to read.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ChatUI.SetEntryBackground((bool)o); return ""; },
 					Show = () => { return true; },
@@ -312,6 +348,7 @@ namespace DynamicOptions
 
 			{Option.ItemHighlight,
 				new OptionData() {DisplayName = "Enable Item Highlight", OptionType = OptionType.Abool, PreferenceKey = "ItemHighlight",
+					Group = "Interaction", Description = "Highlight items under the pointer to make them easier to identify.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { Highlight.SetPreference((bool)o); return "";  },
 					Show = () => { return true; },
@@ -320,6 +357,7 @@ namespace DynamicOptions
 
 			{Option.ThrowToggle,
 				new OptionData() {DisplayName = "Throw Key Hold", OptionType = OptionType.Abool, PreferenceKey = "ThrowToggle",
+					Group = "Interaction", Description = "Hold the throw key to aim a throw. Turn this off to toggle throw mode with a press.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ControlAction.SetPreferenceThrowHoldPreference((bool)o); return "";  },
 					Show = () => { return true; },
@@ -328,6 +366,7 @@ namespace DynamicOptions
 
 			{Option.ChatNameHighlight,
 				new OptionData() {DisplayName = "Highlight Character/OOC Name In Chat", OptionType = OptionType.Abool, PreferenceKey = "ChatNameHighlight",
+					Group = "Mentions", Description = "Highlight mentions of your character name or out-of-character name in chat.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ThemeManager.Instance.ChatHighlightToggle((bool)o); return "";  },
 					Show = () => { return true; },
@@ -336,6 +375,7 @@ namespace DynamicOptions
 
 			{Option.ChatMentionSound,
 				new OptionData() {DisplayName = "Play Sound When Mentioned In Chat", OptionType = OptionType.Abool, PreferenceKey = "ChatMentionSound",
+					Group = "Mentions", Description = "Play a notification when a chat message mentions you.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ThemeManager.Instance.MentionSoundToggle((bool)o); return "";  },
 					Show = () => { return true; },
@@ -344,6 +384,7 @@ namespace DynamicOptions
 
 			{Option.MentionSoundDropDown,
 				new OptionData() {DisplayName = "Mention Sound", OptionType = OptionType.ADropDown, PreferenceKey = "MentionSoundDropDown",
+					Group = "Mentions", Description = "Choose the sound that plays when someone mentions your name.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ThemeManager.Instance.MentionSoundIndexChange((string)o); return "";  },
 					Show = () => { return true; },
@@ -353,6 +394,7 @@ namespace DynamicOptions
 
 			{Option.MinimumChatFadeOption,
 				new OptionData() {DisplayName = "Minimum background alpha for chat fade", OptionType = OptionType.Aslider, PreferenceKey = "MinimumChatFadeOption",
+					Group = "Chat log", Description = "Set how visible the chat background remains when chat fades out.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ChatUI.SetBackgroundAlpha((float)o); return "";  },
 					Show = () => { return true; },
@@ -362,6 +404,7 @@ namespace DynamicOptions
 
 			{Option.MinimumChatContentFadeOption,
 				new OptionData() {DisplayName = "Minimum content alpha for chat fade", OptionType = OptionType.Aslider, PreferenceKey = "MinimumChatContentFadeOption",
+					Group = "Chat log", Description = "Set how visible messages remain when chat fades out.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ChatUI.SetContentAlpha((float)o); return "";  },
 					Show = () => { return true; },
@@ -371,7 +414,8 @@ namespace DynamicOptions
 
 
 			{Option.TTSDefault,
-				new OptionData() {DisplayName = "system TTS voice", OptionType = OptionType.ADropDown, PreferenceKey = "TTSDefault",
+				new OptionData() {DisplayName = "System TTS Voice", OptionType = OptionType.ADropDown, PreferenceKey = "TTSDefault",
+					Group = "Language and speech", Description = "Choose the default voice used for system text-to-speech messages.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { TTSVoices.SetSystemTTS((string)o); return "";  },
 					Show = () => { return true; },
@@ -381,14 +425,22 @@ namespace DynamicOptions
 
 			{Option.Language,
 				new OptionData() {DisplayName = "Language", OptionType = OptionType.ADropDown, PreferenceKey = PlayerPrefKeys.LanguagePreference,
+					Group = "Language and speech", Description = "Choose the translation to use where available. System follows your device language.",
 					OptionCategoryType = OptionCategoryType.Theme,
-					OnChangeAction = o => { TranslationManager.Instance.Initialise(); return "";  },
+					OnChangeAction = o =>
+					{
+						// Initialise reads the preference directly.
+						SecureStuff.PlayerPreferences.SetString(PlayerPrefKeys.LanguagePreference, (string)o);
+						TranslationManager.Instance.Initialise();
+						return "";
+					},
 					Show = () => { return true; },
 					Default = () => { return "System"; },
 					UIParameters = () => { return TranslationSystem.AvailableLanguages.ToList(); },
 				}},
 			{Option.ItemSwapSpeed,
 				new OptionData() {DisplayName = "Item Swap Animation Speed", OptionType = OptionType.Aslider, PreferenceKey = "ItemSwapSpeed",
+					Group = "Interaction", Description = "Set the duration of the animation when an item changes slots.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { UI_ItemImage.AnimationSpeed = (float)o; return "";  },
 					Show = () => { return true; },
@@ -397,6 +449,7 @@ namespace DynamicOptions
 				}},
 			{Option.AnimateNewChatEntries,
 				new OptionData() {DisplayName = "Animate New Chat Entries", OptionType = OptionType.Abool, PreferenceKey = "AnimateNewChatEntries",
+					Group = "Chat log", Description = "Animate messages as they appear in the chat log.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ChatUI.AnimateNewChatEntries = (bool)o; return "";  },
 					Show = () => { return true; },
@@ -404,6 +457,7 @@ namespace DynamicOptions
 				}},
 			{Option.MouthAnimations,
 				new OptionData() {DisplayName = "Play mouth animations when speaking", OptionType = OptionType.Abool, PreferenceKey = "MouthAnimations",
+					Group = "Language and speech", Description = "Animate characters' mouths when they speak.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { Tongue.SpeechAnimationEnabled = (bool)o; return "";  },
 					Show = () => { return true; },
@@ -411,7 +465,8 @@ namespace DynamicOptions
 				}},
 
 			{Option.AmbientOcclusionAlpha,
-				new OptionData() {DisplayName = "Ambient occlusion Visibility ", OptionType = OptionType.Aslider, PreferenceKey = "AmbientOcclusionAlpha",
+				new OptionData() {DisplayName = "Ambient Occlusion Visibility", OptionType = OptionType.Aslider, PreferenceKey = "AmbientOcclusionAlpha",
+					Group = "Lighting", Description = "Adjust the darkness of contact shadows around objects and walls.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ShadowMaskRenderer.shadowAlpha = (float)o; return "";  },
 					Show = () => { return true; },
@@ -419,7 +474,8 @@ namespace DynamicOptions
 					UIParameters = () => { return (new  Vector2(0f, 1.5f), false); },
 				}},
 			{Option.AmbientOcclusionSpread,
-				new OptionData() {DisplayName = "Ambient occlusion Spread ", OptionType = OptionType.Aslider, PreferenceKey = "AmbientOcclusionSpread",
+				new OptionData() {DisplayName = "Ambient Occlusion Spread", OptionType = OptionType.Aslider, PreferenceKey = "AmbientOcclusionSpread",
+					Group = "Lighting", Description = "Change how far contact shadows soften and spread across nearby surfaces.",
 					OptionCategoryType = OptionCategoryType.Theme,
 					OnChangeAction = o => { ShadowMaskRenderer.blurSpread = (float)o; return "";  },
 					Show = () => { return true; },
@@ -430,6 +486,7 @@ namespace DynamicOptions
 			// ========================================= Gameplay =========================================
 			{Option.PlayerExperienceLevel,
 				new OptionData() {DisplayName = "Player Experience Level", OptionType = OptionType.ADropDown, PreferenceKey = "PlayerExperienceLevel",
+					Group = "Learning", Description = "Choose your familiarity with the game to tailor the tips you receive.",
 					OptionCategoryType = OptionCategoryType.Gameplay,
 					OnChangeAction = o =>
 					{
@@ -456,7 +513,8 @@ namespace DynamicOptions
 					UIParameters = () => { return new List<string>(){ "New to SS13","New to Unitystation","Experienced","ROBUST" }; },
 				}},
 			{Option.A3DMode,
-				new OptionData() {DisplayName = "A 3DMode?", OptionType = OptionType.AButton, PreferenceKey = "A3DMode",
+				new OptionData() {DisplayName = "3D Mode", OptionType = OptionType.AButton, PreferenceKey = "A3DMode",
+					Group = "Experimental", Description = "Open the experimental 3D mode prompt. Switching views can briefly freeze the game.",
 					OptionCategoryType = OptionCategoryType.Gameplay,
 					OnChangeAction = o =>
 					{
@@ -471,6 +529,7 @@ namespace DynamicOptions
 
 			{Option.StreamerMode,
 				new OptionData() {DisplayName = "Streamer mode", OptionType = OptionType.Abool, PreferenceKey = "StreamerMode",
+					Group = "Privacy", Description = "Hide sensitive player information in the admin player list when sharing your screen.",
 					OptionCategoryType = OptionCategoryType.Misc,
 					OnChangeAction = o => {MiscSettings.Instance.StreamerModeEnabled = (bool)o; return "";  },
 					Show = () => { return true; },
@@ -479,150 +538,11 @@ namespace DynamicOptions
 		};
 
 
-		//how to get val, default value,
-		//look up enum?
-		//
-
-		//set by UI, save by UI
-
-
-
-
-		public GameObject Display;
-		public GameObject Audio;
-		public GameObject Theme;
-		public GameObject Gameplay;
-		public GameObject Misc;
-
-
-		public OptionItem PrefabAbool;
-		public OptionItem PrefabAfloat;
-		public OptionItem PrefabAslider;
-		public OptionItem PrefabAVector2;
-		public OptionItem PrefabAButton;
-		public OptionItem PrefabADropDown;
-
-
-		public OptionCollection OptionCollectionDisplay;
-		public OptionCollection OptionCollectionAudio;
-		public OptionCollection OptionCollectionTheme;
-		public OptionCollection OptionCollectionGameplay;
-		public OptionCollection OptionCollectionMisc;
-
+		// Apply preferences even if the player never opens the document.
 		public void Initialise()
 		{
-			var grouped = Options
-				.GroupBy(kv => kv.Value.OptionCategoryType)
-				.ToDictionary(
-					g => g.Key,
-					g => g.ToDictionary(kv => kv.Key, kv => kv.Value)
-				);
-
-			foreach (var KeyAndGroup in grouped)
-			{
-				var Parent = GetParentFromType(KeyAndGroup.Key);
-				var Collection = ShowOptions(Parent, KeyAndGroup.Value);
-
-				switch (KeyAndGroup.Key)
-				{
-					case OptionCategoryType.Display:
-						OptionCollectionDisplay = Collection;
-						break;
-					case OptionCategoryType.Audio:
-						OptionCollectionAudio = Collection;
-						break;
-					case OptionCategoryType.Gameplay:
-						OptionCollectionGameplay = Collection;
-						break;
-					case OptionCategoryType.Theme:
-						OptionCollectionTheme = Collection;
-						break;
-					case OptionCategoryType.Misc:
-						OptionCollectionMisc = Collection;
-						break;
-				}
-			}
+			OptionPreferences.ApplySavedOptions();
 		}
-
-
-		public OptionItem GetPrefab( OptionType OptionType)
-		{
-			switch (OptionType)
-			{
-				case OptionType.Abool:
-					return PrefabAbool;
-				case OptionType.Afloat:
-					return PrefabAfloat;
-				case OptionType.Aslider:
-					return PrefabAslider;
-				case OptionType.AVector2:
-					return PrefabAVector2;
-				case OptionType.AButton:
-					return PrefabAButton;
-				case OptionType.ADropDown:
-					return PrefabADropDown;
-				default:
-					return null;
-			}
-
-		}
-
-		public GameObject GetParentFromType(OptionCategoryType OptionCategoryType)
-		{
-			switch (OptionCategoryType)
-			{
-				case OptionCategoryType.Display:
-					return Display;
-				case OptionCategoryType.Audio:
-					return Audio;
-				case OptionCategoryType.Theme:
-					return Theme;
-				case OptionCategoryType.Gameplay:
-					return Gameplay;
-				case OptionCategoryType.Misc:
-					return Misc;
-				default:
-					return null;
-			}
-		}
-
-
-		public OptionCollection ShowOptions(GameObject Parent, Dictionary<Option,OptionData> OptionDatas)
-		{
-			var Collection = new OptionCollection()
-			{
-				Parent = Parent,
-				LivingOptionItems = new Dictionary<Option, OptionItem>(),
-				Options = OptionDatas
-			};
-			foreach (var Option in OptionDatas)
-			{
-				try
-				{
-					if (Option.Value.Show.Invoke())
-					{
-						Collection.LivingOptionItems[Option.Key] = (InstantiateOptionItem(Option.Key, Option.Value, Parent, Collection));
-					}
-				}
-				catch (Exception e)
-				{
-					Loggy.Error(e.ToString());
-				}
-
-			}
-
-			Collection.Order();
-			return Collection;
-		}
-
-		public OptionItem InstantiateOptionItem(Option Option, OptionData OptionData, GameObject Parent, OptionCollection OptionCollection)
-		{
-			var Prefab = GetPrefab(OptionData.OptionType);
-			var Instance  = Instantiate(Prefab, Parent.transform);
-			Instance.SetUp(Option,  OptionData, OptionCollection);
-			return Instance;
-		}
-
 	}
 	public enum Option
 	{
@@ -681,6 +601,8 @@ namespace DynamicOptions
 	public struct OptionData
 	{
 		public string DisplayName;
+		public string Group;
+		public string Description;
 		public string PreferenceKey;
 		public OptionType OptionType;
 		public OptionCategoryType OptionCategoryType;
@@ -708,5 +630,6 @@ namespace DynamicOptions
 		Theme,
 		Gameplay,
 		Misc,
+		Controls,
 	}
 }
