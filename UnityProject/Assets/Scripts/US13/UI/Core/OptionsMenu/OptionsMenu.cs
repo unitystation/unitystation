@@ -37,6 +37,11 @@ namespace US13.UI.Core.OptionsMenu
 
 		public InitialisationSystems Subsystem => InitialisationSystems.OptionsMenu;
 
+		internal static void PlayClick()
+		{
+			_ = SoundManager.Play(CommonSounds.Instance.Click01);
+		}
+
 		private void Awake()
 		{
 			if (Instance != null)
@@ -70,16 +75,13 @@ namespace US13.UI.Core.OptionsMenu
 				root = document.rootVisualElement;
 				settings = root.Q<ScrollView>("settings");
 				details = root.Q<ScrollView>("details");
+				root.Query<Button>().ForEach(button => button.clicked += PlayClick);
 				BindGallery();
 				root.Q<Button>("close").clicked += Close;
 				root.Q<Button>("reset").clicked += Reset;
 				foreach (var tab in root.Q("categories").Query<Button>().ToList())
 				{
-					tab.clicked += () =>
-					{
-						_ = SoundManager.Play(CommonSounds.Instance.Click01);
-						SelectCategory(tab);
-					};
+					tab.clicked += () => SelectCategory(tab);
 				}
 			}
 			SelectCategory(root.Q<Button>("Display"));

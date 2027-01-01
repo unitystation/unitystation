@@ -41,6 +41,7 @@ namespace US13.UI.Core.OptionsMenu
 		{
 			var binding = new Button(() =>
 			{
+				PlayClick();
 				if (capture == null) capture = StartCoroutine(CaptureBinding(action, primary));
 			}) { text = combo.ToString() };
 			binding.AddToClassList("binding");
@@ -49,6 +50,7 @@ namespace US13.UI.Core.OptionsMenu
 
 			var clear = new Button(() =>
 			{
+				PlayClick();
 				var manager = KeybindManager.Instance;
 				manager.userKeybinds.Remove(action, primary);
 				manager.SaveKeybinds(manager.userKeybinds);
@@ -90,7 +92,11 @@ namespace US13.UI.Core.OptionsMenu
 				Populate();
 			}
 
-			if (conflict == KeyAction.None) Assign();
+			if (conflict == KeyAction.None)
+			{
+				PlayClick();
+				Assign();
+			}
 			else if (conflict == action)
 				ModalPanelManager.Instance.Inform($"{combo} is already assigned to this action.");
 			else

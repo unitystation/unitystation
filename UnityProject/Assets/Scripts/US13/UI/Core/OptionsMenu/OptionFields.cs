@@ -12,6 +12,8 @@ namespace US13.UI.Core.OptionsMenu
 		{
 			var control = row.Q("control");
 			var error = row.Q<Label>("validation");
+			bool dragging = false;
+			bool clickedDuringDrag = false;
 
 			void Commit(object value)
 			{
@@ -20,6 +22,8 @@ namespace US13.UI.Core.OptionsMenu
 				error.style.display = string.IsNullOrEmpty(message) ? DisplayStyle.None : DisplayStyle.Flex;
 				if (!string.IsNullOrEmpty(message)) return;
 				if (data.OptionType != OptionType.AButton) OptionPreferences.Write(data, value);
+				if (!dragging || !clickedDuringDrag) OptionsMenu.PlayClick();
+				clickedDuringDrag = dragging;
 				changed();
 			}
 
@@ -55,6 +59,14 @@ namespace US13.UI.Core.OptionsMenu
 					control.Add(height);
 					break;
 				case OptionType.Aslider:
+					// Give feedback once per drag while still applying every intermediate value.
+					control.RegisterCallback<PointerDownEvent>(_ =>
+					{
+						dragging = true;
+						clickedDuringDrag = false;
+					}, TrickleDown.TrickleDown);
+					control.RegisterCallback<PointerUpEvent>(_ => dragging = false, TrickleDown.TrickleDown);
+					control.RegisterCallback<PointerCaptureOutEvent>(_ => dragging = false, TrickleDown.TrickleDown);
 					var (range, whole) = ((Vector2, bool))data.UIParameters();
 					var readout = new Label();
 					readout.AddToClassList("value");
