@@ -2,7 +2,7 @@ using TMPro;
 using UnityEngine;
 using Util;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
 	public class OptionItemVector2 : OptionItem
 	{

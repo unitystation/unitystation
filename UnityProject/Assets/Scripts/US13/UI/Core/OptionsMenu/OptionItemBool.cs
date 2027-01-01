@@ -1,8 +1,6 @@
-using System;
-using UnityEngine;
 using UnityEngine.UI;
 
-namespace DynamicOptions
+namespace US13.UI.Core.OptionsMenu
 {
 	public class OptionItemBool : OptionItem
 	{
