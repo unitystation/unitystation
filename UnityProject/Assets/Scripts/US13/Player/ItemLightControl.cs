@@ -14,12 +14,7 @@ using US13.Tilemaps.Behaviours.Objects;
 
 namespace US13.Player
 {
-	public interface ILightControl
-	{
-		public LightSprite ObjectLightSprite { get; }
-	}
-
-	[System.Serializable]
+	[Serializable]
 	public class ItemLightControl : BodyPartBehavior, IItemInOutMovedPlayer, ILightControl
 	{
 		[Tooltip("Controls the light the player emits if they have this object equipped.")]
@@ -37,7 +32,7 @@ namespace US13.Player
 			set => CurrentNetworkState = (NetworkState) value;
 		}
 
-		[SerializeField, UnityEngine.Serialization.FormerlySerializedAs("IsOn")] private bool _networkIsOn = true;
+		[SerializeField, FormerlySerializedAs("IsOn")] private bool _networkIsOn = true;
 
 
 		public NetworkState CurrentNetworkState;
@@ -115,10 +110,10 @@ namespace US13.Player
 			};
 			LightConsistency();
 			commonComponents ??= GetComponent<CommonComponents>();
-			commonComponents.RegisterTile.OnAppearClient.AddListener(StateHiddenChange);
-			commonComponents.RegisterTile.OnDisappearClient.AddListener(StateHiddenChange);
-			commonComponents.UniversalObjectPhysics.OnVisibilityChange += StateHiddenChange;
-
+			commonComponents.RegisterTile.OnAppearClient.AddListener(UpdateObjectLight);
+			commonComponents.RegisterTile.OnDisappearClient.AddListener(UpdateObjectLight);
+			commonComponents.UniversalObjectPhysics.OnVisibilityChange += UpdateObjectLight;
+			UpdateObjectLight();
 		}
 
 		private void LightConsistency()
@@ -145,18 +140,16 @@ namespace US13.Player
 				var aLight = HideForPlayer.GetComponent<LightsHolder>();
 				aLight.RemoveLight(playerLightData);
 				LightEmission = null;
-				// Deactivate object light when picked up
-				objectLightEmission.SetActive(false);
 			}
 
 			if (ShowForPlayer != null)
 			{
 				LightEmission = ShowForPlayer.GetComponent<LightsHolder>();
-				if (IsOn == false || LightEmission.Lights.Contains(playerLightData)) return;
-				LightEmission.AddLight(playerLightData);
-				// Reactivate object light when dropped if it's on
-				objectLightEmission.SetActive(IsOn);
+				if (IsOn) LightEmission.AddLight(playerLightData);
 			}
+
+			// A drop can make the item visible before the inventory move clears CurrentlyOn.
+			UpdateObjectLight();
 		}
 
 
@@ -167,11 +160,8 @@ namespace US13.Player
 		{
 			if (IsOn == on) return;
 
-			if (CurrentNetworkState.IsOn != on)
-			{
-				Owner.MarkDirty(this);
-			}
-			CurrentNetworkState.IsOn = on; // Will trigger SyncState.
+			CurrentNetworkState.IsOn = on;
+			Owner.MarkDirty(this);
 			UpdateLights();
 		}
 
@@ -206,51 +196,27 @@ namespace US13.Player
 			SetDataOnHolder();
 		}
 
-		private void SyncState(bool oldState, bool newState)
-		{
-			if (CurrentNetworkState.IsOn != newState)
-			{
-				Owner.MarkDirty(this);
-			}
-			CurrentNetworkState.IsOn = newState;
-			// Only update object light if not held by a player
-			if (CurrentlyOn == null)
-			{
-				objectLightEmission.SetActive(newState);
-			}
-		}
-
 
 		private void UpdateLights()
 		{
 			if (IsOn)
 			{
 				LightEmission?.AddLight(playerLightData);
-				// Only activate object light if not held by a player
-				if (CurrentlyOn == null)
-				{
-					objectLightEmission.SetActive(true);
-				}
 			}
 			else
 			{
 				LightEmission?.RemoveLight(playerLightData);
-				objectLightEmission.SetActive(false);
 			}
+
+			UpdateObjectLight();
 		}
 
 
-		private void StateHiddenChange()
+		private void UpdateObjectLight()
 		{
-			if (commonComponents.UniversalObjectPhysics.IsVisible == false)
-			{
-				objectLightEmission.SetActive(false);
-			}
-			else
-			{
-				objectLightEmission.SetActive(IsOn);
-			}
+			objectLightEmission.SetActive(IsOn && CurrentlyOn == null && commonComponents.UniversalObjectPhysics.IsVisible);
 		}
+
 		[System.Serializable]
 		public class NetworkState : ObjectData
 		{
